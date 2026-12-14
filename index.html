@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0F172A" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Warga Marmoris" />
+
+  <!-- PWA Manifest & Icons for Automatic Browser Install Prompt -->
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" href="./icon-512.png" />
+  <link rel="apple-touch-icon" href="./icon-512.png" />
+
+  <title>Warga Marmoris | Sistem Kehadiran & Portal Rasmi</title>
+
+  <!-- Tailwind CSS & Icons -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css" />
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.all.min.js"></script>
+</head>
+<body class="bg-gradient-to-b from-[#0F172A] via-[#1E293B]/40 to-white min-h-screen font-sans text-slate-900 antialiased">
+
+  <!-- ====================================================================== -->
+  <!-- MAIN LOGIN SCREEN (WARGA MARMORIS - PORTAL RASMI)                      -->
+  <!-- ====================================================================== -->
+  <div id="login-view" class="flex flex-col items-center justify-center min-h-screen px-4 py-8">
+
+    <!-- Main Login Card -->
+    <div class="w-full max-w-sm bg-white rounded-xl shadow-2xl p-6 space-y-6 text-center border border-slate-200/80">
+
+      <!-- Vector Logo: MARMORIS - ORIGINAL UMT - -->
+      <div id="login-logo-slot" class="flex justify-center pt-1"></div>
+
+      <!-- System Title & Subtitle -->
+      <div class="space-y-1">
+        <h1 class="text-2xl font-bold text-slate-900 tracking-tight">Warga Marmoris</h1>
+        <p class="text-[11px] font-semibold text-slate-600">Sistem Kehadiran & Portal Rasmi Warga Marmoris UMT</p>
+        <div class="h-1 w-14 mx-auto rounded-full bg-gradient-to-r from-slate-900 via-slate-600 to-sky-500"></div>
+      </div>
+
+      <!-- Login Form (IC Number & Password) -->
+      <form id="frm_login" class="space-y-4 text-left">
+        <div>
+          <label for="ic_number" class="block mb-1 text-sm font-medium text-gray-700">No. Kad Pengenalan (IC Number)</label>
+          <div class="relative">
+            <span class="absolute inset-y-0 left-0 pl-3 flex items-center text-slate-800">
+              <i class="fas fa-id-card"></i>
+            </span>
+            <input type="text" id="ic_number" required inputmode="numeric" maxlength="14"
+              autocomplete="username" placeholder="Contoh: 030101110123"
+              class="w-full pl-10 pr-3 py-2 border border-slate-800 rounded bg-white text-gray-800 font-mono focus:outline-none focus:ring-2 focus:ring-sky-500" />
+          </div>
+          <p class="mt-1 text-[11px] text-slate-500">Masukkan 12 digit No. IC tanpa sengkang (-)</p>
+        </div>
+
+        <div>
+          <label for="password" class="block mb-1 text-sm font-medium text-gray-700">Password</label>
+          <div class="relative">
+            <span class="absolute inset-y-0 left-0 pl-3 flex items-center text-slate-800">
+              <i class="fas fa-lock"></i>
+            </span>
+            <input type="password" id="password" required autocomplete="current-password" placeholder="••••"
+              class="w-full pl-10 pr-10 py-2 border border-slate-800 rounded bg-white text-gray-800 focus:outline-none focus:ring-2 focus:ring-sky-500" />
+            <button type="button" id="toggle-pwd" aria-label="Tunjuk Password"
+              class="absolute inset-y-0 right-0 pr-3 flex items-center text-gray-400 hover:text-slate-900">
+              <i class="fas fa-eye" id="toggle-pwd-icon"></i>
+            </button>
+          </div>
+        </div>
+
+        <button type="submit" id="btn-login"
+          class="w-full bg-slate-900 hover:bg-slate-800 disabled:opacity-60 text-white font-semibold py-2.5 rounded transition flex items-center justify-center gap-2 shadow">
+          <i class="fas fa-sign-in-alt"></i>
+          <span id="btn-login-text">Login</span>
+        </button>
+      </form>
+
+      <!-- Official System Footer -->
+      <div class="text-xs text-gray-400 pt-1">
+        <small>Sistem Rasmi Warga Marmoris • Original UMT</small>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ==========================================================================
+    // 1. LIVE GOOGLE APPS SCRIPT API & TARGET PROFILE REDIRECT URL
+    // ==========================================================================
+    const MARMORIS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzUpfy64-dEvfRohpfRyXp7gbvMVaAdn1mIBejCslFI3HW24HHsAYeam0koyy_HvXyH3w/exec';
+    const PROFILE_REDIRECT_URL = 'https://sites.google.com/umt.edu.my/icreateumt/kehadiran';
+    const SESSION_STORAGE_KEY = 'WARGA_MARMORIS_SESSION';
+
+    let isProcessingRequest = false;
+
+    // ==========================================================================
+    // 2. VECTOR LOGO FOR MARMORIS - ORIGINAL UMT -
+    // ==========================================================================
+    function getMarmorisLogoSvg(sizeClass) {
+      return `
+        <svg viewBox="0 0 400 390" class="select-none shrink-0 ${sizeClass}" aria-label="MARMORIS - ORIGINAL UMT -">
+          <path d="M 94 134 C 122 50, 278 50, 306 134 C 313 155, 299 172, 278 172 L 122 172 C 101 172, 87 155, 94 134 Z
+                   M 124 140 L 276 140 C 254 84, 146 84, 124 140 Z"
+                fill="#000000" fill-rule="evenodd" />
+          <rect x="122" y="196" width="156" height="30" rx="15" fill="#000000" />
+          <rect x="165" y="246" width="70" height="30" rx="15" fill="#000000" />
+          <text x="200" y="330" text-anchor="middle" fill="#000000"
+                font-family="'Montserrat', 'Inter', 'Arial', sans-serif"
+                font-weight="800" font-size="39" letter-spacing="4.5">
+            MARMORIS
+          </text>
+          <text x="331" y="302" text-anchor="start" fill="#000000"
+                font-family="'Inter', 'Arial', sans-serif"
+                font-weight="800" font-size="11.5">
+            TM
+          </text>
+          <text x="200" y="362" text-anchor="middle" fill="#000000"
+                font-family="'Montserrat', 'Inter', 'Arial', sans-serif"
+                font-weight="800" font-size="17" letter-spacing="3.5">
+            - ORIGINAL UMT -
+          </text>
+        </svg>
+      `;
+    }
+
+    document.getElementById('login-logo-slot').innerHTML = getMarmorisLogoSvg('h-36 w-auto');
+
+    // ==========================================================================
+    // 3. REGISTER SERVICE WORKER FOR AUTOMATIC BROWSER INSTALL PROMPT
+    // ==========================================================================
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+
+    // ==========================================================================
+    // 4. INPUT HELPERS & CLEAN GITHUB PAGES REDIRECT
+    // ==========================================================================
+    document.getElementById('ic_number').addEventListener('input', function () {
+      this.value = this.value.replace(/\D/g, '').slice(0, 12);
+    });
+
+    document.getElementById('toggle-pwd').addEventListener('click', function () {
+      const inp = document.getElementById('password');
+      const icon = document.getElementById('toggle-pwd-icon');
+      const isPwd = inp.type === 'password';
+      inp.type = isPwd ? 'text' : 'password';
+      icon.classList.toggle('fa-eye', !isPwd);
+      icon.classList.toggle('fa-eye-slash', isPwd);
+    });
+
+    function redirectToProfile(sessionData) {
+      localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(sessionData));
+
+      const targetUrl = new URL(PROFILE_REDIRECT_URL);
+      targetUrl.searchParams.set('token', sessionData.token);
+      targetUrl.searchParams.set('matric', sessionData.user.Matric_ID || '');
+      targetUrl.searchParams.set('role', sessionData.user.Roles || '');
+
+      // Direct top-level navigation works seamlessly on GitHub Pages
+      window.location.href = targetUrl.toString();
+    }
+
+    // Auto-check existing session on load (unless ?logout=1)
+    window.addEventListener('DOMContentLoaded', async () => {
+      const params = new URLSearchParams(window.location.search);
+      if (params.get('logout') === '1') {
+        localStorage.removeItem(SESSION_STORAGE_KEY);
+        return;
+      }
+
+      const rawSaved = localStorage.getItem(SESSION_STORAGE_KEY);
+      if (!rawSaved) return;
+
+      try {
+        const saved = JSON.parse(rawSaved);
+        if (!saved?.token) return;
+
+        const res = await fetch(MARMORIS_SCRIPT_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: 'VALIDATE_SESSION', token: saved.token })
+        });
+        const json = await res.json();
+        if (json.ok && json.data) {
+          redirectToProfile(json.data);
+        } else {
+          localStorage.removeItem(SESSION_STORAGE_KEY);
+        }
+      } catch (e) {}
+    });
+
+    // ==========================================================================
+    // 5. LOGIN SUBMISSION
+    // ==========================================================================
+    document.getElementById('frm_login').addEventListener('submit', async function (e) {
+      e.preventDefault();
+      if (isProcessingRequest) return;
+      isProcessingRequest = true;
+
+      const btn = document.getElementById('btn-login');
+      const btnTxt = document.getElementById('btn-login-text');
+      btn.disabled = true;
+      btnTxt.textContent = 'Mengesahkan No. IC...';
+
+      const icNumber = document.getElementById('ic_number').value.replace(/\D/g, '').trim();
+      const password = document.getElementById('password').value.trim();
+
+      try {
+        if (icNumber.length < 12) {
+          throw new Error('Sila masukkan 12 digit No. Kad Pengenalan yang sah.');
+        }
+
+        const res = await fetch(MARMORIS_SCRIPT_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            action: 'LOGIN_BY_IC',
+            ic_number: icNumber,
+            password: password
+          })
+        });
+
+        const json = await res.json();
+        if (!json.ok) {
+          throw new Error(json.error || 'No. Kad Pengenalan atau Password tidak tepat.');
+        }
+
+        Swal.fire({
+          toast: true,
+          position: 'top',
+          icon: 'success',
+          title: 'Log Masuk Berjaya',
+          text: `Selamat datang, ${json.data.user.Name}`,
+          showConfirmButton: false,
+          timer: 1200
+        });
+
+        setTimeout(() => {
+          redirectToProfile(json.data);
+        }, 600);
+
+      } catch (err) {
+        Swal.fire({
+          icon: 'error',
+          title: 'Ralat Log Masuk',
+          text: err.message,
+          confirmButtonColor: '#0F172A'
+        });
+        isProcessingRequest = false;
+        btn.disabled = false;
+        btnTxt.textContent = 'Login';
+      }
+    });
+  </script>
+</body>
+</html>
