@@ -6,6 +6,7 @@
   <title>Warga KOSISWA — Portal Staf & Operasi</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://unpkg.com/html5-qrcode"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;700&display=swap" rel="stylesheet">
 </head>
 <body class="bg-slate-50 text-slate-800 min-h-screen font-sans">
 
@@ -13,19 +14,34 @@
   <header class="bg-purple-900 text-white shadow-md sticky top-0 z-30">
     <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between">
       <div class="flex items-center gap-3">
-        <div class="bg-white rounded-lg p-1.5 shadow">
-          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 215" class="w-9 h-7">
-            <polygon points="130,8 178,44 130,80 82,44" fill="#0086BF"/>
-            <polygon points="82,44 130,80 130,136 82,100" fill="#89CFF0"/>
-            <polygon points="178,44 130,80 130,136 178,100" fill="#E0F2FE"/>
-            <polygon points="130,44 148,58 130,72 112,58" fill="#FFFFFF"/>
-            <polygon points="72,78 106,104 72,130 38,104" fill="#0086BF"/>
-            <polygon points="38,104 72,130 72,166 38,140" fill="#89CFF0"/>
-            <polygon points="106,104 72,130 72,166 106,140" fill="#E0F2FE"/>
-            <polygon points="188,78 222,104 188,130 154,104" fill="#0086BF"/>
-            <polygon points="154,104 188,130 188,166 154,140" fill="#89CFF0"/>
-            <polygon points="222,104 188,130 188,166 222,140" fill="#E0F2FE"/>
-            <text x="130" y="191" text-anchor="middle" fill="#632A7E" font-family="Arial,sans-serif" font-weight="900" font-size="38" letter-spacing="3">KOSISWA</text>
+        <div class="bg-white rounded-lg p-1 shadow shrink-0">
+          <svg viewBox="0 0 320 360" xmlns="http://www.w3.org/2000/svg" class="w-10 h-11 block">
+            <defs>
+              <g id="kosiswa-box-dash">
+                <polygon points="0,0 -60,60 0,120 0,0" fill="#007c9e" />
+                <polygon points="0,0 60,60 0,120 0,0" fill="#00a0d2" />
+                <polygon points="-60,60 0,120 0,192 -60,132" fill="#82cceb" />
+                <polygon points="60,60 0,120 0,192 60,132" fill="#e6f2fa" />
+                <polygon points="0,78 20,98 0,118 -20,98" fill="#ffffff" />
+              </g>
+            </defs>
+            <use href="#kosiswa-box-dash" transform="translate(160, 12) scale(1.04)" />
+            <use href="#kosiswa-box-dash" transform="translate(94, 125) scale(0.68)" />
+            <use href="#kosiswa-box-dash" transform="translate(226, 125) scale(0.68)" />
+            <text x="160" y="305"
+                  text-anchor="middle"
+                  font-family="'Montserrat', 'Arial Narrow', 'Segoe UI', Arial, sans-serif"
+                  font-size="56"
+                  font-weight="700"
+                  letter-spacing="1.5"
+                  fill="#682d7d">KOSISWA</text>
+            <text x="160" y="328"
+                  text-anchor="middle"
+                  font-family="'Montserrat', 'Segoe UI', 'Helvetica Neue', Arial, sans-serif"
+                  font-size="18.2"
+                  font-weight="300"
+                  letter-spacing="0.2"
+                  fill="#4a4a4a">Universiti Malaysia Terengganu</text>
           </svg>
         </div>
         <div>
@@ -35,7 +51,6 @@
       </div>
 
       <div class="flex items-center gap-2">
-        <!-- Hanya dipaparkan jika permissions.canAccessMyAkaun === true -->
         <a id="navMyAkaun" href="myakaun.html" class="hidden bg-sky-500 hover:bg-sky-600 text-white text-xs font-semibold px-3 py-2 rounded-lg transition">
           MyAkaun Pro
         </a>
@@ -52,7 +67,7 @@
     <!-- NOTIFICATION BANNER -->
     <div id="toast" class="hidden p-3 rounded-lg text-sm font-medium border"></div>
 
-    <!-- NAVIGATION TABS (Strictly hidden until permitted) -->
+    <!-- NAVIGATION TABS -->
     <div id="tabBar" class="flex flex-wrap gap-2 border-b border-slate-200 pb-3">
       <button id="tabBtnClock" data-tab="secClock" class="hidden tab-btn px-4 py-2 rounded-lg text-sm font-semibold bg-purple-900 text-white">Kehadiran (QR)</button>
       <button id="tabBtnLive" data-tab="secLive" class="hidden tab-btn px-4 py-2 rounded-lg text-sm font-semibold bg-white border border-slate-300 text-slate-700">Live Staf & Rehat</button>
@@ -61,7 +76,7 @@
       <button id="tabBtnAdmin" data-tab="secAdmin" class="hidden tab-btn px-4 py-2 rounded-lg text-sm font-semibold bg-white border border-slate-300 text-slate-700">Pentadbiran</button>
     </div>
 
-    <!-- 1. KEHADIRAN (CAMERA QR ONLY - NO MANUAL ENTRY) -->
+    <!-- 1. KEHADIRAN (CAMERA QR ONLY) -->
     <section id="secClock" class="hidden tab-panel space-y-4">
       <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-5">
         <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3 mb-4">
@@ -112,7 +127,7 @@
       </div>
     </section>
 
-    <!-- 2. LIVE KEHADIRAN CAWANGAN & REHAT (PENGURUS CAWANGAN / PENYELIA / ADMIN) -->
+    <!-- 2. LIVE KEHADIRAN CAWANGAN & REHAT -->
     <section id="secLive" class="hidden tab-panel space-y-4">
       <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-5">
         <div class="flex items-center justify-between mb-4">
@@ -146,7 +161,6 @@
     <!-- 3. CUTI & SLIP GAJI -->
     <section id="secLeave" class="hidden tab-panel space-y-4">
       <div class="grid md:grid-cols-2 gap-4">
-        <!-- Mohon Cuti -->
         <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-5">
           <h2 class="text-base font-bold mb-3">Mohon Cuti</h2>
           <form id="leaveForm" class="space-y-3 text-sm">
@@ -179,7 +193,6 @@
           </form>
         </div>
 
-        <!-- Jana Slip Gaji -->
         <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-5">
           <h2 class="text-base font-bold mb-3">Penyata Gaji / Elaun (PDF)</h2>
           <form id="payslipForm" class="space-y-3 text-sm">
@@ -209,7 +222,6 @@
         </div>
       </div>
 
-      <!-- Kelulusan Cuti (Hidden unless canApproveLeave) -->
       <div id="leaveApprovalCard" class="hidden bg-white rounded-xl shadow-sm border border-slate-200 p-5">
         <h3 class="font-bold text-base mb-3">Kelulusan Cuti Staf (Cawangan Anda)</h3>
         <div class="overflow-x-auto border border-slate-200 rounded-lg">
@@ -230,7 +242,6 @@
         </div>
       </div>
 
-      <!-- Senarai Cuti Saya -->
       <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-5">
         <h3 class="font-bold text-sm mb-2">Sejarah Cuti Saya</h3>
         <div class="overflow-x-auto border border-slate-200 rounded-lg">
@@ -316,7 +327,7 @@
       </div>
     </section>
 
-    <!-- 5. PENTADBIRAN (PENGURUS / PENGERUSI SAHAJA) -->
+    <!-- 5. PENTADBIRAN -->
     <section id="secAdmin" class="hidden tab-panel space-y-4">
       <div class="grid md:grid-cols-2 gap-4">
         <div id="cardAddBranch" class="hidden bg-white rounded-xl shadow-sm border border-slate-200 p-5">
@@ -416,22 +427,16 @@
     function applyPermissionsUI(perms, user) {
       document.getElementById("userBadge").textContent = `${user.Name} • ${user.Role} (${user.Branch_ID})`;
 
-      // Strictly hide/show MyAkaun button
       if (perms.canAccessMyAkaun) document.getElementById("navMyAkaun").classList.remove("hidden");
 
-      // Show only permitted tabs
       let firstTab = "secLeave";
-      if (perms.canUpdateSales) {
-        document.getElementById("tabBtnSales").classList.remove("hidden");
-      }
+      if (perms.canUpdateSales) document.getElementById("tabBtnSales").classList.remove("hidden");
       if (perms.canManageBranches || perms.canAssignRoles) {
         document.getElementById("tabBtnAdmin").classList.remove("hidden");
         if (perms.canManageBranches) document.getElementById("cardAddBranch").classList.remove("hidden");
         if (perms.canAssignRoles) document.getElementById("cardAssignRole").classList.remove("hidden");
       }
-      if (perms.canApproveLeave) {
-        document.getElementById("leaveApprovalCard").classList.remove("hidden");
-      }
+      if (perms.canApproveLeave) document.getElementById("leaveApprovalCard").classList.remove("hidden");
       if (perms.canViewLiveAttendance) {
         document.getElementById("tabBtnLive").classList.remove("hidden");
         firstTab = "secLive";
@@ -451,7 +456,6 @@
         session.permissions = data.permissions;
         localStorage.setItem("kosiswa_session", JSON.stringify(session));
 
-        // Shift Status Badge
         const badge = document.getElementById("shiftStatusBadge");
         if (data.activeShift) {
           badge.textContent = `Status: ${data.activeShift.Status} (${data.activeShift.Branch_ID})`;
@@ -461,9 +465,7 @@
           badge.className = "inline-block px-3 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-700";
         }
 
-        // My Attendance Logs
-        const myLogsBody = document.getElementById("myLogsBody");
-        myLogsBody.innerHTML = (data.myLogs || []).map(r => `
+        document.getElementById("myLogsBody").innerHTML = (data.myLogs || []).map(r => `
           <tr>
             <td class="p-2">${r.Date || "-"}</td>
             <td class="p-2">${r.Clock_In || "-"}</td>
@@ -473,9 +475,7 @@
           </tr>
         `).join("") || `<tr><td colspan="5" class="p-3 text-center text-slate-400">Tiada rekod kehadiran.</td></tr>`;
 
-        // Branch Live Attendance & Break Controls
-        const liveBody = document.getElementById("liveAttendanceBody");
-        liveBody.innerHTML = (data.branchLiveAttendance || []).map(r => `
+        document.getElementById("liveAttendanceBody").innerHTML = (data.branchLiveAttendance || []).map(r => `
           <tr>
             <td class="p-2.5 font-mono">${r.Log_ID}</td>
             <td class="p-2.5 font-semibold">${r.Login_ID}</td>
@@ -496,7 +496,6 @@
           </tr>
         `).join("") || `<tr><td colspan="6" class="p-3 text-center text-slate-400">Tiada staf aktif di cawangan ini buat masa ini.</td></tr>`;
 
-        // My Leaves
         document.getElementById("myLeavesBody").innerHTML = (data.myLeaves || []).map(l => `
           <tr>
             <td class="p-2 font-mono">${l.Leave_ID}</td>
@@ -507,7 +506,6 @@
           </tr>
         `).join("") || `<tr><td colspan="5" class="p-3 text-center text-slate-400">Tiada rekod cuti.</td></tr>`;
 
-        // Pending Approvals
         document.getElementById("pendingLeavesBody").innerHTML = (data.pendingApprovals || []).map(l => `
           <tr>
             <td class="p-2 font-mono">${l.Leave_ID}</td>
@@ -630,7 +628,6 @@
       } catch (err) {}
     }
 
-    // Event Bindings
     document.querySelectorAll(".tab-btn").forEach(btn => {
       btn.addEventListener("click", () => switchTab(btn.dataset.tab));
     });
@@ -708,7 +705,6 @@
       } catch (err) { showToast(err.message, true); }
     });
 
-    // Init
     (function init() {
       const raw = localStorage.getItem("kosiswa_session");
       if (!raw) { window.location.href = "index.html"; return; }
