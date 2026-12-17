@@ -31,6 +31,9 @@
       <button onclick="switchTab('statements')" id="tabBtn-statements" class="tab-btn px-4 py-2 rounded-lg text-sm font-semibold whitespace-nowrap bg-slate-900 text-white">
         Penyata &amp; Bank
       </button>
+      <button onclick="switchTab('opening')" id="tabBtn-opening" class="tab-btn px-4 py-2 rounded-lg text-sm font-semibold whitespace-nowrap text-slate-600 hover:bg-slate-100">
+        Baki Awal (Opening)
+      </button>
       <button onclick="switchTab('arap')" id="tabBtn-arap" class="tab-btn px-4 py-2 rounded-lg text-sm font-semibold whitespace-nowrap text-slate-600 hover:bg-slate-100">
         Invois (AR) &amp; Bil (AP)
       </button>
@@ -147,7 +150,66 @@
     </div>
 
     <!-- =========================================================
-         TAB 2: INVOIS (AR), BIL PEMBEKAL (AP) & AGING 30/60/90
+         TAB 2: BAKI AWAL (OPENING BALANCE)
+    ========================================================== -->
+    <div id="tab-opening" class="tab-panel hidden space-y-6">
+      <section class="bg-white rounded-2xl shadow p-6 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-lg font-bold text-slate-900">Baki Awal (Opening Balance Cut-Off)</h2>
+            <p class="text-xs text-slate-500">Masukkan baki penutup Kunci Kira-Kira (Aset = Liabiliti + Ekuiti). Jumlah Debit mesti sama dengan Jumlah Kredit.</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <input id="obDate" type="date" class="px-3 py-2 rounded-lg border text-sm" />
+            <select id="obBranch" class="px-3 py-2 rounded-lg border text-sm">
+              <option value="HQ">HQ</option>
+              <option value="SS">Siswasave (SS)</option>
+              <option value="SP">Siswapost (SP)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm text-left border-collapse">
+            <thead>
+              <tr class="bg-slate-50 border-b text-xs uppercase text-slate-500">
+                <th class="p-2 w-28">Kod Akaun</th>
+                <th class="p-2">Butiran</th>
+                <th class="p-2 text-right w-40">Debit (RM)</th>
+                <th class="p-2 text-right w-40">Kredit (RM)</th>
+                <th class="p-2 w-12"></th>
+              </tr>
+            </thead>
+            <tbody id="obBody"></tbody>
+            <tfoot>
+              <tr class="bg-slate-50 font-bold border-t">
+                <td colspan="2" class="p-2 text-right">JUMLAH</td>
+                <td id="obTotalDr" class="p-2 text-right">RM 0.00</td>
+                <td id="obTotalCr" class="p-2 text-right">RM 0.00</td>
+                <td></td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-3 pt-2">
+          <div class="flex items-center gap-3">
+            <button type="button" onclick="addObRow('','','','')" class="px-4 py-2 rounded-lg bg-slate-200 hover:bg-slate-300 text-sm font-semibold">
+              + Tambah Baris
+            </button>
+            <span id="obBalanceBadge" class="text-xs font-semibold px-3 py-1 rounded-full bg-slate-100 text-slate-600">
+              Beza: RM 0.00
+            </span>
+          </div>
+          <button type="button" onclick="postOpeningBalance()" class="px-6 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold">
+            Simpan &amp; Post Baki Awal
+          </button>
+        </div>
+      </section>
+    </div>
+
+    <!-- =========================================================
+         TAB 3: INVOIS (AR), BIL PEMBEKAL (AP) & AGING 30/60/90
     ========================================================== -->
     <div id="tab-arap" class="tab-panel hidden space-y-6">
       <div class="grid md:grid-cols-2 gap-6">
@@ -231,7 +293,7 @@
     </div>
 
     <!-- =========================================================
-         TAB 3: TUNTUTAN PERBELANJAAN (EXPENSE CLAIMS)
+         TAB 4: TUNTUTAN PERBELANJAAN (EXPENSE CLAIMS)
     ========================================================== -->
     <div id="tab-claims" class="tab-panel hidden space-y-6">
       <div class="grid md:grid-cols-3 gap-6">
@@ -276,7 +338,7 @@
     </div>
 
     <!-- =========================================================
-         TAB 4: BAJET & VARIANS
+         TAB 5: BAJET & VARIANS
     ========================================================== -->
     <div id="tab-budgets" class="tab-panel hidden space-y-6">
       <div class="grid md:grid-cols-3 gap-6">
@@ -324,7 +386,7 @@
     </div>
 
     <!-- =========================================================
-         TAB 5: CARIAN LEJAR, EKSPORT CSV & AUDIT LOG
+         TAB 6: CARIAN LEJAR, EKSPORT CSV & AUDIT LOG
     ========================================================== -->
     <div id="tab-ledger" class="tab-panel hidden space-y-6">
       <section class="bg-white rounded-2xl shadow p-6 space-y-4">
@@ -423,6 +485,7 @@
       document.getElementById("tabBtn-" + name).className =
         "tab-btn px-4 py-2 rounded-lg text-sm font-semibold whitespace-nowrap bg-slate-900 text-white";
 
+      if (name === "opening") initOpeningBalanceRows();
       if (name === "arap") loadAging();
       if (name === "claims") loadClaims();
       if (name === "budgets") loadVariance();
@@ -486,7 +549,80 @@
       } catch (err) { toast(err.message, true); }
     }
 
-    /* --- TAB 2: AR & AP --- */
+    /* --- TAB 2: OPENING BALANCE --- */
+    function initOpeningBalanceRows() {
+      const obDate = document.getElementById("obDate");
+      if (obDate && !obDate.value) obDate.value = new Date().toISOString().slice(0, 10);
+      const body = document.getElementById("obBody");
+      if (!body || body.children.length > 0) return;
+
+      const defaults = [
+        ["1010", "Baki Awal Tunai di Tangan", "", ""],
+        ["1020", "Baki Awal Bank", "", ""],
+        ["1100", "Baki Awal Akaun Belum Terima (AR)", "", ""],
+        ["2010", "Baki Awal Akaun Belum Bayar (AP)", "", ""],
+        ["3010", "Baki Awal Modal / Ekuiti", "", ""]
+      ];
+      defaults.forEach(d => addObRow(d[0], d[1], d[2], d[3]));
+      recalcOb();
+    }
+
+    function addObRow(code = "", desc = "", dr = "", cr = "") {
+      const tr = document.createElement("tr");
+      tr.className = "border-b";
+      tr.innerHTML = `
+        <td class="p-2"><input type="text" value="${code}" placeholder="cth: 1010" class="ob-code w-full px-2 py-1.5 rounded border text-sm font-mono" /></td>
+        <td class="p-2"><input type="text" value="${desc}" placeholder="Butiran baki awal" class="ob-desc w-full px-2 py-1.5 rounded border text-sm" /></td>
+        <td class="p-2"><input type="number" step="0.01" min="0" value="${dr}" oninput="recalcOb()" placeholder="0.00" class="ob-dr w-full px-2 py-1.5 rounded border text-sm text-right" /></td>
+        <td class="p-2"><input type="number" step="0.01" min="0" value="${cr}" oninput="recalcOb()" placeholder="0.00" class="ob-cr w-full px-2 py-1.5 rounded border text-sm text-right" /></td>
+        <td class="p-2 text-center"><button type="button" onclick="this.closest('tr').remove(); recalcOb();" class="text-rose-600 font-bold text-sm">×</button></td>
+      `;
+      document.getElementById("obBody").appendChild(tr);
+    }
+
+    function recalcOb() {
+      let dr = 0, cr = 0;
+      document.querySelectorAll("#obBody tr").forEach(tr => {
+        dr += Number(tr.querySelector(".ob-dr").value || 0);
+        cr += Number(tr.querySelector(".ob-cr").value || 0);
+      });
+      document.getElementById("obTotalDr").textContent = `RM ${dr.toFixed(2)}`;
+      document.getElementById("obTotalCr").textContent = `RM ${cr.toFixed(2)}`;
+      const diff = Number((dr - cr).toFixed(2));
+      const badge = document.getElementById("obBalanceBadge");
+      if (dr > 0 && Math.abs(diff) <= 0.01) {
+        badge.textContent = "SEIMBANG ✓";
+        badge.className = "text-xs font-semibold px-3 py-1 rounded-full bg-emerald-100 text-emerald-700";
+      } else {
+        badge.textContent = `Beza: RM ${Math.abs(diff).toFixed(2)}`;
+        badge.className = "text-xs font-semibold px-3 py-1 rounded-full bg-rose-100 text-rose-700";
+      }
+    }
+
+    async function postOpeningBalance() {
+      const lines = [];
+      document.querySelectorAll("#obBody tr").forEach(tr => {
+        const account_code = tr.querySelector(".ob-code").value.trim();
+        const description = tr.querySelector(".ob-desc").value.trim();
+        const debit = Number(tr.querySelector(".ob-dr").value || 0);
+        const credit = Number(tr.querySelector(".ob-cr").value || 0);
+        if (account_code && (debit > 0 || credit > 0)) {
+          lines.push({ account_code, description, debit, credit });
+        }
+      });
+
+      try {
+        const res = await api("POST_OPENING_BALANCE", {
+          date: document.getElementById("obDate").value,
+          branch_id: document.getElementById("obBranch").value,
+          lines
+        });
+        toast(res.message);
+        await loadStatementsAndCashFlow();
+      } catch (err) { toast(err.message, true); }
+    }
+
+    /* --- TAB 3: AR & AP --- */
     async function createInvoice() {
       try {
         const res = await api("CREATE_INVOICE", {
@@ -554,7 +690,7 @@
       } catch (err) { toast(err.message, true); }
     }
 
-    /* --- TAB 3: EXPENSE CLAIMS --- */
+    /* --- TAB 4: EXPENSE CLAIMS --- */
     async function submitClaim() {
       try {
         const res = await api("SUBMIT_EXPENSE_CLAIM", {
@@ -596,7 +732,7 @@
       } catch (err) { toast(err.message, true); }
     }
 
-    /* --- TAB 4: BUDGETS --- */
+    /* --- TAB 5: BUDGETS --- */
     async function saveBudget() {
       try {
         const res = await api("SET_BUDGET", {
@@ -631,7 +767,7 @@
       } catch (err) { toast(err.message, true); }
     }
 
-    /* --- TAB 5: LEDGER SEARCH, CSV & AUDIT LOG --- */
+    /* --- TAB 6: LEDGER SEARCH, CSV & AUDIT LOG --- */
     async function searchLedger() {
       try {
         const rows = await api("SEARCH_LEDGER", {
