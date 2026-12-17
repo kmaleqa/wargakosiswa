@@ -3,112 +3,385 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MyAkaun — Sistem Perakaunan KOSISWA</title>
+  <title>MyAkaun Pro — Sistem Perakaunan KOSISWA UMT</title>
   <script src="https://cdn.tailwindcss.com"></script>
 </head>
 <body class="min-h-screen bg-slate-100 text-slate-800">
+  <!-- Header -->
   <header class="bg-slate-900 text-white shadow">
-    <div class="max-w-6xl mx-auto px-4 py-4 flex items-center justify-between">
+    <div class="max-w-7xl mx-auto px-4 py-4 flex flex-wrap items-center justify-between gap-3">
       <div>
-        <h1 class="text-lg font-bold text-amber-400">MyAkaun KOSISWA</h1>
+        <h1 class="text-lg font-bold text-amber-400">MyAkaun Pro — KOSISWA UMT</h1>
         <p id="acctMeta" class="text-xs text-slate-300"></p>
       </div>
-      <a href="dashboard.html" class="px-4 py-2 rounded-lg bg-white/10 hover:bg-white/20 text-sm">
-        ← Kembali ke Warga KOSISWA
-      </a>
+      <div class="flex items-center gap-2">
+        <a href="dashboard.html" class="px-4 py-2 rounded-lg bg-white/10 hover:bg-white/20 text-sm">
+          ← Warga KOSISWA
+        </a>
+        <button onclick="logout()" class="px-4 py-2 rounded-lg bg-rose-600/80 hover:bg-rose-600 text-sm font-medium">
+          Log Keluar
+        </button>
+      </div>
     </div>
   </header>
 
-  <main class="max-w-6xl mx-auto p-4 space-y-6">
+  <!-- Navigation Tabs -->
+  <nav class="bg-white border-b sticky top-0 z-10 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 flex overflow-x-auto gap-1 py-2">
+      <button onclick="switchTab('statements')" id="tabBtn-statements" class="tab-btn px-4 py-2 rounded-lg text-sm font-semibold whitespace-nowrap bg-slate-900 text-white">
+        Penyata &amp; Bank
+      </button>
+      <button onclick="switchTab('arap')" id="tabBtn-arap" class="tab-btn px-4 py-2 rounded-lg text-sm font-semibold whitespace-nowrap text-slate-600 hover:bg-slate-100">
+        Invois (AR) &amp; Bil (AP)
+      </button>
+      <button onclick="switchTab('claims')" id="tabBtn-claims" class="tab-btn px-4 py-2 rounded-lg text-sm font-semibold whitespace-nowrap text-slate-600 hover:bg-slate-100">
+        Tuntutan Belanja
+      </button>
+      <button onclick="switchTab('budgets')" id="tabBtn-budgets" class="tab-btn px-4 py-2 rounded-lg text-sm font-semibold whitespace-nowrap text-slate-600 hover:bg-slate-100">
+        Bajet &amp; Varians
+      </button>
+      <button onclick="switchTab('ledger')" id="tabBtn-ledger" class="tab-btn px-4 py-2 rounded-lg text-sm font-semibold whitespace-nowrap text-slate-600 hover:bg-slate-100">
+        Lejar, CSV &amp; Audit Log
+      </button>
+    </div>
+  </nav>
+
+  <main class="max-w-7xl mx-auto p-4 space-y-6">
     <div id="toast" class="hidden p-3 rounded-xl text-sm font-medium"></div>
 
-    <!-- 1. PENYATA KEWANGAN (Consolidated / Per Branch) -->
-    <section class="bg-white rounded-2xl shadow p-6">
-      <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
-        <h2 class="text-lg font-bold">Penyata Kewangan (Consolidated / Cawangan)</h2>
-        <div class="flex gap-2">
-          <select id="stmtBranch" class="px-3 py-2 rounded-lg border text-sm">
-            <option value="ALL">CONSOLIDATED (Semua Cawangan)</option>
+    <!-- =========================================================
+         TAB 1: PENYATA KEWANGAN, CASH FLOW, JURNAL & BANK RECON
+    ========================================================== -->
+    <div id="tab-statements" class="tab-panel space-y-6">
+      <section class="bg-white rounded-2xl shadow p-6">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+          <h2 class="text-lg font-bold">Penyata Kewangan (Consolidated / Cawangan)</h2>
+          <div class="flex gap-2">
+            <select id="stmtBranch" class="px-3 py-2 rounded-lg border text-sm">
+              <option value="ALL">CONSOLIDATED (Semua Cawangan)</option>
+              <option value="SS">Siswasave (SS)</option>
+              <option value="SP">Siswapost (SP)</option>
+              <option value="HQ">HQ</option>
+            </select>
+            <button onclick="loadStatementsAndCashFlow()" class="px-4 py-2 rounded-lg bg-slate-900 text-white text-sm font-semibold">
+              Papar
+            </button>
+          </div>
+        </div>
+
+        <!-- P&L KPIs -->
+        <div class="grid md:grid-cols-4 gap-4 mb-4">
+          <div class="p-4 rounded-xl bg-emerald-50 border border-emerald-200">
+            <p class="text-xs text-emerald-700 font-semibold">JUMLAH HASIL</p>
+            <p id="kpiRev" class="text-xl font-bold text-emerald-900">RM 0.00</p>
+          </div>
+          <div class="p-4 rounded-xl bg-rose-50 border border-rose-200">
+            <p class="text-xs text-rose-700 font-semibold">JUMLAH BELANJA</p>
+            <p id="kpiExp" class="text-xl font-bold text-rose-900">RM 0.00</p>
+          </div>
+          <div class="p-4 rounded-xl bg-indigo-50 border border-indigo-200">
+            <p class="text-xs text-indigo-700 font-semibold">UNTUNG BERSIH</p>
+            <p id="kpiNet" class="text-xl font-bold text-indigo-900">RM 0.00</p>
+          </div>
+          <div class="p-4 rounded-xl bg-amber-50 border border-amber-200">
+            <p class="text-xs text-amber-700 font-semibold">PERUBAHAN TUNAI (CASH FLOW)</p>
+            <p id="kpiCfNet" class="text-xl font-bold text-amber-900">RM 0.00</p>
+          </div>
+        </div>
+
+        <!-- Cash Flow Breakdown -->
+        <div class="grid md:grid-cols-3 gap-3 mb-5 text-sm">
+          <div class="p-3 rounded-lg bg-slate-50 border flex justify-between">
+            <span class="text-slate-600">Operasi (Operating)</span>
+            <span id="cfOp" class="font-bold">RM 0.00</span>
+          </div>
+          <div class="p-3 rounded-lg bg-slate-50 border flex justify-between">
+            <span class="text-slate-600">Pelaburan (Investing)</span>
+            <span id="cfInv" class="font-bold">RM 0.00</span>
+          </div>
+          <div class="p-3 rounded-lg bg-slate-50 border flex justify-between">
+            <span class="text-slate-600">Pembiayaan (Financing)</span>
+            <span id="cfFin" class="font-bold">RM 0.00</span>
+          </div>
+        </div>
+
+        <h3 class="text-sm font-bold text-slate-700 mb-2">Imbangan Duga (Trial Balance)</h3>
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm text-left border-collapse">
+            <thead>
+              <tr class="bg-slate-50 border-b text-xs uppercase text-slate-500">
+                <th class="p-2">Kod</th>
+                <th class="p-2">Nama Akaun</th>
+                <th class="p-2">Jenis</th>
+                <th class="p-2 text-right">Debit (RM)</th>
+                <th class="p-2 text-right">Kredit (RM)</th>
+              </tr>
+            </thead>
+            <tbody id="tbBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <div class="grid md:grid-cols-2 gap-6">
+        <section class="bg-white rounded-2xl shadow p-6 space-y-3">
+          <h2 class="text-lg font-bold">Post / Unpost Jurnal</h2>
+          <input id="jrnIdInput" placeholder="Masukkan Journal_ID (cth: JRN0001)" class="w-full px-3 py-2 rounded-lg border text-sm uppercase" />
+          <div class="flex gap-2">
+            <button onclick="setJournalStatus('POST_JOURNAL')" class="flex-1 py-2.5 rounded-xl bg-emerald-600 text-white text-sm font-semibold">
+              Post Journal
+            </button>
+            <button onclick="setJournalStatus('UNPOST_JOURNAL')" class="flex-1 py-2.5 rounded-xl bg-amber-500 text-slate-900 text-sm font-semibold">
+              Unpost Journal
+            </button>
+          </div>
+        </section>
+
+        <section class="bg-white rounded-2xl shadow p-6 space-y-3">
+          <h2 class="text-lg font-bold">Auto Bank Reconciliation</h2>
+          <input id="reconAccCode" value="1020" placeholder="Kod Akaun Bank (cth: 1020)" class="w-full px-3 py-2 rounded-lg border text-sm" />
+          <button onclick="runAutoRecon()" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold">
+            Jalankan Auto-Padanan (±3 Hari)
+          </button>
+        </section>
+      </div>
+    </div>
+
+    <!-- =========================================================
+         TAB 2: INVOIS (AR), BIL PEMBEKAL (AP) & AGING 30/60/90
+    ========================================================== -->
+    <div id="tab-arap" class="tab-panel hidden space-y-6">
+      <div class="grid md:grid-cols-2 gap-6">
+        <!-- Create Invoice AR -->
+        <section class="bg-white rounded-2xl shadow p-6 space-y-3">
+          <h2 class="text-lg font-bold text-purple-900">Invois Pelanggan Baru (AR)</h2>
+          <input id="invCust" placeholder="Nama Pelanggan" class="w-full px-3 py-2 rounded-lg border text-sm" />
+          <input id="invDesc" placeholder="Butiran Item / Servis" class="w-full px-3 py-2 rounded-lg border text-sm" />
+          <div class="grid grid-cols-2 gap-2">
+            <input id="invPrice" type="number" step="0.01" placeholder="Jumlah (RM)" class="px-3 py-2 rounded-lg border text-sm" />
+            <select id="invBranch" class="px-3 py-2 rounded-lg border text-sm">
+              <option value="SS">Siswasave (SS)</option>
+              <option value="SP">Siswapost (SP)</option>
+              <option value="HQ">HQ</option>
+            </select>
+          </div>
+          <button onclick="createInvoice()" class="w-full py-2.5 rounded-xl bg-purple-700 hover:bg-purple-800 text-white text-sm font-semibold">
+            Jana Invois &amp; Draf Jurnal AR
+          </button>
+          <hr class="my-2" />
+          <p class="text-xs font-semibold text-slate-600">Emel PDF Invois Rasmi (KOSISWA UMT)</p>
+          <div class="grid grid-cols-2 gap-2">
+            <input id="pdfInvNo" placeholder="Invoice_No" class="px-3 py-2 rounded-lg border text-sm uppercase" />
+            <input id="pdfEmail" type="email" placeholder="Emel Penerima" class="px-3 py-2 rounded-lg border text-sm" />
+          </div>
+          <button onclick="emailInvoicePdf()" class="w-full py-2 rounded-lg bg-slate-800 text-white text-sm font-semibold">
+            Hantar PDF Invois
+          </button>
+        </section>
+
+        <!-- Create Supplier Bill AP -->
+        <section class="bg-white rounded-2xl shadow p-6 space-y-3">
+          <h2 class="text-lg font-bold text-rose-900">Bil Pembekal Baru (AP)</h2>
+          <input id="billVendor" placeholder="Nama Pembekal" class="w-full px-3 py-2 rounded-lg border text-sm" />
+          <input id="billDesc" placeholder="Butiran Bil" class="w-full px-3 py-2 rounded-lg border text-sm" />
+          <div class="grid grid-cols-3 gap-2">
+            <input id="billAmt" type="number" step="0.01" placeholder="RM" class="px-3 py-2 rounded-lg border text-sm" />
+            <input id="billAcc" value="5020" placeholder="Kod Belanja" class="px-3 py-2 rounded-lg border text-sm" />
+            <select id="billBranch" class="px-3 py-2 rounded-lg border text-sm">
+              <option value="SS">SS</option>
+              <option value="SP">SP</option>
+              <option value="HQ">HQ</option>
+            </select>
+          </div>
+          <button onclick="createBill()" class="w-full py-2.5 rounded-xl bg-rose-700 hover:bg-rose-800 text-white text-sm font-semibold">
+            Rekod Bil &amp; Draf Jurnal AP
+          </button>
+          <hr class="my-2" />
+          <p class="text-xs font-semibold text-slate-600">Rekod Bayaran Bil Pembekal</p>
+          <div class="grid grid-cols-2 gap-2">
+            <input id="payBillId" placeholder="Bill_ID" class="px-3 py-2 rounded-lg border text-sm uppercase" />
+            <input id="payBillAmt" type="number" step="0.01" placeholder="Jumlah Bayar (RM)" class="px-3 py-2 rounded-lg border text-sm" />
+          </div>
+          <button onclick="recordBillPayment()" class="w-full py-2 rounded-lg bg-emerald-700 text-white text-sm font-semibold">
+            Rekod Bayaran AP
+          </button>
+        </section>
+      </div>
+
+      <!-- Aging Schedule -->
+      <section class="bg-white rounded-2xl shadow p-6">
+        <div class="flex items-center justify-between mb-4">
+          <h2 class="text-lg font-bold">Jadual Penuaan (Aging Schedule: 30 / 60 / 90+ Hari)</h2>
+          <button onclick="loadAging()" class="px-4 py-2 rounded-lg bg-slate-900 text-white text-xs font-semibold">
+            Segar Semula
+          </button>
+        </div>
+        <div class="grid md:grid-cols-2 gap-6 text-sm">
+          <div>
+            <h3 class="font-bold text-purple-900 mb-2">AR (Pelanggan Belum Bayar)</h3>
+            <div id="arBuckets" class="grid grid-cols-4 gap-2 mb-3 text-center text-xs"></div>
+            <div id="arList" class="space-y-1 text-xs text-slate-600"></div>
+          </div>
+          <div>
+            <h3 class="font-bold text-rose-900 mb-2">AP (Bil Pembekal Belum Bayar)</h3>
+            <div id="apBuckets" class="grid grid-cols-4 gap-2 mb-3 text-center text-xs"></div>
+            <div id="apList" class="space-y-1 text-xs text-slate-600"></div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- =========================================================
+         TAB 3: TUNTUTAN PERBELANJAAN (EXPENSE CLAIMS)
+    ========================================================== -->
+    <div id="tab-claims" class="tab-panel hidden space-y-6">
+      <div class="grid md:grid-cols-3 gap-6">
+        <section class="bg-white rounded-2xl shadow p-6 space-y-3">
+          <h2 class="text-lg font-bold">Hantar Tuntutan Baru</h2>
+          <select id="clmBranch" class="w-full px-3 py-2 rounded-lg border text-sm">
             <option value="SS">Siswasave (SS)</option>
             <option value="SP">Siswapost (SP)</option>
             <option value="HQ">HQ</option>
           </select>
-          <button onclick="loadStatements()" class="px-4 py-2 rounded-lg bg-slate-900 text-white text-sm font-semibold">
-            Papar
+          <input id="clmCat" value="5020" placeholder="Kod Akaun Belanja (cth: 5020)" class="w-full px-3 py-2 rounded-lg border text-sm" />
+          <input id="clmDesc" placeholder="Tujuan Perbelanjaan" class="w-full px-3 py-2 rounded-lg border text-sm" />
+          <input id="clmAmt" type="number" step="0.01" placeholder="Jumlah (RM)" class="w-full px-3 py-2 rounded-lg border text-sm" />
+          <input id="clmNote" placeholder="No. Resit / Catatan (tanpa foto)" class="w-full px-3 py-2 rounded-lg border text-sm" />
+          <button onclick="submitClaim()" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold">
+            Hantar Tuntutan
           </button>
-        </div>
+        </section>
+
+        <section class="md:col-span-2 bg-white rounded-2xl shadow p-6">
+          <div class="flex items-center justify-between mb-3">
+            <h2 class="text-lg font-bold">Senarai &amp; Kelulusan Tuntutan</h2>
+            <button onclick="loadClaims()" class="px-3 py-1.5 rounded-lg bg-slate-900 text-white text-xs font-semibold">Muat Semula</button>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-xs text-left border-collapse">
+              <thead>
+                <tr class="bg-slate-50 border-b uppercase text-slate-500">
+                  <th class="p-2">ID</th>
+                  <th class="p-2">Staf / Caw.</th>
+                  <th class="p-2">Butiran</th>
+                  <th class="p-2 text-right">RM</th>
+                  <th class="p-2">Status</th>
+                  <th class="p-2">Tindakan</th>
+                </tr>
+              </thead>
+              <tbody id="claimsBody"></tbody>
+            </table>
+          </div>
+        </section>
       </div>
-
-      <div class="grid md:grid-cols-3 gap-4 mb-4">
-        <div class="p-4 rounded-xl bg-emerald-50 border border-emerald-200">
-          <p class="text-xs text-emerald-700 font-semibold">JUMLAH HASIL</p>
-          <p id="kpiRev" class="text-2xl font-bold text-emerald-900">RM 0.00</p>
-        </div>
-        <div class="p-4 rounded-xl bg-rose-50 border border-rose-200">
-          <p class="text-xs text-rose-700 font-semibold">JUMLAH BELANJA</p>
-          <p id="kpiExp" class="text-2xl font-bold text-rose-900">RM 0.00</p>
-        </div>
-        <div class="p-4 rounded-xl bg-indigo-50 border border-indigo-200">
-          <p class="text-xs text-indigo-700 font-semibold">UNTUNG BERSIH</p>
-          <p id="kpiNet" class="text-2xl font-bold text-indigo-900">RM 0.00</p>
-        </div>
-      </div>
-
-      <table class="w-full text-sm text-left border-collapse">
-        <thead>
-          <tr class="bg-slate-50 border-b text-xs uppercase text-slate-500">
-            <th class="p-2">Kod</th>
-            <th class="p-2">Nama Akaun</th>
-            <th class="p-2">Jenis</th>
-            <th class="p-2 text-right">Debit (RM)</th>
-            <th class="p-2 text-right">Kredit (RM)</th>
-          </tr>
-        </thead>
-        <tbody id="tbBody"></tbody>
-      </table>
-    </section>
-
-    <!-- 2. POST / UNPOST JURNAL & AUTO BANK RECON -->
-    <div class="grid md:grid-cols-2 gap-6">
-      <section class="bg-white rounded-2xl shadow p-6 space-y-3">
-        <h2 class="text-lg font-bold">Post / Unpost Jurnal</h2>
-        <input id="jrnIdInput" placeholder="Masukkan Journal_ID (cth: JRN0001)" class="w-full px-3 py-2 rounded-lg border text-sm uppercase" />
-        <div class="flex gap-2">
-          <button onclick="setJournalStatus('POST_JOURNAL')" class="flex-1 py-2.5 rounded-xl bg-emerald-600 text-white text-sm font-semibold">
-            Post Journal
-          </button>
-          <button onclick="setJournalStatus('UNPOST_JOURNAL')" class="flex-1 py-2.5 rounded-xl bg-amber-500 text-slate-900 text-sm font-semibold">
-            Unpost Journal
-          </button>
-        </div>
-      </section>
-
-      <section class="bg-white rounded-2xl shadow p-6 space-y-3">
-        <h2 class="text-lg font-bold">Auto Bank Reconciliation</h2>
-        <input id="reconAccCode" value="1020" placeholder="Kod Akaun Bank (cth: 1020)" class="w-full px-3 py-2 rounded-lg border text-sm" />
-        <button onclick="runAutoRecon()" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold">
-          Jalankan Auto-Padanan (±3 Hari)
-        </button>
-      </section>
     </div>
 
-    <!-- 3. INVOIS BARU -->
-    <section class="bg-white rounded-2xl shadow p-6">
-      <h2 class="text-lg font-bold mb-3">Cipta Invois Baru</h2>
-      <div class="grid md:grid-cols-4 gap-3 mb-3">
-        <input id="invCust" placeholder="Nama Pelanggan" class="px-3 py-2 rounded-lg border text-sm" />
-        <input id="invDesc" placeholder="Butiran Item" class="px-3 py-2 rounded-lg border text-sm" />
-        <input id="invPrice" type="number" step="0.01" placeholder="Jumlah (RM)" class="px-3 py-2 rounded-lg border text-sm" />
-        <select id="invBranch" class="px-3 py-2 rounded-lg border text-sm">
-          <option value="HQ">HQ</option>
-          <option value="SS">Siswasave (SS)</option>
-          <option value="SP">Siswapost (SP)</option>
-        </select>
+    <!-- =========================================================
+         TAB 4: BAJET & VARIANS
+    ========================================================== -->
+    <div id="tab-budgets" class="tab-panel hidden space-y-6">
+      <div class="grid md:grid-cols-3 gap-6">
+        <section class="bg-white rounded-2xl shadow p-6 space-y-3">
+          <h2 class="text-lg font-bold">Tetapkan Bajet Bulanan</h2>
+          <div class="grid grid-cols-2 gap-2">
+            <input id="bdgYear" type="number" class="px-3 py-2 rounded-lg border text-sm" placeholder="Tahun" />
+            <input id="bdgMonth" type="number" min="1" max="12" class="px-3 py-2 rounded-lg border text-sm" placeholder="Bulan" />
+          </div>
+          <select id="bdgBranch" class="w-full px-3 py-2 rounded-lg border text-sm">
+            <option value="SS">Siswasave (SS)</option>
+            <option value="SP">Siswapost (SP)</option>
+            <option value="HQ">HQ</option>
+            <option value="ALL">ALL</option>
+          </select>
+          <input id="bdgAcc" placeholder="Kod Akaun (cth: 5020 / 4010)" class="w-full px-3 py-2 rounded-lg border text-sm" />
+          <input id="bdgAmt" type="number" step="0.01" placeholder="Amaun Bajet (RM)" class="w-full px-3 py-2 rounded-lg border text-sm" />
+          <input id="bdgNotes" placeholder="Nota" class="w-full px-3 py-2 rounded-lg border text-sm" />
+          <button onclick="saveBudget()" class="w-full py-2.5 rounded-xl bg-purple-700 text-white text-sm font-semibold">
+            Simpan Bajet
+          </button>
+        </section>
+
+        <section class="md:col-span-2 bg-white rounded-2xl shadow p-6">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <h2 class="text-lg font-bold">Analisis Varians (Bajet vs Sebenar)</h2>
+            <button onclick="loadVariance()" class="px-4 py-1.5 rounded-lg bg-slate-900 text-white text-xs font-semibold">Papar Varians</button>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-sm text-left border-collapse">
+              <thead>
+                <tr class="bg-slate-50 border-b text-xs uppercase text-slate-500">
+                  <th class="p-2">Kod Akaun</th>
+                  <th class="p-2">Cawangan</th>
+                  <th class="p-2 text-right">Bajet (RM)</th>
+                  <th class="p-2 text-right">Sebenar (RM)</th>
+                  <th class="p-2 text-right">Varians (RM)</th>
+                </tr>
+              </thead>
+              <tbody id="varianceBody"></tbody>
+            </table>
+          </div>
+        </section>
       </div>
-      <button onclick="createInvoice()" class="px-6 py-2.5 rounded-xl bg-purple-700 hover:bg-purple-800 text-white text-sm font-semibold">
-        Jana Invois &amp; Draf Jurnal AR
-      </button>
-    </section>
+    </div>
+
+    <!-- =========================================================
+         TAB 5: CARIAN LEJAR, EKSPORT CSV & AUDIT LOG
+    ========================================================== -->
+    <div id="tab-ledger" class="tab-panel hidden space-y-6">
+      <section class="bg-white rounded-2xl shadow p-6 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h2 class="text-lg font-bold">Carian Lejar Jurnal &amp; Eksport CSV</h2>
+          <div class="flex flex-wrap gap-2">
+            <input id="searchQuery" placeholder="Cari ID, rujukan, akaun..." class="px-3 py-2 rounded-lg border text-sm" />
+            <select id="searchBranch" class="px-3 py-2 rounded-lg border text-sm">
+              <option value="ALL">Semua Cawangan</option>
+              <option value="SS">Siswasave (SS)</option>
+              <option value="SP">Siswapost (SP)</option>
+              <option value="HQ">HQ</option>
+            </select>
+            <button onclick="searchLedger()" class="px-4 py-2 rounded-lg bg-slate-900 text-white text-sm font-semibold">Cari</button>
+            <button onclick="exportLedgerCsv()" class="px-4 py-2 rounded-lg bg-emerald-600 text-white text-sm font-semibold">Eksport CSV</button>
+          </div>
+        </div>
+        <div class="overflow-x-auto max-h-80 overflow-y-auto">
+          <table class="w-full text-xs text-left border-collapse">
+            <thead>
+              <tr class="bg-slate-50 border-b uppercase text-slate-500">
+                <th class="p-2">Tarikh</th>
+                <th class="p-2">Journal_ID</th>
+                <th class="p-2">Caw.</th>
+                <th class="p-2">Akaun</th>
+                <th class="p-2">Butiran</th>
+                <th class="p-2 text-right">Debit</th>
+                <th class="p-2 text-right">Kredit</th>
+                <th class="p-2">Status</th>
+              </tr>
+            </thead>
+            <tbody id="ledgerBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="bg-white rounded-2xl shadow p-6 space-y-3">
+        <div class="flex items-center justify-between">
+          <h2 class="text-lg font-bold">Audit Log (Aktiviti Pengguna)</h2>
+          <button onclick="loadAuditLog()" class="px-4 py-1.5 rounded-lg bg-slate-900 text-white text-xs font-semibold">Muat Semula</button>
+        </div>
+        <div class="overflow-x-auto max-h-72 overflow-y-auto">
+          <table class="w-full text-xs text-left border-collapse">
+            <thead>
+              <tr class="bg-slate-50 border-b uppercase text-slate-500">
+                <th class="p-2">Masa</th>
+                <th class="p-2">Pengguna</th>
+                <th class="p-2">Tindakan</th>
+                <th class="p-2">Entiti</th>
+                <th class="p-2">Butiran</th>
+              </tr>
+            </thead>
+            <tbody id="auditBody"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
   </main>
 
   <script>
@@ -120,6 +393,12 @@
     document.getElementById("acctMeta").textContent =
       `${session.user.Name} • Akses MyAkaun: ${session.permissions.myAkaunRole}`;
 
+    const now = new Date();
+    document.getElementById("bdgYear").value = now.getFullYear();
+    document.getElementById("bdgMonth").value = now.getMonth() + 1;
+
+    let lastLedgerRows = [];
+
     function toast(msg, isError = false) {
       const el = document.getElementById("toast");
       el.textContent = msg;
@@ -130,6 +409,26 @@
       setTimeout(() => el.classList.add("hidden"), 5000);
     }
 
+    function logout() {
+      localStorage.removeItem("kosiswa_session");
+      window.location.href = "index.html";
+    }
+
+    function switchTab(name) {
+      document.querySelectorAll(".tab-panel").forEach(p => p.classList.add("hidden"));
+      document.getElementById("tab-" + name).classList.remove("hidden");
+      document.querySelectorAll(".tab-btn").forEach(b => {
+        b.className = "tab-btn px-4 py-2 rounded-lg text-sm font-semibold whitespace-nowrap text-slate-600 hover:bg-slate-100";
+      });
+      document.getElementById("tabBtn-" + name).className =
+        "tab-btn px-4 py-2 rounded-lg text-sm font-semibold whitespace-nowrap bg-slate-900 text-white";
+
+      if (name === "arap") loadAging();
+      if (name === "claims") loadClaims();
+      if (name === "budgets") loadVariance();
+      if (name === "ledger") { searchLedger(); loadAuditLog(); }
+    }
+
     async function api(action, extra = {}) {
       const res = await fetch(API_URL, {
         method: "POST",
@@ -137,18 +436,28 @@
         body: JSON.stringify({ action, token: session.token, ...extra })
       });
       const json = await res.json();
-      if (!json.ok) throw new Error(json.error || "Ralat pelayan.");
+      if (!json.ok) {
+        if (String(json.error).includes("Sesi tamat")) logout();
+        throw new Error(json.error || "Ralat pelayan.");
+      }
       return json.data;
     }
 
-    async function loadStatements() {
+    /* --- TAB 1: STATEMENTS & CASH FLOW --- */
+    async function loadStatementsAndCashFlow() {
+      const branch_id = document.getElementById("stmtBranch").value;
       try {
-        const data = await api("GET_FINANCIAL_STATEMENTS", {
-          branch_id: document.getElementById("stmtBranch").value
-        });
+        const [data, cf] = await Promise.all([
+          api("GET_FINANCIAL_STATEMENTS", { branch_id }),
+          api("GET_CASH_FLOW", { branch_id })
+        ]);
         document.getElementById("kpiRev").textContent = `RM ${data.profitAndLoss.totalRevenue.toFixed(2)}`;
         document.getElementById("kpiExp").textContent = `RM ${data.profitAndLoss.totalExpense.toFixed(2)}`;
         document.getElementById("kpiNet").textContent = `RM ${data.profitAndLoss.netProfit.toFixed(2)}`;
+        document.getElementById("kpiCfNet").textContent = `RM ${cf.netCashChange.toFixed(2)}`;
+        document.getElementById("cfOp").textContent = `RM ${cf.operating.toFixed(2)}`;
+        document.getElementById("cfInv").textContent = `RM ${cf.investing.toFixed(2)}`;
+        document.getElementById("cfFin").textContent = `RM ${cf.financing.toFixed(2)}`;
 
         document.getElementById("tbBody").innerHTML = (data.trialBalance || []).map(r =>
           `<tr class="border-b">
@@ -164,39 +473,219 @@
 
     async function setJournalStatus(action) {
       try {
-        const res = await api(action, {
-          journal_id: document.getElementById("jrnIdInput").value.trim()
-        });
+        const res = await api(action, { journal_id: document.getElementById("jrnIdInput").value.trim() });
         toast(res.message);
-        await loadStatements();
+        await loadStatementsAndCashFlow();
       } catch (err) { toast(err.message, true); }
     }
 
     async function runAutoRecon() {
       try {
-        const res = await api("AUTO_RECONCILE_BANK", {
-          bank_account_code: document.getElementById("reconAccCode").value.trim()
-        });
+        const res = await api("AUTO_RECONCILE_BANK", { bank_account_code: document.getElementById("reconAccCode").value.trim() });
         toast(res.message);
       } catch (err) { toast(err.message, true); }
     }
 
+    /* --- TAB 2: AR & AP --- */
     async function createInvoice() {
       try {
         const res = await api("CREATE_INVOICE", {
           customer_name: document.getElementById("invCust").value.trim(),
           branch_id: document.getElementById("invBranch").value,
-          items: [{
-            desc: document.getElementById("invDesc").value.trim(),
-            qty: 1,
-            price: Number(document.getElementById("invPrice").value || 0)
-          }]
+          items: [{ desc: document.getElementById("invDesc").value.trim(), qty: 1, price: Number(document.getElementById("invPrice").value || 0) }]
+        });
+        toast(res.message);
+        document.getElementById("pdfInvNo").value = res.invoice_no || "";
+        loadAging();
+      } catch (err) { toast(err.message, true); }
+    }
+
+    async function emailInvoicePdf() {
+      try {
+        const res = await api("GENERATE_INVOICE_PDF", {
+          invoice_no: document.getElementById("pdfInvNo").value.trim(),
+          email: document.getElementById("pdfEmail").value.trim()
         });
         toast(res.message);
       } catch (err) { toast(err.message, true); }
     }
 
-    loadStatements();
+    async function createBill() {
+      try {
+        const res = await api("CREATE_BILL", {
+          vendor_name: document.getElementById("billVendor").value.trim(),
+          description: document.getElementById("billDesc").value.trim(),
+          total_amount: Number(document.getElementById("billAmt").value || 0),
+          account_code: document.getElementById("billAcc").value.trim(),
+          branch_id: document.getElementById("billBranch").value
+        });
+        toast(res.message);
+        loadAging();
+      } catch (err) { toast(err.message, true); }
+    }
+
+    async function recordBillPayment() {
+      try {
+        const res = await api("RECORD_BILL_PAYMENT", {
+          bill_id: document.getElementById("payBillId").value.trim(),
+          amount: Number(document.getElementById("payBillAmt").value || 0)
+        });
+        toast(res.message);
+        loadAging();
+      } catch (err) { toast(err.message, true); }
+    }
+
+    async function loadAging() {
+      try {
+        const data = await api("GET_AGING_SCHEDULE");
+        const renderBuckets = (b) => `
+          <div class="p-2 rounded bg-emerald-50"><b>0-30h</b><br>RM ${b.current_0_30.toFixed(2)}</div>
+          <div class="p-2 rounded bg-amber-50"><b>31-60h</b><br>RM ${b.days_31_60.toFixed(2)}</div>
+          <div class="p-2 rounded bg-orange-50"><b>61-90h</b><br>RM ${b.days_61_90.toFixed(2)}</div>
+          <div class="p-2 rounded bg-rose-50"><b>90+h</b><br>RM ${b.over_90.toFixed(2)}</div>`;
+        document.getElementById("arBuckets").innerHTML = renderBuckets(data.ar);
+        document.getElementById("apBuckets").innerHTML = renderBuckets(data.ap);
+        document.getElementById("arList").innerHTML = data.ar.items.map(i =>
+          `<div class="flex justify-between border-b py-1"><span>${i.id} — ${i.party} (${i.branch})</span><b>RM ${i.balance.toFixed(2)}</b></div>`
+        ).join("") || `<p class="text-slate-400">Tiada baki tertunggak.</p>`;
+        document.getElementById("apList").innerHTML = data.ap.items.map(i =>
+          `<div class="flex justify-between border-b py-1"><span>${i.id} — ${i.party} (${i.branch})</span><b>RM ${i.balance.toFixed(2)}</b></div>`
+        ).join("") || `<p class="text-slate-400">Tiada baki tertunggak.</p>`;
+      } catch (err) { toast(err.message, true); }
+    }
+
+    /* --- TAB 3: EXPENSE CLAIMS --- */
+    async function submitClaim() {
+      try {
+        const res = await api("SUBMIT_EXPENSE_CLAIM", {
+          branch_id: document.getElementById("clmBranch").value,
+          category_account: document.getElementById("clmCat").value.trim(),
+          description: document.getElementById("clmDesc").value.trim(),
+          amount: Number(document.getElementById("clmAmt").value || 0),
+          receipt_note: document.getElementById("clmNote").value.trim()
+        });
+        toast(res.message);
+        loadClaims();
+      } catch (err) { toast(err.message, true); }
+    }
+
+    async function loadClaims() {
+      try {
+        const list = await api("GET_EXPENSE_CLAIMS");
+        document.getElementById("claimsBody").innerHTML = list.map(c =>
+          `<tr class="border-b">
+            <td class="p-2 font-mono">${c.Claim_ID}</td>
+            <td class="p-2">${c.Login_ID}<br><span class="text-slate-400">${c.Branch_ID}</span></td>
+            <td class="p-2">${c.Description}<br><span class="text-slate-400">${c.Receipt_Note || ""}</span></td>
+            <td class="p-2 text-right font-semibold">${Number(c.Amount || 0).toFixed(2)}</td>
+            <td class="p-2">${c.Status}</td>
+            <td class="p-2">${c.Status === "PENDING" ? `
+              <button onclick="decideClaim('${c.Claim_ID}','APPROVED')" class="px-2 py-1 rounded bg-emerald-600 text-white mr-1">Lulus</button>
+              <button onclick="decideClaim('${c.Claim_ID}','REJECTED')" class="px-2 py-1 rounded bg-rose-600 text-white">Tolak</button>` : (c.Journal_ID || "-")}
+            </td>
+          </tr>`
+        ).join("") || `<tr><td colspan="6" class="p-2 text-slate-400">Tiada tuntutan.</td></tr>`;
+      } catch (err) { toast(err.message, true); }
+    }
+
+    async function decideClaim(claim_id, decision) {
+      try {
+        const res = await api("APPROVE_EXPENSE_CLAIM", { claim_id, decision });
+        toast(res.message);
+        loadClaims();
+      } catch (err) { toast(err.message, true); }
+    }
+
+    /* --- TAB 4: BUDGETS --- */
+    async function saveBudget() {
+      try {
+        const res = await api("SET_BUDGET", {
+          year: Number(document.getElementById("bdgYear").value),
+          month: Number(document.getElementById("bdgMonth").value),
+          branch_id: document.getElementById("bdgBranch").value,
+          account_code: document.getElementById("bdgAcc").value.trim(),
+          budget_amount: Number(document.getElementById("bdgAmt").value || 0),
+          notes: document.getElementById("bdgNotes").value.trim()
+        });
+        toast(res.message);
+        loadVariance();
+      } catch (err) { toast(err.message, true); }
+    }
+
+    async function loadVariance() {
+      try {
+        const rows = await api("GET_BUDGET_VARIANCE", {
+          year: Number(document.getElementById("bdgYear").value),
+          month: Number(document.getElementById("bdgMonth").value),
+          branch_id: document.getElementById("bdgBranch").value
+        });
+        document.getElementById("varianceBody").innerHTML = rows.map(r =>
+          `<tr class="border-b">
+            <td class="p-2 font-mono">${r.account_code}</td>
+            <td class="p-2">${r.branch_id}</td>
+            <td class="p-2 text-right">${r.budget.toFixed(2)}</td>
+            <td class="p-2 text-right">${r.actual.toFixed(2)}</td>
+            <td class="p-2 text-right font-bold ${r.variance >= 0 ? 'text-emerald-700' : 'text-rose-700'}">${r.variance.toFixed(2)}</td>
+          </tr>`
+        ).join("") || `<tr><td colspan="5" class="p-2 text-slate-400">Tiada bajet ditetapkan untuk bulan ini.</td></tr>`;
+      } catch (err) { toast(err.message, true); }
+    }
+
+    /* --- TAB 5: LEDGER SEARCH, CSV & AUDIT LOG --- */
+    async function searchLedger() {
+      try {
+        const rows = await api("SEARCH_LEDGER", {
+          query: document.getElementById("searchQuery").value.trim(),
+          branch_id: document.getElementById("searchBranch").value
+        });
+        lastLedgerRows = rows;
+        document.getElementById("ledgerBody").innerHTML = rows.map(r =>
+          `<tr class="border-b">
+            <td class="p-2">${r.Date}</td>
+            <td class="p-2 font-mono">${r.Journal_ID}</td>
+            <td class="p-2">${r.Branch_ID}</td>
+            <td class="p-2 font-mono">${r.Account_Code}</td>
+            <td class="p-2">${r.Description}</td>
+            <td class="p-2 text-right">${Number(r.Debit || 0).toFixed(2)}</td>
+            <td class="p-2 text-right">${Number(r.Credit || 0).toFixed(2)}</td>
+            <td class="p-2">${r.Status}</td>
+          </tr>`
+        ).join("") || `<tr><td colspan="8" class="p-2 text-slate-400">Tiada rekod ditemui.</td></tr>`;
+      } catch (err) { toast(err.message, true); }
+    }
+
+    function exportLedgerCsv() {
+      if (!lastLedgerRows.length) return toast("Tiada data lejar untuk dieksport.", true);
+      const cols = ["Date", "Journal_ID", "Branch_ID", "Reference", "Account_Code", "Description", "Debit", "Credit", "Status", "Created_By", "Posted_By"];
+      const csv = [
+        cols.join(","),
+        ...lastLedgerRows.map(r => cols.map(c => `"${String(r[c] ?? "").replace(/"/g, '""')}"`).join(","))
+      ].join("\n");
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `KOSISWA_MyAkaun_Ledger_${new Date().toISOString().slice(0, 10)}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    async function loadAuditLog() {
+      try {
+        const logs = await api("GET_AUDIT_LOG", { limit: 100 });
+        document.getElementById("auditBody").innerHTML = logs.map(l =>
+          `<tr class="border-b">
+            <td class="p-2 whitespace-nowrap">${l.Timestamp}</td>
+            <td class="p-2">${l.User_ID} (${l.Role})</td>
+            <td class="p-2 font-semibold">${l.Action}</td>
+            <td class="p-2 font-mono">${l.Entity_Type} ${l.Entity_ID}</td>
+            <td class="p-2">${l.Details}</td>
+          </tr>`
+        ).join("") || `<tr><td colspan="5" class="p-2 text-slate-400">Tiada rekod audit lagi.</td></tr>`;
+      } catch (err) { toast(err.message, true); }
+    }
+
+    loadStatementsAndCashFlow();
   </script>
 </body>
 </html>
