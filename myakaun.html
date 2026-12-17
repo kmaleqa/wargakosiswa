@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MyAkaun — Sistem Perakaunan KOSISWA</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="min-h-screen bg-slate-100 text-slate-800">
+  <header class="bg-slate-900 text-white shadow">
+    <div class="max-w-6xl mx-auto px-4 py-4 flex items-center justify-between">
+      <div>
+        <h1 class="text-lg font-bold text-amber-400">MyAkaun KOSISWA</h1>
+        <p id="acctMeta" class="text-xs text-slate-300"></p>
+      </div>
+      <a href="dashboard.html" class="px-4 py-2 rounded-lg bg-white/10 hover:bg-white/20 text-sm">
+        ← Kembali ke Warga KOSISWA
+      </a>
+    </div>
+  </header>
+
+  <main class="max-w-6xl mx-auto p-4 space-y-6">
+    <div id="toast" class="hidden p-3 rounded-xl text-sm font-medium"></div>
+
+    <!-- 1. PENYATA KEWANGAN (Consolidated / Per Branch) -->
+    <section class="bg-white rounded-2xl shadow p-6">
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+        <h2 class="text-lg font-bold">Penyata Kewangan (Consolidated / Cawangan)</h2>
+        <div class="flex gap-2">
+          <select id="stmtBranch" class="px-3 py-2 rounded-lg border text-sm">
+            <option value="ALL">CONSOLIDATED (Semua Cawangan)</option>
+            <option value="MH">Marmoris House (MH)</option>
+            <option value="MO">Marmoris Outlet (MO)</option>
+            <option value="HQ">HQ</option>
+          </select>
+          <button onclick="loadStatements()" class="px-4 py-2 rounded-lg bg-slate-900 text-white text-sm font-semibold">
+            Papar
+          </button>
+        </div>
+      </div>
+
+      <div class="grid md:grid-cols-3 gap-4 mb-4">
+        <div class="p-4 rounded-xl bg-emerald-50 border border-emerald-200">
+          <p class="text-xs text-emerald-700 font-semibold">JUMLAH HASIL</p>
+          <p id="kpiRev" class="text-2xl font-bold text-emerald-900">RM 0.00</p>
+        </div>
+        <div class="p-4 rounded-xl bg-rose-50 border border-rose-200">
+          <p class="text-xs text-rose-700 font-semibold">JUMLAH BELANJA</p>
+          <p id="kpiExp" class="text-2xl font-bold text-rose-900">RM 0.00</p>
+        </div>
+        <div class="p-4 rounded-xl bg-indigo-50 border border-indigo-200">
+          <p class="text-xs text-indigo-700 font-semibold">UNTUNG BERSIH</p>
+          <p id="kpiNet" class="text-2xl font-bold text-indigo-900">RM 0.00</p>
+        </div>
+      </div>
+
+      <table class="w-full text-sm text-left border-collapse">
+        <thead>
+          <tr class="bg-slate-50 border-b text-xs uppercase text-slate-500">
+            <th class="p-2">Kod</th>
+            <th class="p-2">Nama Akaun</th>
+            <th class="p-2">Jenis</th>
+            <th class="p-2 text-right">Debit (RM)</th>
+            <th class="p-2 text-right">Kredit (RM)</th>
+          </tr>
+        </thead>
+        <tbody id="tbBody"></tbody>
+      </table>
+    </section>
+
+    <!-- 2. POST / UNPOST JURNAL & AUTO BANK RECON -->
+    <div class="grid md:grid-cols-2 gap-6">
+      <section class="bg-white rounded-2xl shadow p-6 space-y-3">
+        <h2 class="text-lg font-bold">Post / Unpost Jurnal</h2>
+        <input id="jrnIdInput" placeholder="Masukkan Journal_ID (cth: JRN0001)" class="w-full px-3 py-2 rounded-lg border text-sm uppercase" />
+        <div class="flex gap-2">
+          <button onclick="setJournalStatus('POST_JOURNAL')" class="flex-1 py-2.5 rounded-xl bg-emerald-600 text-white text-sm font-semibold">
+            Post Journal
+          </button>
+          <button onclick="setJournalStatus('UNPOST_JOURNAL')" class="flex-1 py-2.5 rounded-xl bg-amber-500 text-slate-900 text-sm font-semibold">
+            Unpost Journal
+          </button>
+        </div>
+      </section>
+
+      <section class="bg-white rounded-2xl shadow p-6 space-y-3">
+        <h2 class="text-lg font-bold">Auto Bank Reconciliation</h2>
+        <input id="reconAccCode" value="1020" placeholder="Kod Akaun Bank (cth: 1020)" class="w-full px-3 py-2 rounded-lg border text-sm" />
+        <button onclick="runAutoRecon()" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold">
+          Jalankan Auto-Padanan (±3 Hari)
+        </button>
+      </section>
+    </div>
+
+    <!-- 3. INVOIS BARU -->
+    <section class="bg-white rounded-2xl shadow p-6">
+      <h2 class="text-lg font-bold mb-3">Cipta Invois Baru</h2>
+      <div class="grid md:grid-cols-4 gap-3 mb-3">
+        <input id="invCust" placeholder="Nama Pelanggan" class="px-3 py-2 rounded-lg border text-sm" />
+        <input id="invDesc" placeholder="Butiran Item" class="px-3 py-2 rounded-lg border text-sm" />
+        <input id="invPrice" type="number" step="0.01" placeholder="Jumlah (RM)" class="px-3 py-2 rounded-lg border text-sm" />
+        <select id="invBranch" class="px-3 py-2 rounded-lg border text-sm">
+          <option value="HQ">HQ</option>
+          <option value="MH">MH</option>
+          <option value="MO">MO</option>
+        </select>
+      </div>
+      <button onclick="createInvoice()" class="px-6 py-2.5 rounded-xl bg-purple-700 hover:bg-purple-800 text-white text-sm font-semibold">
+        Jana Invois &amp; Draf Jurnal AR
+      </button>
+    </section>
+  </main>
+
+  <script>
+    const API_URL = "https://script.google.com/macros/s/AKfycbyiUdjBSSMFqpMSw9m-SlnfuADyumphKSi6YWZRGcV4xcPvwGKjUyZhqHMbBgOQ2it_/exec";
+    const session = JSON.parse(localStorage.getItem("kosiswa_session") || "null");
+    if (!session || !session.permissions?.canAccessMyAkaun) {
+      window.location.href = "dashboard.html";
+    }
+    document.getElementById("acctMeta").textContent =
+      `${session.user.Name} • Akses MyAkaun: ${session.permissions.myAkaunRole}`;
+
+    function toast(msg, isError = false) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.className = isError
+        ? "p-3 rounded-xl text-sm font-medium bg-red-50 text-red-700 border border-red-200"
+        : "p-3 rounded-xl text-sm font-medium bg-emerald-50 text-emerald-700 border border-emerald-200";
+      el.classList.remove("hidden");
+      setTimeout(() => el.classList.add("hidden"), 5000);
+    }
+
+    async function api(action, extra = {}) {
+      const res = await fetch(API_URL, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({ action, token: session.token, ...extra })
+      });
+      const json = await res.json();
+      if (!json.ok) throw new Error(json.error || "Ralat pelayan.");
+      return json.data;
+    }
+
+    async function loadStatements() {
+      try {
+        const data = await api("GET_FINANCIAL_STATEMENTS", {
+          branch_id: document.getElementById("stmtBranch").value
+        });
+        document.getElementById("kpiRev").textContent = `RM ${data.profitAndLoss.totalRevenue.toFixed(2)}`;
+        document.getElementById("kpiExp").textContent = `RM ${data.profitAndLoss.totalExpense.toFixed(2)}`;
+        document.getElementById("kpiNet").textContent = `RM ${data.profitAndLoss.netProfit.toFixed(2)}`;
+
+        document.getElementById("tbBody").innerHTML = (data.trialBalance || []).map(r =>
+          `<tr class="border-b">
+            <td class="p-2 font-mono">${r.code}</td>
+            <td class="p-2">${r.name}</td>
+            <td class="p-2 text-xs">${r.type}</td>
+            <td class="p-2 text-right">${r.debit.toFixed(2)}</td>
+            <td class="p-2 text-right">${r.credit.toFixed(2)}</td>
+          </tr>`
+        ).join("") || `<tr><td colspan="5" class="p-2 text-slate-400">Tiada jurnal POSTED lagi.</td></tr>`;
+      } catch (err) { toast(err.message, true); }
+    }
+
+    async function setJournalStatus(action) {
+      try {
+        const res = await api(action, {
+          journal_id: document.getElementById("jrnIdInput").value.trim()
+        });
+        toast(res.message);
+        await loadStatements();
+      } catch (err) { toast(err.message, true); }
+    }
+
+    async function runAutoRecon() {
+      try {
+        const res = await api("AUTO_RECONCILE_BANK", {
+          bank_account_code: document.getElementById("reconAccCode").value.trim()
+        });
+        toast(res.message);
+      } catch (err) { toast(err.message, true); }
+    }
+
+    async function createInvoice() {
+      try {
+        const res = await api("CREATE_INVOICE", {
+          customer_name: document.getElementById("invCust").value.trim(),
+          branch_id: document.getElementById("invBranch").value,
+          items: [{
+            desc: document.getElementById("invDesc").value.trim(),
+            qty: 1,
+            price: Number(document.getElementById("invPrice").value || 0)
+          }]
+        });
+        toast(res.message);
+      } catch (err) { toast(err.message, true); }
+    }
+
+    loadStatements();
+  </script>
+</body>
+</html>

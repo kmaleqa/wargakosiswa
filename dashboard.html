@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Warga KOSISWA — Papan Pemuka</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/html5-qrcode" type="text/javascript"></script>
+</head>
+<body class="min-h-screen bg-slate-100 text-slate-800">
+  <!-- Navbar -->
+  <header class="bg-purple-900 text-white shadow-md">
+    <div class="max-w-6xl mx-auto px-4 py-4 flex flex-wrap items-center justify-between gap-3">
+      <div>
+        <h1 class="text-lg font-bold">Warga KOSISWA</h1>
+        <p id="userMeta" class="text-xs text-purple-200"></p>
+      </div>
+      <div class="flex items-center gap-2">
+        <a id="myAkaunLink" href="myakaun.html" class="hidden px-4 py-2 rounded-lg bg-amber-400 hover:bg-amber-500 text-slate-900 text-sm font-bold">
+          MyAkaun →
+        </a>
+        <button onclick="logout()" class="px-4 py-2 rounded-lg bg-white/15 hover:bg-white/25 text-sm font-medium">
+          Log Keluar
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-6xl mx-auto p-4 space-y-6">
+    <div id="toast" class="hidden p-3 rounded-xl text-sm font-medium"></div>
+
+    <!-- 1. KEHADIRAN (Hanya untuk Requires_ClockIn = TRUE) -->
+    <section id="attendanceSection" class="hidden bg-white rounded-2xl shadow p-6">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+        <h2 class="text-lg font-bold text-slate-900">Kehadiran (QR &amp; GPS)</h2>
+        <span id="shiftBadge" class="px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-700">-</span>
+      </div>
+
+      <div class="grid md:grid-cols-2 gap-4">
+        <div class="space-y-3">
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">Pilih Cawangan</label>
+            <select id="attBranch" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm"></select>
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">Kod QR (Imbas atau Tampal)</label>
+            <div class="flex gap-2">
+              <input id="qrInput" type="text" placeholder="Hasil imbasan QR" class="flex-1 px-3 py-2 rounded-lg border border-slate-300 text-sm" />
+              <button onclick="startQrScanner()" class="px-3 py-2 rounded-lg bg-slate-800 text-white text-xs font-semibold">Imbas</button>
+            </div>
+          </div>
+          <div id="qrReader" class="hidden rounded-xl overflow-hidden border border-slate-200"></div>
+          <div class="flex gap-3 pt-1">
+            <button onclick="submitAttendance('CLOCK_IN')" class="flex-1 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm">
+              Clock In
+            </button>
+            <button onclick="submitAttendance('CLOCK_OUT')" class="flex-1 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-semibold text-sm">
+              Clock Out
+            </button>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto">
+          <h3 class="text-xs font-semibold text-slate-500 uppercase mb-2">Rekod Terkini</h3>
+          <table class="w-full text-xs text-left border-collapse">
+            <thead>
+              <tr class="bg-slate-50 border-b">
+                <th class="p-2">Tarikh</th>
+                <th class="p-2">Cawangan</th>
+                <th class="p-2">Jam</th>
+                <th class="p-2">Status</th>
+              </tr>
+            </thead>
+            <tbody id="attLogBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. SLIP GAJI & PERMOHONAN CUTI -->
+    <div class="grid md:grid-cols-2 gap-6">
+      <!-- Slip Gaji -->
+      <section class="bg-white rounded-2xl shadow p-6">
+        <h2 class="text-lg font-bold text-slate-900 mb-3">Slip Gaji (PDF)</h2>
+        <div class="grid grid-cols-2 gap-3 mb-3">
+          <div>
+            <label class="block text-xs text-slate-600 mb-1">Bulan</label>
+            <input id="payMonth" type="number" min="1" max="12" class="w-full px-3 py-2 rounded-lg border text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs text-slate-600 mb-1">Tahun</label>
+            <input id="payYear" type="number" min="2024" max="2035" class="w-full px-3 py-2 rounded-lg border text-sm" />
+          </div>
+        </div>
+        <button onclick="generatePayslip()" class="w-full py-2.5 rounded-xl bg-purple-700 hover:bg-purple-800 text-white font-semibold text-sm">
+          Jana &amp; Emel Slip Gaji
+        </button>
+      </section>
+
+      <!-- Mohon Cuti -->
+      <section class="bg-white rounded-2xl shadow p-6">
+        <h2 class="text-lg font-bold text-slate-900 mb-3">Permohonan Cuti</h2>
+        <div class="space-y-2">
+          <select id="leaveType" class="w-full px-3 py-2 rounded-lg border text-sm">
+            <option>Cuti Tahunan</option>
+            <option>Cuti Sakit</option>
+            <option>Cuti Kecemasan</option>
+            <option>Cuti Tanpa Gaji</option>
+          </select>
+          <div class="grid grid-cols-2 gap-2">
+            <input id="leaveStart" type="date" class="px-3 py-2 rounded-lg border text-sm" />
+            <input id="leaveEnd" type="date" class="px-3 py-2 rounded-lg border text-sm" />
+          </div>
+          <input id="leaveReason" type="text" placeholder="Sebab permohonan" class="w-full px-3 py-2 rounded-lg border text-sm" />
+          <button onclick="applyLeave()" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm">
+            Hantar Permohonan
+          </button>
+        </div>
+      </section>
+    </div>
+
+    <!-- 3. KELULUSAN CUTI (Penyelia / Pengurus Cawangan / Pengurus / Pengerusi) -->
+    <section id="leaveApprovalSection" class="hidden bg-white rounded-2xl shadow p-6">
+      <h2 class="text-lg font-bold text-slate-900 mb-3">Kelulusan Cuti Menunggu</h2>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm text-left border-collapse">
+          <thead>
+            <tr class="bg-slate-50 border-b text-xs uppercase text-slate-500">
+              <th class="p-2">ID</th>
+              <th class="p-2">Staf</th>
+              <th class="p-2">Cawangan</th>
+              <th class="p-2">Jenis / Tarikh</th>
+              <th class="p-2">Sebab</th>
+              <th class="p-2">Tindakan</th>
+            </tr>
+          </thead>
+          <tbody id="pendingLeaveBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 4. JUALAN HARIAN (Cash & Cashless -> Auto-Draft Jurnal MyAkaun) -->
+    <section id="salesSection" class="hidden bg-white rounded-2xl shadow p-6">
+      <h2 class="text-lg font-bold text-slate-900 mb-3">Tutup Jualan Harian (Cash &amp; Cashless)</h2>
+      <div class="grid md:grid-cols-3 gap-3 mb-3">
+        <div>
+          <label class="block text-xs text-slate-600 mb-1">Cawangan</label>
+          <select id="salesBranch" class="w-full px-3 py-2 rounded-lg border text-sm"></select>
+        </div>
+        <div>
+          <label class="block text-xs text-slate-600 mb-1">Tarikh</label>
+          <input id="salesDate" type="date" class="w-full px-3 py-2 rounded-lg border text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs text-slate-600 mb-1">Nota</label>
+          <input id="salesNotes" type="text" placeholder="Catatan ringkas" class="w-full px-3 py-2 rounded-lg border text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs text-slate-600 mb-1">Jualan Tunai (RM)</label>
+          <input id="cashSales" type="number" step="0.01" value="0" class="w-full px-3 py-2 rounded-lg border text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs text-slate-600 mb-1">Cashless Bank/QR (RM)</label>
+          <input id="cashlessBank" type="number" step="0.01" value="0" class="w-full px-3 py-2 rounded-lg border text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs text-slate-600 mb-1">Cashless Merchant (RM)</label>
+          <input id="cashlessMerchant" type="number" step="0.01" value="0" class="w-full px-3 py-2 rounded-lg border text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs text-slate-600 mb-1">Belanja Tunai (RM)</label>
+          <input id="cashExpense" type="number" step="0.01" value="0" class="w-full px-3 py-2 rounded-lg border text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs text-slate-600 mb-1">Belanja Bank (RM)</label>
+          <input id="bankExpense" type="number" step="0.01" value="0" class="w-full px-3 py-2 rounded-lg border text-sm" />
+        </div>
+      </div>
+      <button onclick="submitDailySales()" class="px-6 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm">
+        Simpan &amp; Janaan Draf Jurnal
+      </button>
+    </section>
+
+    <!-- 5. ADMIN (Pengurus / Pengerusi sahaja) -->
+    <section id="adminSection" class="hidden bg-white rounded-2xl shadow p-6 space-y-6">
+      <h2 class="text-lg font-bold text-slate-900">Panel Pentadbir (Pengurus / Pengerusi)</h2>
+      <div class="grid md:grid-cols-2 gap-6">
+        <div class="space-y-2 border p-4 rounded-xl">
+          <h3 class="font-semibold text-sm">Tambah Cawangan Baru</h3>
+          <input id="newBranchId" placeholder="Kod (cth: KAF01)" class="w-full px-3 py-2 rounded-lg border text-sm uppercase" />
+          <input id="newBranchName" placeholder="Nama Cawangan" class="w-full px-3 py-2 rounded-lg border text-sm" />
+          <div class="grid grid-cols-2 gap-2">
+            <input id="newBranchLat" type="number" step="any" placeholder="GPS Lat" class="px-3 py-2 rounded-lg border text-sm" />
+            <input id="newBranchLon" type="number" step="any" placeholder="GPS Lon" class="px-3 py-2 rounded-lg border text-sm" />
+          </div>
+          <input id="newBranchQr" placeholder="QR Secret" class="w-full px-3 py-2 rounded-lg border text-sm" />
+          <button onclick="addBranch()" class="w-full py-2 rounded-lg bg-slate-900 text-white text-sm font-semibold">Tambah Cawangan</button>
+        </div>
+
+        <div class="space-y-2 border p-4 rounded-xl">
+          <h3 class="font-semibold text-sm">Tetapkan Jawatan &amp; Akses MyAkaun</h3>
+          <input id="targetLoginId" placeholder="Login ID Staf (cth: S67129)" class="w-full px-3 py-2 rounded-lg border text-sm uppercase" />
+          <select id="assignRole" class="w-full px-3 py-2 rounded-lg border text-sm">
+            <option value="PART_TIME">PART_TIME</option>
+            <option value="FULL_TIME">FULL_TIME</option>
+            <option value="PENYELIA">PENYELIA</option>
+            <option value="PENGURUS_CAWANGAN">PENGURUS_CAWANGAN</option>
+            <option value="PENGURUS_KEWANGAN">PENGURUS_KEWANGAN</option>
+            <option value="PENGURUS">PENGURUS</option>
+            <option value="PENGERUSI">PENGERUSI</option>
+          </select>
+          <select id="assignMyAkaun" class="w-full px-3 py-2 rounded-lg border text-sm">
+            <option value="NONE">MyAkaun: NONE</option>
+            <option value="CLERK">MyAkaun: CLERK</option>
+            <option value="ACCOUNTANT">MyAkaun: ACCOUNTANT</option>
+            <option value="ADMIN">MyAkaun: ADMIN</option>
+          </select>
+          <button onclick="assignRole()" class="w-full py-2 rounded-lg bg-purple-700 text-white text-sm font-semibold">Kemaskini Jawatan</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const API_URL = "https://script.google.com/macros/s/AKfycbyiUdjBSSMFqpMSw9m-SlnfuADyumphKSi6YWZRGcV4xcPvwGKjUyZhqHMbBgOQ2it_/exec";
+    const session = JSON.parse(localStorage.getItem("kosiswa_session") || "null");
+    if (!session || !session.token) window.location.href = "index.html";
+
+    let html5QrScanner = null;
+
+    function toast(msg, isError = false) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.className = isError
+        ? "p-3 rounded-xl text-sm font-medium bg-red-50 text-red-700 border border-red-200"
+        : "p-3 rounded-xl text-sm font-medium bg-emerald-50 text-emerald-700 border border-emerald-200";
+      el.classList.remove("hidden");
+      setTimeout(() => el.classList.add("hidden"), 5000);
+    }
+
+    async function api(action, extra = {}) {
+      const res = await fetch(API_URL, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({ action, token: session.token, ...extra })
+      });
+      const json = await res.json();
+      if (!json.ok) {
+        if (String(json.error).includes("Sesi tamat")) logout();
+        throw new Error(json.error || "Ralat pelayan.");
+      }
+      return json.data;
+    }
+
+    function logout() {
+      localStorage.removeItem("kosiswa_session");
+      window.location.href = "index.html";
+    }
+
+    async function init() {
+      const now = new Date();
+      document.getElementById("payMonth").value = now.getMonth() + 1;
+      document.getElementById("payYear").value = now.getFullYear();
+      document.getElementById("salesDate").value = now.toISOString().slice(0, 10);
+
+      document.getElementById("userMeta").textContent =
+        `${session.user.Name} • ${session.user.Role} (${session.user.Branch_ID})`;
+
+      const p = session.permissions;
+      if (p.canAccessMyAkaun) document.getElementById("myAkaunLink").classList.remove("hidden");
+      if (p.requiresClockIn) document.getElementById("attendanceSection").classList.remove("hidden");
+      if (p.canApproveLeave) document.getElementById("leaveApprovalSection").classList.remove("hidden");
+      if (p.canUpdateSales) document.getElementById("salesSection").classList.remove("hidden");
+      if (p.canManageBranches || p.canAssignRoles) document.getElementById("adminSection").classList.remove("hidden");
+
+      try {
+        const branches = await api("GET_BRANCHES");
+        const opts = branches.map(b => `<option value="${b.Branch_ID}">${b.Branch_Name}</option>`).join("");
+        document.getElementById("attBranch").innerHTML = opts;
+        document.getElementById("salesBranch").innerHTML = opts;
+      } catch (e) {}
+
+      await refreshState();
+    }
+
+    async function refreshState() {
+      try {
+        const data = await api("GET_DASHBOARD_STATE");
+        const badge = document.getElementById("shiftBadge");
+        badge.textContent = data.activeShift
+          ? `Sedang Bertugas (${data.activeShift.Branch_ID})`
+          : "Tidak Bertugas";
+        badge.className = data.activeShift
+          ? "px-3 py-1 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-700"
+          : "px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-600";
+
+        document.getElementById("attLogBody").innerHTML = (data.myLogs || []).slice(0, 8).map(l =>
+          `<tr class="border-b"><td class="p-2">${l.Date}</td><td class="p-2">${l.Branch_ID}</td><td class="p-2">${l.Hours}</td><td class="p-2">${l.Status}</td></tr>`
+        ).join("") || `<tr><td colspan="4" class="p-2 text-slate-400">Tiada rekod.</td></tr>`;
+
+        document.getElementById("pendingLeaveBody").innerHTML = (data.pendingApprovals || []).map(lv =>
+          `<tr class="border-b">
+            <td class="p-2">${lv.Leave_ID}</td>
+            <td class="p-2">${lv.Login_ID}</td>
+            <td class="p-2">${lv.Branch_ID}</td>
+            <td class="p-2">${lv.Leave_Type}<br><span class="text-xs text-slate-500">${lv.Start_Date} - ${lv.End_Date}</span></td>
+            <td class="p-2">${lv.Reason}</td>
+            <td class="p-2 flex gap-1">
+              <button onclick="decideLeave('${lv.Leave_ID}','Approved')" class="px-2 py-1 rounded bg-emerald-600 text-white text-xs">Lulus</button>
+              <button onclick="decideLeave('${lv.Leave_ID}','Rejected')" class="px-2 py-1 rounded bg-rose-600 text-white text-xs">Tolak</button>
+            </td>
+          </tr>`
+        ).join("") || `<tr><td colspan="6" class="p-2 text-slate-400">Tiada permohonan menunggu.</td></tr>`;
+      } catch (err) {
+        toast(err.message, true);
+      }
+    }
+
+    function getGps() {
+      return new Promise((resolve, reject) => {
+        if (!navigator.geolocation) return reject(new Error("GPS tidak disokong pelayar ini."));
+        navigator.geolocation.getCurrentPosition(
+          pos => resolve(`${pos.coords.latitude}, ${pos.coords.longitude}`),
+          err => reject(new Error("Sila benarkan akses GPS."))
+        );
+      });
+    }
+
+    function startQrScanner() {
+      const box = document.getElementById("qrReader");
+      box.classList.remove("hidden");
+      if (!html5QrScanner) html5QrScanner = new Html5Qrcode("qrReader");
+      html5QrScanner.start(
+        { facingMode: "environment" },
+        { fps: 10, qrbox: 220 },
+        (decodedText) => {
+          document.getElementById("qrInput").value = decodedText;
+          html5QrScanner.stop().then(() => box.classList.add("hidden"));
+          toast("Kod QR berjaya diimbas.");
+        }
+      ).catch(err => toast("Gagal membuka kamera: " + err, true));
+    }
+
+    async function submitAttendance(action) {
+      try {
+        const gps_location = await getGps();
+        const res = await api(action, {
+          branch_id: document.getElementById("attBranch").value,
+          qr_scanned: document.getElementById("qrInput").value.trim(),
+          gps_location
+        });
+        toast(res.message);
+        await refreshState();
+      } catch (err) { toast(err.message, true); }
+    }
+
+    async function generatePayslip() {
+      try {
+        const res = await api("GENERATE_PAYSLIP_PDF", {
+          month: document.getElementById("payMonth").value,
+          year: document.getElementById("payYear").value
+        });
+        toast(res.message);
+      } catch (err) { toast(err.message, true); }
+    }
+
+    async function applyLeave() {
+      try {
+        const res = await api("APPLY_LEAVE", {
+          leave_type: document.getElementById("leaveType").value,
+          start_date: document.getElementById("leaveStart").value,
+          end_date: document.getElementById("leaveEnd").value,
+          reason: document.getElementById("leaveReason").value
+        });
+        toast(res.message);
+        await refreshState();
+      } catch (err) { toast(err.message, true); }
+    }
+
+    async function decideLeave(leave_id, decision) {
+      try {
+        const res = await api("APPROVE_LEAVE", { leave_id, decision });
+        toast(res.message);
+        await refreshState();
+      } catch (err) { toast(err.message, true); }
+    }
+
+    async function submitDailySales() {
+      try {
+        const res = await api("SUBMIT_DAILY_SALES", {
+          branch_id: document.getElementById("salesBranch").value,
+          date: document.getElementById("salesDate").value,
+          notes: document.getElementById("salesNotes").value,
+          cash_sales: document.getElementById("cashSales").value,
+          cashless_bank: document.getElementById("cashlessBank").value,
+          cashless_merchant: document.getElementById("cashlessMerchant").value,
+          cash_expense: document.getElementById("cashExpense").value,
+          bank_expense: document.getElementById("bankExpense").value
+        });
+        toast(res.message);
+      } catch (err) { toast(err.message, true); }
+    }
+
+    async function addBranch() {
+      try {
+        const res = await api("ADD_BRANCH", {
+          branch_id: document.getElementById("newBranchId").value,
+          branch_name: document.getElementById("newBranchName").value,
+          gps_lat: document.getElementById("newBranchLat").value,
+          gps_lon: document.getElementById("newBranchLon").value,
+          qr_secret: document.getElementById("newBranchQr").value
+        });
+        toast(res.message);
+      } catch (err) { toast(err.message, true); }
+    }
+
+    async function assignRole() {
+      try {
+        const res = await api("ASSIGN_USER_ROLE", {
+          target_login_id: document.getElementById("targetLoginId").value,
+          role: document.getElementById("assignRole").value,
+          myakaun_role: document.getElementById("assignMyAkaun").value
+        });
+        toast(res.message);
+      } catch (err) { toast(err.message, true); }
+    }
+
+    init();
+  </script>
+</body>
+</html>
