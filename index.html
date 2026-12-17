@@ -79,9 +79,8 @@
   </div>
 
   <script>
-    const API_URL = "YOUR_APPS_SCRIPT_WEB_APP_URL";
+    const API_URL = "https://script.google.com/macros/s/AKfycbyiUdjBSSMFqpMSw9m-SlnfuADyumphKSi6YWZRGcV4xcPvwGKjUyZhqHMbBgOQ2it_/exec";
 
-    // Redirect automatically if a valid session already exists
     (function checkExistingSession() {
       const raw = localStorage.getItem("kosiswa_session");
       if (raw) {
@@ -134,7 +133,6 @@
       }
     });
 
-    // Register Service Worker for PWA installability
     if ("serviceWorker" in navigator) {
       window.addEventListener("load", () => {
         navigator.serviceWorker.register("./sw.js").catch(() => {});
