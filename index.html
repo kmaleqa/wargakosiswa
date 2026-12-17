@@ -7,15 +7,111 @@
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#581c87" />
   <link rel="apple-touch-icon" href="icons/icon-192.png" />
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background-color: #f8fafc;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      font-family: 'Montserrat', 'Segoe UI', Arial, sans-serif;
+      color: #1e293b;
+    }
+    .card {
+      width: 100%;
+      max-width: 448px;
+      background-color: #ffffff;
+      border-radius: 16px;
+      border: 1px solid #e2e8f0;
+      box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+      padding: 32px;
+    }
+    .logo-wrap {
+      display: flex;
+      justify-content: center;
+      margin-bottom: 16px;
+    }
+    .logo-wrap svg {
+      width: 144px;
+      height: auto;
+      display: block;
+    }
+    .header-text {
+      text-align: center;
+      margin-bottom: 24px;
+    }
+    .header-text h1 {
+      font-size: 20px;
+      font-weight: 700;
+      color: #3b0764;
+    }
+    .error-box {
+      display: none;
+      margin-bottom: 16px;
+      padding: 12px;
+      border-radius: 8px;
+      background-color: #fff1f2;
+      border: 1px solid #fecdd3;
+      color: #be123c;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .error-box.show { display: block; }
+    .form-group { margin-bottom: 16px; }
+    label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: #334155;
+      margin-bottom: 6px;
+    }
+    input {
+      width: 100%;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-size: 14px;
+      font-family: inherit;
+      outline: none;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+    input:focus {
+      border-color: #7e22ce;
+      box-shadow: 0 0 0 2px rgba(126, 34, 206, 0.25);
+    }
+    button {
+      width: 100%;
+      background-color: #581c87;
+      color: #ffffff;
+      font-weight: 600;
+      padding: 11px;
+      border: none;
+      border-radius: 8px;
+      font-size: 14px;
+      font-family: inherit;
+      cursor: pointer;
+      transition: background-color 0.15s;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+    }
+    button:hover { background-color: #6b21a8; }
+    button:disabled { opacity: 0.7; cursor: not-allowed; }
+    .footer-text {
+      text-align: center;
+      font-size: 11px;
+      color: #94a3b8;
+      margin-top: 24px;
+    }
+  </style>
 </head>
-<body class="bg-slate-50 min-h-screen flex items-center justify-center p-4 font-sans">
+<body>
 
-  <div class="w-full max-w-md bg-white rounded-2xl shadow-xl border border-slate-200 p-8">
+  <div class="card">
     <!-- EXACT KOSISWA UMT LOGO -->
-    <div class="flex justify-center mb-4">
-      <svg viewBox="0 0 320 360" xmlns="http://www.w3.org/2000/svg" class="w-36 h-auto block">
+    <div class="logo-wrap">
+      <svg viewBox="0 0 320 360" xmlns="http://www.w3.org/2000/svg">
         <defs>
           <g id="kosiswa-box-login">
             <polygon points="0,0 -60,60 0,120 0,0" fill="#007c9e" />
@@ -45,34 +141,27 @@
       </svg>
     </div>
 
-    <div class="text-center mb-6">
-      <h1 class="text-xl font-bold text-purple-950">Portal Warga KOSISWA</h1>
+    <div class="header-text">
+      <h1>Portal Warga KOSISWA</h1>
     </div>
 
-    <div id="errorBox" class="hidden mb-4 p-3 rounded-lg bg-rose-50 border border-rose-200 text-rose-700 text-xs font-medium"></div>
+    <div id="errorBox" class="error-box"></div>
 
-    <form id="loginForm" class="space-y-4">
-      <div>
-        <label for="loginId" class="block text-xs font-semibold text-slate-700 mb-1">ID Pengguna (Login ID)</label>
-        <input id="loginId" type="text" required autocomplete="username"
-               placeholder=""
-               class="w-full border border-slate-300 rounded-lg px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-purple-700" />
+    <form id="loginForm">
+      <div class="form-group">
+        <label for="loginId">ID Pengguna (Login ID)</label>
+        <input id="loginId" type="text" required autocomplete="username" placeholder="Masukkan ID pengguna anda" />
       </div>
 
-      <div>
-        <label for="password" class="block text-xs font-semibold text-slate-700 mb-1">Kata Laluan</label>
-        <input id="password" type="password" required autocomplete="current-password"
-               placeholder=""
-               class="w-full border border-slate-300 rounded-lg px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-purple-700" />
+      <div class="form-group">
+        <label for="password">Kata Laluan</label>
+        <input id="password" type="password" required autocomplete="current-password" placeholder="••••••••" />
       </div>
 
-      <button id="btnLogin" type="submit"
-              class="w-full bg-purple-900 hover:bg-purple-800 text-white font-semibold py-2.5 rounded-lg text-sm transition shadow-sm">
-        Log Masuk
-      </button>
+      <button id="btnLogin" type="submit">Log Masuk</button>
     </form>
 
-    <p class="text-center text-[11px] text-slate-400 mt-6">
+    <p class="footer-text">
       Koperasi Mahasiswa Universiti Malaysia Terengganu Berhad
     </p>
   </div>
@@ -97,12 +186,12 @@
     function showError(msg) {
       const el = document.getElementById("errorBox");
       el.textContent = msg;
-      el.classList.remove("hidden");
+      el.classList.add("show");
     }
 
     document.getElementById("loginForm").addEventListener("submit", async (e) => {
       e.preventDefault();
-      document.getElementById("errorBox").classList.add("hidden");
+      document.getElementById("errorBox").classList.remove("show");
 
       const btn = document.getElementById("btnLogin");
       btn.disabled = true;
