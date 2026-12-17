@@ -8,7 +8,6 @@
   <script src="https://unpkg.com/html5-qrcode" type="text/javascript"></script>
 </head>
 <body class="min-h-screen bg-slate-100 text-slate-800">
-  <!-- Navbar -->
   <header class="bg-purple-900 text-white shadow-md">
     <div class="max-w-6xl mx-auto px-4 py-4 flex flex-wrap items-center justify-between gap-3">
       <div>
@@ -29,7 +28,7 @@
   <main class="max-w-6xl mx-auto p-4 space-y-6">
     <div id="toast" class="hidden p-3 rounded-xl text-sm font-medium"></div>
 
-    <!-- 1. KEHADIRAN (Hanya untuk Requires_ClockIn = TRUE) -->
+    <!-- 1. KEHADIRAN (Requires_ClockIn = TRUE) -->
     <section id="attendanceSection" class="hidden bg-white rounded-2xl shadow p-6">
       <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
         <h2 class="text-lg font-bold text-slate-900">Kehadiran (QR &amp; GPS)</h2>
@@ -40,7 +39,10 @@
         <div class="space-y-3">
           <div>
             <label class="block text-xs font-medium text-slate-600 mb-1">Pilih Cawangan</label>
-            <select id="attBranch" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm"></select>
+            <select id="attBranch" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm">
+              <option value="SS">Siswasave (SS)</option>
+              <option value="SP">Siswapost (SP)</option>
+            </select>
           </div>
           <div>
             <label class="block text-xs font-medium text-slate-600 mb-1">Kod QR (Imbas atau Tampal)</label>
@@ -79,7 +81,6 @@
 
     <!-- 2. SLIP GAJI & PERMOHONAN CUTI -->
     <div class="grid md:grid-cols-2 gap-6">
-      <!-- Slip Gaji -->
       <section class="bg-white rounded-2xl shadow p-6">
         <h2 class="text-lg font-bold text-slate-900 mb-3">Slip Gaji (PDF)</h2>
         <div class="grid grid-cols-2 gap-3 mb-3">
@@ -97,7 +98,6 @@
         </button>
       </section>
 
-      <!-- Mohon Cuti -->
       <section class="bg-white rounded-2xl shadow p-6">
         <h2 class="text-lg font-bold text-slate-900 mb-3">Permohonan Cuti</h2>
         <div class="space-y-2">
@@ -119,7 +119,7 @@
       </section>
     </div>
 
-    <!-- 3. KELULUSAN CUTI (Penyelia / Pengurus Cawangan / Pengurus / Pengerusi) -->
+    <!-- 3. KELULUSAN CUTI -->
     <section id="leaveApprovalSection" class="hidden bg-white rounded-2xl shadow p-6">
       <h2 class="text-lg font-bold text-slate-900 mb-3">Kelulusan Cuti Menunggu</h2>
       <div class="overflow-x-auto">
@@ -139,13 +139,16 @@
       </div>
     </section>
 
-    <!-- 4. JUALAN HARIAN (Cash & Cashless -> Auto-Draft Jurnal MyAkaun) -->
+    <!-- 4. JUALAN HARIAN -->
     <section id="salesSection" class="hidden bg-white rounded-2xl shadow p-6">
       <h2 class="text-lg font-bold text-slate-900 mb-3">Tutup Jualan Harian (Cash &amp; Cashless)</h2>
       <div class="grid md:grid-cols-3 gap-3 mb-3">
         <div>
           <label class="block text-xs text-slate-600 mb-1">Cawangan</label>
-          <select id="salesBranch" class="w-full px-3 py-2 rounded-lg border text-sm"></select>
+          <select id="salesBranch" class="w-full px-3 py-2 rounded-lg border text-sm">
+            <option value="SS">Siswasave (SS)</option>
+            <option value="SP">Siswapost (SP)</option>
+          </select>
         </div>
         <div>
           <label class="block text-xs text-slate-600 mb-1">Tarikh</label>
@@ -275,9 +278,11 @@
 
       try {
         const branches = await api("GET_BRANCHES");
-        const opts = branches.map(b => `<option value="${b.Branch_ID}">${b.Branch_Name}</option>`).join("");
-        document.getElementById("attBranch").innerHTML = opts;
-        document.getElementById("salesBranch").innerHTML = opts;
+        if (branches && branches.length > 0) {
+          const opts = branches.map(b => `<option value="${b.Branch_ID}">${b.Branch_Name}</option>`).join("");
+          document.getElementById("attBranch").innerHTML = opts;
+          document.getElementById("salesBranch").innerHTML = opts;
+        }
       } catch (e) {}
 
       await refreshState();
