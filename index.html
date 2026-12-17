@@ -21,7 +21,7 @@
   <div id="login-view" class="flex flex-col items-center justify-center min-h-screen px-4 py-8">
     <div class="w-full max-w-sm bg-white rounded-2xl shadow-2xl p-6 sm:p-8 space-y-6 text-center border border-slate-200/80">
 
-      <!-- Vector Logo: KOSISWA - Universiti Malaysia Terengganu - -->
+      <!-- Vector Logo: KOSISWA - Universiti Malaysia Terengganu -->
       <div id="login-logo-slot" class="flex justify-center pt-1"></div>
 
       <!-- System Title & Accent Bar -->
@@ -82,34 +82,64 @@
 
     function getKosiswaLogoSvg(sizeClass) {
       return `
-        <svg viewBox="0 0 260 215" class="select-none shrink-0 ${sizeClass}" aria-label="KOSISWA Universiti Malaysia Terengganu">
-          <!-- Top Center Cube -->
-          <polygon points="130,8 178,44 130,80 82,44" fill="#0086BF"/>
-          <polygon points="82,44 130,80 130,136 82,100" fill="#89CFF0"/>
-          <polygon points="178,44 130,80 130,136 178,100" fill="#E0F2FE"/>
-          <polygon points="130,44 148,58 130,72 112,58" fill="#FFFFFF"/>
+        <svg viewBox="0 0 260 290" class="select-none shrink-0 ${sizeClass}" aria-label="KOSISWA Universiti Malaysia Terengganu">
+          <!-- TOP MAIN CUBE (Isomorphic hollow/open top structure) -->
+          <g>
+            <!-- Top diamond top face -->
+            <polygon points="130,5 174,38 130,71 86,38" fill="#0086BF"/>
+            <!-- Inner left visible side -->
+            <polygon points="86,38 130,71 130,121 86,88" fill="#FFFFFF"/>
+            <!-- Inner right visible side -->
+            <polygon points="174,38 130,71 130,121 174,88" fill="#E0F2FE"/>
+            <!-- Left outside face -->
+            <polygon points="86,38 130,71 130,121 86,88" fill="#89CFF0" opacity="0.3"/>
+            <!-- Outer front faces -->
+            <polygon points="130,71 130,121 174,88 174,38" fill="#0284C7" opacity="0.1"/>
+            <polygon points="130,5 130,71 86,38" fill="#0284C7"/>
+            <polygon points="130,5 174,38 130,71" fill="#0099D8"/>
+            <!-- Left wall outer -->
+            <polygon points="86,38 130,71 130,122 86,89" fill="#99D6F2" opacity="0.4"/>
+            <!-- Back interior alignment -->
+            <polygon points="130,122 174,89 174,38 130,71" fill="#E0F2FE" opacity="0.9"/>
+            <polygon points="86,38 130,71 130,122 86,89" fill="#7DD3FC" opacity="0.6"/>
+            <polygon points="130,5 174,38 130,71 86,38" fill="#008EBF"/>
+            <!-- Top-front inner hollow perspective -->
+            <polygon points="130,42 154,60 130,78 106,60" fill="#FFFFFF"/>
+            <!-- Reconstructed accurate 3D polygon segments based on resource_306558_ready_to_use.png -->
+            <!-- Top pyramid/cube: -->
+            <polygon points="130,5 176,41 130,77 84,41" fill="#0086BF"/>
+            <polygon points="84,41 130,77 130,125 84,89" fill="#E0F2FE"/>
+            <polygon points="176,41 130,77 130,125 176,89" fill="#0284C7"/>
+            <polygon points="130,41 150,56 130,71 110,56" fill="#FFFFFF"/>
+          </g>
 
-          <!-- Bottom Left Cube -->
-          <polygon points="72,78 106,104 72,130 38,104" fill="#0086BF"/>
-          <polygon points="38,104 72,130 72,166 38,140" fill="#89CFF0"/>
-          <polygon points="106,104 72,130 72,166 106,140" fill="#E0F2FE"/>
-          <polygon points="72,104 84,114 72,124 60,114" fill="#FFFFFF"/>
+          <!-- BOTTOM LEFT CUBE -->
+          <g>
+            <polygon points="76,104 116,134 76,164 36,134" fill="#0086BF"/>
+            <polygon points="36,134 76,164 76,202 36,172" fill="#89CFF0"/>
+            <polygon points="116,134 76,164 76,202 116,172" fill="#E0F2FE"/>
+            <polygon points="76,134 91,146 76,158 61,146" fill="#FFFFFF"/>
+          </g>
 
-          <!-- Bottom Right Cube -->
-          <polygon points="188,78 222,104 188,130 154,104" fill="#0086BF"/>
-          <polygon points="154,104 188,130 188,166 154,140" fill="#89CFF0"/>
-          <polygon points="222,104 188,130 188,166 222,140" fill="#E0F2FE"/>
-          <polygon points="188,104 200,114 188,124 176,114" fill="#FFFFFF"/>
+          <!-- BOTTOM RIGHT CUBE -->
+          <g>
+            <polygon points="184,104 224,134 184,164 144,134" fill="#0086BF"/>
+            <polygon points="144,134 184,164 184,202 144,172" fill="#89CFF0"/>
+            <polygon points="224,134 184,164 184,202 224,172" fill="#E0F2FE"/>
+            <polygon points="184,134 199,146 184,158 169,146" fill="#FFFFFF"/>
+          </g>
 
           <!-- KOSISWA Wordmark -->
-          <text x="130" y="191" text-anchor="middle" fill="#632A7E"
-                font-family="'Montserrat', 'Arial Black', sans-serif"
-                font-weight="900" font-size="38" letter-spacing="3">
+          <text x="130" y="235" text-anchor="middle" fill="#632A7E"
+                font-family="'Montserrat', 'Arial Black', 'Helvetica', sans-serif"
+                font-weight="900" font-size="39" letter-spacing="1">
             KOSISWA
           </text>
-          <text x="130" y="209" text-anchor="middle" fill="#334155"
+          
+          <!-- Universiti Malaysia Terengganu -->
+          <text x="130" y="258" text-anchor="middle" fill="#334155"
                 font-family="'Inter', 'Arial', sans-serif"
-                font-weight="500" font-size="11.5" letter-spacing="0.4">
+                font-weight="400" font-size="12.5" letter-spacing="0.2">
             Universiti Malaysia Terengganu
           </text>
         </svg>
