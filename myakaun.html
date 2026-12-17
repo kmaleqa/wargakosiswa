@@ -8,17 +8,20 @@
 </head>
 <body class="min-h-screen bg-slate-100 text-slate-800">
   <!-- Header -->
-  <header class="bg-slate-900 text-white shadow">
+  <header class="bg-[#2E1065] text-white shadow">
     <div class="max-w-7xl mx-auto px-4 py-4 flex flex-wrap items-center justify-between gap-3">
-      <div>
-        <h1 class="text-lg font-bold text-amber-400">MyAkaun Pro — KOSISWA UMT</h1>
-        <p id="acctMeta" class="text-xs text-slate-300"></p>
+      <div class="flex items-center gap-3">
+        <div id="headerLogoSlot" class="bg-white rounded-lg p-1.5 shadow-sm"></div>
+        <div>
+          <h1 class="text-lg font-bold text-amber-300 leading-tight">MyAkaun Pro — KOSISWA UMT</h1>
+          <p id="acctMeta" class="text-xs text-slate-200"></p>
+        </div>
       </div>
       <div class="flex items-center gap-2">
         <a href="dashboard.html" class="px-4 py-2 rounded-lg bg-white/10 hover:bg-white/20 text-sm">
           ← Warga KOSISWA
         </a>
-        <button onclick="logout()" class="px-4 py-2 rounded-lg bg-rose-600/80 hover:bg-rose-600 text-sm font-medium">
+        <button onclick="logout()" class="px-4 py-2 rounded-lg bg-rose-600/90 hover:bg-rose-600 text-sm font-medium">
           Log Keluar
         </button>
       </div>
@@ -28,7 +31,7 @@
   <!-- Navigation Tabs -->
   <nav class="bg-white border-b sticky top-0 z-10 shadow-sm">
     <div class="max-w-7xl mx-auto px-4 flex overflow-x-auto gap-1 py-2">
-      <button onclick="switchTab('statements')" id="tabBtn-statements" class="tab-btn px-4 py-2 rounded-lg text-sm font-semibold whitespace-nowrap bg-slate-900 text-white">
+      <button onclick="switchTab('statements')" id="tabBtn-statements" class="tab-btn px-4 py-2 rounded-lg text-sm font-semibold whitespace-nowrap bg-[#3B0764] text-white">
         Penyata &amp; Bank
       </button>
       <button onclick="switchTab('opening')" id="tabBtn-opening" class="tab-btn px-4 py-2 rounded-lg text-sm font-semibold whitespace-nowrap text-slate-600 hover:bg-slate-100">
@@ -58,7 +61,7 @@
     <div id="tab-statements" class="tab-panel space-y-6">
       <section class="bg-white rounded-2xl shadow p-6">
         <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
-          <h2 class="text-lg font-bold">Penyata Kewangan (Consolidated / Cawangan)</h2>
+          <h2 class="text-lg font-bold text-[#2E1065]">Penyata Kewangan (Consolidated / Cawangan)</h2>
           <div class="flex gap-2">
             <select id="stmtBranch" class="px-3 py-2 rounded-lg border text-sm">
               <option value="ALL">CONSOLIDATED (Semua Cawangan)</option>
@@ -66,7 +69,7 @@
               <option value="SP">Siswapost (SP)</option>
               <option value="HQ">HQ</option>
             </select>
-            <button onclick="loadStatementsAndCashFlow()" class="px-4 py-2 rounded-lg bg-slate-900 text-white text-sm font-semibold">
+            <button onclick="loadStatementsAndCashFlow()" class="px-4 py-2 rounded-lg bg-[#3B0764] hover:bg-[#4C1D95] text-white text-sm font-semibold">
               Papar
             </button>
           </div>
@@ -125,15 +128,15 @@
         </div>
       </section>
 
-      <div class="grid md:grid-cols-2 gap-6">
+      <div id="hqStmtActions" class="grid md:grid-cols-2 gap-6">
         <section class="bg-white rounded-2xl shadow p-6 space-y-3">
           <h2 class="text-lg font-bold">Post / Unpost Jurnal</h2>
           <input id="jrnIdInput" placeholder="Masukkan Journal_ID (cth: JRN0001)" class="w-full px-3 py-2 rounded-lg border text-sm uppercase" />
           <div class="flex gap-2">
-            <button onclick="setJournalStatus('POST_JOURNAL')" class="flex-1 py-2.5 rounded-xl bg-emerald-600 text-white text-sm font-semibold">
+            <button onclick="setJournalStatus('POST_JOURNAL')" class="flex-1 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold">
               Post Journal
             </button>
-            <button onclick="setJournalStatus('UNPOST_JOURNAL')" class="flex-1 py-2.5 rounded-xl bg-amber-500 text-slate-900 text-sm font-semibold">
+            <button onclick="setJournalStatus('UNPOST_JOURNAL')" class="flex-1 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-900 text-sm font-semibold">
               Unpost Journal
             </button>
           </div>
@@ -150,13 +153,13 @@
     </div>
 
     <!-- =========================================================
-         TAB 2: BAKI AWAL (OPENING BALANCE)
+         TAB 2: BAKI AWAL (OPENING BALANCE) — HQ / ADMIN ONLY
     ========================================================== -->
     <div id="tab-opening" class="tab-panel hidden space-y-6">
       <section class="bg-white rounded-2xl shadow p-6 space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h2 class="text-lg font-bold text-slate-900">Baki Awal (Opening Balance Cut-Off)</h2>
+            <h2 class="text-lg font-bold text-[#2E1065]">Baki Awal (Opening Balance Cut-Off)</h2>
             <p class="text-xs text-slate-500">Masukkan baki penutup Kunci Kira-Kira (Aset = Liabiliti + Ekuiti). Jumlah Debit mesti sama dengan Jumlah Kredit.</p>
           </div>
           <div class="flex flex-wrap gap-2">
@@ -215,7 +218,7 @@
       <div class="grid md:grid-cols-2 gap-6">
         <!-- Create Invoice AR -->
         <section class="bg-white rounded-2xl shadow p-6 space-y-3">
-          <h2 class="text-lg font-bold text-purple-900">Invois Pelanggan Baru (AR)</h2>
+          <h2 class="text-lg font-bold text-[#632A7E]">Invois Pelanggan Baru (AR)</h2>
           <input id="invCust" placeholder="Nama Pelanggan" class="w-full px-3 py-2 rounded-lg border text-sm" />
           <input id="invDesc" placeholder="Butiran Item / Servis" class="w-full px-3 py-2 rounded-lg border text-sm" />
           <div class="grid grid-cols-2 gap-2">
@@ -226,7 +229,7 @@
               <option value="HQ">HQ</option>
             </select>
           </div>
-          <button onclick="createInvoice()" class="w-full py-2.5 rounded-xl bg-purple-700 hover:bg-purple-800 text-white text-sm font-semibold">
+          <button onclick="createInvoice()" class="w-full py-2.5 rounded-xl bg-[#632A7E] hover:bg-[#4C1D95] text-white text-sm font-semibold">
             Jana Invois &amp; Draf Jurnal AR
           </button>
           <hr class="my-2" />
@@ -235,8 +238,8 @@
             <input id="pdfInvNo" placeholder="Invoice_No" class="px-3 py-2 rounded-lg border text-sm uppercase" />
             <input id="pdfEmail" type="email" placeholder="Emel Penerima" class="px-3 py-2 rounded-lg border text-sm" />
           </div>
-          <button onclick="emailInvoicePdf()" class="w-full py-2 rounded-lg bg-slate-800 text-white text-sm font-semibold">
-            Hantar PDF Invois
+          <button onclick="emailInvoicePdf()" class="w-full py-2 rounded-lg bg-[#0086BF] hover:bg-[#0369A1] text-white text-sm font-semibold">
+            Hantar PDF Invois Rasmi
           </button>
         </section>
 
@@ -257,15 +260,17 @@
           <button onclick="createBill()" class="w-full py-2.5 rounded-xl bg-rose-700 hover:bg-rose-800 text-white text-sm font-semibold">
             Rekod Bil &amp; Draf Jurnal AP
           </button>
-          <hr class="my-2" />
-          <p class="text-xs font-semibold text-slate-600">Rekod Bayaran Bil Pembekal</p>
-          <div class="grid grid-cols-2 gap-2">
-            <input id="payBillId" placeholder="Bill_ID" class="px-3 py-2 rounded-lg border text-sm uppercase" />
-            <input id="payBillAmt" type="number" step="0.01" placeholder="Jumlah Bayar (RM)" class="px-3 py-2 rounded-lg border text-sm" />
+          <div id="hqPayBillBox" class="pt-2 space-y-3">
+            <hr />
+            <p class="text-xs font-semibold text-slate-600">Rekod Bayaran Bil Pembekal (HQ / Akauntan)</p>
+            <div class="grid grid-cols-2 gap-2">
+              <input id="payBillId" placeholder="Bill_ID" class="px-3 py-2 rounded-lg border text-sm uppercase" />
+              <input id="payBillAmt" type="number" step="0.01" placeholder="Jumlah Bayar (RM)" class="px-3 py-2 rounded-lg border text-sm" />
+            </div>
+            <button onclick="recordBillPayment()" class="w-full py-2 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-sm font-semibold">
+              Rekod Bayaran AP
+            </button>
           </div>
-          <button onclick="recordBillPayment()" class="w-full py-2 rounded-lg bg-emerald-700 text-white text-sm font-semibold">
-            Rekod Bayaran AP
-          </button>
         </section>
       </div>
 
@@ -273,13 +278,13 @@
       <section class="bg-white rounded-2xl shadow p-6">
         <div class="flex items-center justify-between mb-4">
           <h2 class="text-lg font-bold">Jadual Penuaan (Aging Schedule: 30 / 60 / 90+ Hari)</h2>
-          <button onclick="loadAging()" class="px-4 py-2 rounded-lg bg-slate-900 text-white text-xs font-semibold">
+          <button onclick="loadAging()" class="px-4 py-2 rounded-lg bg-[#3B0764] text-white text-xs font-semibold">
             Segar Semula
           </button>
         </div>
         <div class="grid md:grid-cols-2 gap-6 text-sm">
           <div>
-            <h3 class="font-bold text-purple-900 mb-2">AR (Pelanggan Belum Bayar)</h3>
+            <h3 class="font-bold text-[#632A7E] mb-2">AR (Pelanggan Belum Bayar)</h3>
             <div id="arBuckets" class="grid grid-cols-4 gap-2 mb-3 text-center text-xs"></div>
             <div id="arList" class="space-y-1 text-xs text-slate-600"></div>
           </div>
@@ -316,7 +321,7 @@
         <section class="md:col-span-2 bg-white rounded-2xl shadow p-6">
           <div class="flex items-center justify-between mb-3">
             <h2 class="text-lg font-bold">Senarai &amp; Kelulusan Tuntutan</h2>
-            <button onclick="loadClaims()" class="px-3 py-1.5 rounded-lg bg-slate-900 text-white text-xs font-semibold">Muat Semula</button>
+            <button onclick="loadClaims()" class="px-3 py-1.5 rounded-lg bg-[#3B0764] text-white text-xs font-semibold">Muat Semula</button>
           </div>
           <div class="overflow-x-auto">
             <table class="w-full text-xs text-left border-collapse">
@@ -338,7 +343,7 @@
     </div>
 
     <!-- =========================================================
-         TAB 5: BAJET & VARIANS
+         TAB 5: BAJET & VARIANS — HQ / ADMIN ONLY
     ========================================================== -->
     <div id="tab-budgets" class="tab-panel hidden space-y-6">
       <div class="grid md:grid-cols-3 gap-6">
@@ -357,7 +362,7 @@
           <input id="bdgAcc" placeholder="Kod Akaun (cth: 5020 / 4010)" class="w-full px-3 py-2 rounded-lg border text-sm" />
           <input id="bdgAmt" type="number" step="0.01" placeholder="Amaun Bajet (RM)" class="w-full px-3 py-2 rounded-lg border text-sm" />
           <input id="bdgNotes" placeholder="Nota" class="w-full px-3 py-2 rounded-lg border text-sm" />
-          <button onclick="saveBudget()" class="w-full py-2.5 rounded-xl bg-purple-700 text-white text-sm font-semibold">
+          <button onclick="saveBudget()" class="w-full py-2.5 rounded-xl bg-[#632A7E] text-white text-sm font-semibold">
             Simpan Bajet
           </button>
         </section>
@@ -365,7 +370,7 @@
         <section class="md:col-span-2 bg-white rounded-2xl shadow p-6">
           <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
             <h2 class="text-lg font-bold">Analisis Varians (Bajet vs Sebenar)</h2>
-            <button onclick="loadVariance()" class="px-4 py-1.5 rounded-lg bg-slate-900 text-white text-xs font-semibold">Papar Varians</button>
+            <button onclick="loadVariance()" class="px-4 py-1.5 rounded-lg bg-[#3B0764] text-white text-xs font-semibold">Papar Varians</button>
           </div>
           <div class="overflow-x-auto">
             <table class="w-full text-sm text-left border-collapse">
@@ -400,7 +405,7 @@
               <option value="SP">Siswapost (SP)</option>
               <option value="HQ">HQ</option>
             </select>
-            <button onclick="searchLedger()" class="px-4 py-2 rounded-lg bg-slate-900 text-white text-sm font-semibold">Cari</button>
+            <button onclick="searchLedger()" class="px-4 py-2 rounded-lg bg-[#3B0764] text-white text-sm font-semibold">Cari</button>
             <button onclick="exportLedgerCsv()" class="px-4 py-2 rounded-lg bg-emerald-600 text-white text-sm font-semibold">Eksport CSV</button>
           </div>
         </div>
@@ -423,10 +428,10 @@
         </div>
       </section>
 
-      <section class="bg-white rounded-2xl shadow p-6 space-y-3">
+      <section id="hqAuditSection" class="bg-white rounded-2xl shadow p-6 space-y-3">
         <div class="flex items-center justify-between">
           <h2 class="text-lg font-bold">Audit Log (Aktiviti Pengguna)</h2>
-          <button onclick="loadAuditLog()" class="px-4 py-1.5 rounded-lg bg-slate-900 text-white text-xs font-semibold">Muat Semula</button>
+          <button onclick="loadAuditLog()" class="px-4 py-1.5 rounded-lg bg-[#3B0764] text-white text-xs font-semibold">Muat Semula</button>
         </div>
         <div class="overflow-x-auto max-h-72 overflow-y-auto">
           <table class="w-full text-xs text-left border-collapse">
@@ -452,14 +457,54 @@
     if (!session || !session.permissions?.canAccessMyAkaun) {
       window.location.href = "dashboard.html";
     }
+
+    const myRole = String(session.permissions?.myAkaunRole || "NONE").toUpperCase();
+    const isHqAdmin = ["ACCOUNTANT", "ADMIN"].includes(myRole);
+    const userBranch = String(session.user.Branch_ID || "SS").toUpperCase();
+
     document.getElementById("acctMeta").textContent =
-      `${session.user.Name} • Akses MyAkaun: ${session.permissions.myAkaunRole}`;
+      `${session.user.Name} (${userBranch}) • Akses MyAkaun: ${myRole}`;
+
+    document.getElementById("headerLogoSlot").innerHTML = `
+      <svg viewBox="0 0 260 215" class="h-9 w-auto" aria-label="KOSISWA UMT">
+        <polygon points="130,8 178,44 130,80 82,44" fill="#0086BF"/>
+        <polygon points="82,44 130,80 130,136 82,100" fill="#89CFF0"/>
+        <polygon points="178,44 130,80 130,136 178,100" fill="#E0F2FE"/>
+        <polygon points="130,44 148,58 130,72 112,58" fill="#FFFFFF"/>
+        <polygon points="72,78 106,104 72,130 38,104" fill="#0086BF"/>
+        <polygon points="38,104 72,130 72,166 38,140" fill="#89CFF0"/>
+        <polygon points="106,104 72,130 72,166 106,140" fill="#E0F2FE"/>
+        <polygon points="72,104 84,114 72,124 60,114" fill="#FFFFFF"/>
+        <polygon points="188,78 222,104 188,130 154,104" fill="#0086BF"/>
+        <polygon points="154,104 188,130 188,166 154,140" fill="#89CFF0"/>
+        <polygon points="222,104 188,130 188,166 222,140" fill="#E0F2FE"/>
+        <polygon points="188,104 200,114 188,124 176,114" fill="#FFFFFF"/>
+        <text x="130" y="191" text-anchor="middle" fill="#632A7E" font-family="Arial,sans-serif" font-weight="900" font-size="38" letter-spacing="3">KOSISWA</text>
+        <text x="130" y="209" text-anchor="middle" fill="#334155" font-family="Arial,sans-serif" font-size="11.5">Universiti Malaysia Terengganu</text>
+      </svg>`;
 
     const now = new Date();
     document.getElementById("bdgYear").value = now.getFullYear();
     document.getElementById("bdgMonth").value = now.getMonth() + 1;
 
     let lastLedgerRows = [];
+
+    // --- STRICT ROLE & BRANCH PERMISSION HIDING ---
+    if (!isHqAdmin) {
+      ["tabBtn-statements", "tabBtn-opening", "tabBtn-budgets"].forEach(id => {
+        document.getElementById(id)?.classList.add("hidden");
+      });
+      ["hqStmtActions", "hqPayBillBox", "hqAuditSection"].forEach(id => {
+        document.getElementById(id)?.classList.add("hidden");
+      });
+      ["stmtBranch", "invBranch", "billBranch", "clmBranch", "searchBranch"].forEach(id => {
+        const sel = document.getElementById(id);
+        if (sel) {
+          sel.value = userBranch;
+          sel.disabled = true;
+        }
+      });
+    }
 
     function toast(msg, isError = false) {
       const el = document.getElementById("toast");
@@ -473,23 +518,30 @@
 
     function logout() {
       localStorage.removeItem("kosiswa_session");
-      window.location.href = "index.html";
+      window.location.href = "index.html?logout=1";
     }
 
     function switchTab(name) {
       document.querySelectorAll(".tab-panel").forEach(p => p.classList.add("hidden"));
       document.getElementById("tab-" + name).classList.remove("hidden");
       document.querySelectorAll(".tab-btn").forEach(b => {
-        b.className = "tab-btn px-4 py-2 rounded-lg text-sm font-semibold whitespace-nowrap text-slate-600 hover:bg-slate-100";
+        b.className = b.classList.contains("hidden")
+          ? "hidden tab-btn px-4 py-2 rounded-lg text-sm font-semibold whitespace-nowrap text-slate-600 hover:bg-slate-100"
+          : "tab-btn px-4 py-2 rounded-lg text-sm font-semibold whitespace-nowrap text-slate-600 hover:bg-slate-100";
       });
-      document.getElementById("tabBtn-" + name).className =
-        "tab-btn px-4 py-2 rounded-lg text-sm font-semibold whitespace-nowrap bg-slate-900 text-white";
+      const activeBtn = document.getElementById("tabBtn-" + name);
+      if (activeBtn && !activeBtn.classList.contains("hidden")) {
+        activeBtn.className = "tab-btn px-4 py-2 rounded-lg text-sm font-semibold whitespace-nowrap bg-[#3B0764] text-white";
+      }
 
       if (name === "opening") initOpeningBalanceRows();
       if (name === "arap") loadAging();
       if (name === "claims") loadClaims();
       if (name === "budgets") loadVariance();
-      if (name === "ledger") { searchLedger(); loadAuditLog(); }
+      if (name === "ledger") {
+        searchLedger();
+        if (isHqAdmin) loadAuditLog();
+      }
     }
 
     async function api(action, extra = {}) {
@@ -715,7 +767,7 @@
             <td class="p-2">${c.Description}<br><span class="text-slate-400">${c.Receipt_Note || ""}</span></td>
             <td class="p-2 text-right font-semibold">${Number(c.Amount || 0).toFixed(2)}</td>
             <td class="p-2">${c.Status}</td>
-            <td class="p-2">${c.Status === "PENDING" ? `
+            <td class="p-2">${(c.Status === "PENDING" && isHqAdmin) ? `
               <button onclick="decideClaim('${c.Claim_ID}','APPROVED')" class="px-2 py-1 rounded bg-emerald-600 text-white mr-1">Lulus</button>
               <button onclick="decideClaim('${c.Claim_ID}','REJECTED')" class="px-2 py-1 rounded bg-rose-600 text-white">Tolak</button>` : (c.Journal_ID || "-")}
             </td>
@@ -821,7 +873,12 @@
       } catch (err) { toast(err.message, true); }
     }
 
-    loadStatementsAndCashFlow();
+    // Initial landing tab based on role
+    if (isHqAdmin) {
+      loadStatementsAndCashFlow();
+    } else {
+      switchTab("arap");
+    }
   </script>
 </body>
 </html>
