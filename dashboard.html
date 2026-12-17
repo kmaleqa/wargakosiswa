@@ -3,254 +3,392 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Warga KOSISWA — Papan Pemuka</title>
+  <title>Warga KOSISWA — Portal Staf & Operasi</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <script src="https://unpkg.com/html5-qrcode" type="text/javascript"></script>
+  <script src="https://unpkg.com/html5-qrcode"></script>
 </head>
-<body class="min-h-screen bg-slate-100 text-slate-800">
-  <header class="bg-purple-900 text-white shadow-md">
-    <div class="max-w-6xl mx-auto px-4 py-4 flex flex-wrap items-center justify-between gap-3">
-      <div>
-        <p id="userMeta" class="text-xs text-purple-200"></p>
+<body class="bg-slate-50 text-slate-800 min-h-screen font-sans">
+
+  <!-- TOP BAR -->
+  <header class="bg-purple-900 text-white shadow-md sticky top-0 z-30">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <div class="bg-white rounded-lg p-1.5 shadow">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 215" class="w-9 h-7">
+            <polygon points="130,8 178,44 130,80 82,44" fill="#0086BF"/>
+            <polygon points="82,44 130,80 130,136 82,100" fill="#89CFF0"/>
+            <polygon points="178,44 130,80 130,136 178,100" fill="#E0F2FE"/>
+            <polygon points="130,44 148,58 130,72 112,58" fill="#FFFFFF"/>
+            <polygon points="72,78 106,104 72,130 38,104" fill="#0086BF"/>
+            <polygon points="38,104 72,130 72,166 38,140" fill="#89CFF0"/>
+            <polygon points="106,104 72,130 72,166 106,140" fill="#E0F2FE"/>
+            <polygon points="188,78 222,104 188,130 154,104" fill="#0086BF"/>
+            <polygon points="154,104 188,130 188,166 154,140" fill="#89CFF0"/>
+            <polygon points="222,104 188,130 188,166 222,140" fill="#E0F2FE"/>
+            <text x="130" y="191" text-anchor="middle" fill="#632A7E" font-family="Arial,sans-serif" font-weight="900" font-size="38" letter-spacing="3">KOSISWA</text>
+          </svg>
+        </div>
+        <div>
+          <h1 class="font-bold text-base leading-tight">Warga KOSISWA UMT</h1>
+          <p id="userBadge" class="text-xs text-purple-200">Memuatkan sesi...</p>
+        </div>
       </div>
+
       <div class="flex items-center gap-2">
-        <a id="myAkaunLink" href="myakaun.html" class="hidden px-4 py-2 rounded-lg bg-amber-400 hover:bg-amber-500 text-slate-900 text-sm font-bold">
-          MyAkaun →
+        <!-- Hanya dipaparkan jika permissions.canAccessMyAkaun === true -->
+        <a id="navMyAkaun" href="myakaun.html" class="hidden bg-sky-500 hover:bg-sky-600 text-white text-xs font-semibold px-3 py-2 rounded-lg transition">
+          MyAkaun Pro
         </a>
-        <button onclick="logout()" class="px-4 py-2 rounded-lg bg-white/15 hover:bg-white/25 text-sm font-medium">
+        <button onclick="logout()" class="bg-purple-800 hover:bg-purple-700 text-xs font-semibold px-3 py-2 rounded-lg transition">
           Log Keluar
         </button>
       </div>
     </div>
   </header>
 
-  <main class="max-w-6xl mx-auto p-4 space-y-6">
-    <div id="toast" class="hidden p-3 rounded-xl text-sm font-medium"></div>
+  <!-- MAIN CONTAINER -->
+  <main class="max-w-6xl mx-auto px-4 py-6 space-y-6">
 
-    <!-- 1. KEHADIRAN (Requires_ClockIn = TRUE) -->
-    <section id="attendanceSection" class="hidden bg-white rounded-2xl shadow p-6">
-      <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
-        <h2 class="text-lg font-bold text-slate-900">Kehadiran (QR &amp; GPS)</h2>
-        <span id="shiftBadge" class="px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-700">-</span>
-      </div>
+    <!-- NOTIFICATION BANNER -->
+    <div id="toast" class="hidden p-3 rounded-lg text-sm font-medium border"></div>
 
-      <div class="grid md:grid-cols-2 gap-4">
-        <div class="space-y-3">
+    <!-- NAVIGATION TABS (Strictly hidden until permitted) -->
+    <div id="tabBar" class="flex flex-wrap gap-2 border-b border-slate-200 pb-3">
+      <button id="tabBtnClock" data-tab="secClock" class="hidden tab-btn px-4 py-2 rounded-lg text-sm font-semibold bg-purple-900 text-white">Kehadiran (QR)</button>
+      <button id="tabBtnLive" data-tab="secLive" class="hidden tab-btn px-4 py-2 rounded-lg text-sm font-semibold bg-white border border-slate-300 text-slate-700">Live Staf & Rehat</button>
+      <button id="tabBtnLeave" data-tab="secLeave" class="tab-btn px-4 py-2 rounded-lg text-sm font-semibold bg-white border border-slate-300 text-slate-700">Cuti & Slip Gaji</button>
+      <button id="tabBtnSales" data-tab="secSales" class="hidden tab-btn px-4 py-2 rounded-lg text-sm font-semibold bg-white border border-slate-300 text-slate-700">Jualan Harian</button>
+      <button id="tabBtnAdmin" data-tab="secAdmin" class="hidden tab-btn px-4 py-2 rounded-lg text-sm font-semibold bg-white border border-slate-300 text-slate-700">Pentadbiran</button>
+    </div>
+
+    <!-- 1. KEHADIRAN (CAMERA QR ONLY - NO MANUAL ENTRY) -->
+    <section id="secClock" class="hidden tab-panel space-y-4">
+      <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-5">
+        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3 mb-4">
           <div>
-            <label class="block text-xs font-medium text-slate-600 mb-1">Pilih Cawangan</label>
-            <select id="attBranch" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm">
-              <option value="SS">Siswasave (SS)</option>
-              <option value="SP">Siswapost (SP)</option>
-            </select>
+            <h2 class="text-lg font-bold text-slate-800">Imbas QR Kehadiran (Kamera Sahaja)</h2>
+            <p class="text-xs text-slate-500">Pengesahan GPS & Kod QR automatik. Tiada input manual dibenarkan.</p>
           </div>
-          <div>
-            <label class="block text-xs font-medium text-slate-600 mb-1">Kod QR (Imbas atau Tampal)</label>
-            <div class="flex gap-2">
-              <input id="qrInput" type="text" placeholder="Hasil imbasan QR" class="flex-1 px-3 py-2 rounded-lg border border-slate-300 text-sm" />
-              <button onclick="startQrScanner()" class="px-3 py-2 rounded-lg bg-slate-800 text-white text-xs font-semibold">Imbas</button>
-            </div>
-          </div>
-          <div id="qrReader" class="hidden rounded-xl overflow-hidden border border-slate-200"></div>
-          <div class="flex gap-3 pt-1">
-            <button onclick="submitAttendance('CLOCK_IN')" class="flex-1 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm">
-              Clock In
-            </button>
-            <button onclick="submitAttendance('CLOCK_OUT')" class="flex-1 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-semibold text-sm">
-              Clock Out
-            </button>
-          </div>
+          <span id="shiftStatusBadge" class="inline-block px-3 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-700">
+            Status: Memuatkan...
+          </span>
         </div>
 
-        <div class="overflow-x-auto">
-          <h3 class="text-xs font-semibold text-slate-500 uppercase mb-2">Rekod Terkini</h3>
-          <table class="w-full text-xs text-left border-collapse">
-            <thead>
-              <tr class="bg-slate-50 border-b">
-                <th class="p-2">Tarikh</th>
-                <th class="p-2">Cawangan</th>
-                <th class="p-2">Jam</th>
-                <th class="p-2">Status</th>
+        <div class="grid md:grid-cols-2 gap-6 items-start">
+          <div>
+            <div id="qr-reader" class="w-full rounded-xl overflow-hidden border border-slate-300 bg-slate-900 min-h-[260px]"></div>
+            <p id="gpsStatus" class="text-xs text-slate-500 mt-2">Mengesan lokasi GPS...</p>
+            <div class="flex gap-2 mt-3">
+              <button id="btnStartScanIn" onclick="startQrScanner('CLOCK_IN')" class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-2.5 px-4 rounded-lg text-sm">
+                Imbas QR — Clock In
+              </button>
+              <button id="btnStartScanOut" onclick="startQrScanner('CLOCK_OUT')" class="flex-1 bg-rose-600 hover:bg-rose-700 text-white font-semibold py-2.5 px-4 rounded-lg text-sm">
+                Imbas QR — Clock Out
+              </button>
+            </div>
+            <button id="btnStopScan" onclick="stopQrScanner()" class="hidden w-full mt-2 bg-slate-200 hover:bg-slate-300 text-slate-700 font-semibold py-2 rounded-lg text-xs">
+              Hentikan Kamera
+            </button>
+          </div>
+
+          <div>
+            <h3 class="font-bold text-sm text-slate-700 mb-2">Rekod Kehadiran Saya (Terkini)</h3>
+            <div class="overflow-x-auto border border-slate-200 rounded-lg">
+              <table class="w-full text-xs">
+                <thead class="bg-slate-100 text-slate-600">
+                  <tr>
+                    <th class="p-2 text-left">Tarikh</th>
+                    <th class="p-2 text-left">Masuk</th>
+                    <th class="p-2 text-left">Keluar</th>
+                    <th class="p-2 text-right">Jam</th>
+                    <th class="p-2 text-center">Status</th>
+                  </tr>
+                </thead>
+                <tbody id="myLogsBody" class="divide-y divide-slate-100"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. LIVE KEHADIRAN CAWANGAN & REHAT (PENGURUS CAWANGAN / PENYELIA / ADMIN) -->
+    <section id="secLive" class="hidden tab-panel space-y-4">
+      <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-5">
+        <div class="flex items-center justify-between mb-4">
+          <div>
+            <h2 class="text-lg font-bold text-slate-800">Kehadiran Langsung Staf & Pengurusan Rehat</h2>
+            <p class="text-xs text-slate-500">Hanya memaparkan staf aktif dalam cawangan anda.</p>
+          </div>
+          <button onclick="loadDashboardState()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold px-3 py-2 rounded-lg">
+            Muat Semula
+          </button>
+        </div>
+
+        <div class="overflow-x-auto border border-slate-200 rounded-lg">
+          <table class="w-full text-xs">
+            <thead class="bg-slate-100 text-slate-600">
+              <tr>
+                <th class="p-2.5 text-left">Log ID</th>
+                <th class="p-2.5 text-left">Staf (Login ID)</th>
+                <th class="p-2.5 text-left">Cawangan</th>
+                <th class="p-2.5 text-left">Masa Masuk</th>
+                <th class="p-2.5 text-center">Status</th>
+                <th class="p-2.5 text-right">Tindakan Rehat</th>
               </tr>
             </thead>
-            <tbody id="attLogBody"></tbody>
+            <tbody id="liveAttendanceBody" class="divide-y divide-slate-100"></tbody>
           </table>
         </div>
       </div>
     </section>
 
-    <!-- 2. SLIP GAJI & PERMOHONAN CUTI -->
-    <div class="grid md:grid-cols-2 gap-6">
-      <section class="bg-white rounded-2xl shadow p-6">
-        <h2 class="text-lg font-bold text-slate-900 mb-3">Slip Gaji (PDF)</h2>
-        <div class="grid grid-cols-2 gap-3 mb-3">
-          <div>
-            <label class="block text-xs text-slate-600 mb-1">Bulan</label>
-            <input id="payMonth" type="number" min="1" max="12" class="w-full px-3 py-2 rounded-lg border text-sm" />
-          </div>
-          <div>
-            <label class="block text-xs text-slate-600 mb-1">Tahun</label>
-            <input id="payYear" type="number" min="2024" max="2035" class="w-full px-3 py-2 rounded-lg border text-sm" />
-          </div>
+    <!-- 3. CUTI & SLIP GAJI -->
+    <section id="secLeave" class="hidden tab-panel space-y-4">
+      <div class="grid md:grid-cols-2 gap-4">
+        <!-- Mohon Cuti -->
+        <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-5">
+          <h2 class="text-base font-bold mb-3">Mohon Cuti</h2>
+          <form id="leaveForm" class="space-y-3 text-sm">
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Jenis Cuti</label>
+              <select id="lvType" class="w-full border border-slate-300 rounded-lg p-2">
+                <option>Cuti Tahunan</option>
+                <option>Cuti Sakit (MC)</option>
+                <option>Cuti Kecemasan</option>
+                <option>Cuti Tanpa Gaji</option>
+              </select>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Tarikh Mula</label>
+                <input id="lvStart" type="date" required class="w-full border border-slate-300 rounded-lg p-2" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Tarikh Tamat</label>
+                <input id="lvEnd" type="date" required class="w-full border border-slate-300 rounded-lg p-2" />
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Sebab</label>
+              <textarea id="lvReason" rows="2" required class="w-full border border-slate-300 rounded-lg p-2"></textarea>
+            </div>
+            <button type="submit" class="w-full bg-purple-900 hover:bg-purple-800 text-white font-semibold py-2 rounded-lg">
+              Hantar Permohonan Cuti
+            </button>
+          </form>
         </div>
-        <button onclick="generatePayslip()" class="w-full py-2.5 rounded-xl bg-purple-700 hover:bg-purple-800 text-white font-semibold text-sm">
-          Jana &amp; Emel Slip Gaji
-        </button>
-      </section>
 
-      <section class="bg-white rounded-2xl shadow p-6">
-        <h2 class="text-lg font-bold text-slate-900 mb-3">Permohonan Cuti</h2>
-        <div class="space-y-2">
-          <select id="leaveType" class="w-full px-3 py-2 rounded-lg border text-sm">
-            <option>Cuti Tahunan</option>
-            <option>Cuti Sakit</option>
-            <option>Cuti Kecemasan</option>
-            <option>Cuti Tanpa Gaji</option>
-          </select>
-          <div class="grid grid-cols-2 gap-2">
-            <input id="leaveStart" type="date" class="px-3 py-2 rounded-lg border text-sm" />
-            <input id="leaveEnd" type="date" class="px-3 py-2 rounded-lg border text-sm" />
-          </div>
-          <input id="leaveReason" type="text" placeholder="Sebab permohonan" class="w-full px-3 py-2 rounded-lg border text-sm" />
-          <button onclick="applyLeave()" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm">
-            Hantar Permohonan
-          </button>
+        <!-- Jana Slip Gaji -->
+        <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-5">
+          <h2 class="text-base font-bold mb-3">Penyata Gaji / Elaun (PDF)</h2>
+          <form id="payslipForm" class="space-y-3 text-sm">
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Bulan</label>
+                <select id="psMonth" class="w-full border border-slate-300 rounded-lg p-2">
+                  <option value="1">Januari</option><option value="2">Februari</option><option value="3">Mac</option>
+                  <option value="4">April</option><option value="5">Mei</option><option value="6">Jun</option>
+                  <option value="7">Julai</option><option value="8">Ogos</option><option value="9">September</option>
+                  <option value="10">Oktober</option><option value="11">November</option><option value="12">Disember</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Tahun</label>
+                <input id="psYear" type="number" class="w-full border border-slate-300 rounded-lg p-2" />
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Emel Penerima</label>
+              <input id="psEmail" type="email" placeholder="contoh@umt.edu.my" class="w-full border border-slate-300 rounded-lg p-2" />
+            </div>
+            <button type="submit" class="w-full bg-sky-600 hover:bg-sky-700 text-white font-semibold py-2 rounded-lg">
+              Jana & Hantar Slip Gaji PDF
+            </button>
+          </form>
         </div>
-      </section>
-    </div>
+      </div>
 
-    <!-- 3. KELULUSAN CUTI -->
-    <section id="leaveApprovalSection" class="hidden bg-white rounded-2xl shadow p-6">
-      <h2 class="text-lg font-bold text-slate-900 mb-3">Kelulusan Cuti Menunggu</h2>
-      <div class="overflow-x-auto">
-        <table class="w-full text-sm text-left border-collapse">
-          <thead>
-            <tr class="bg-slate-50 border-b text-xs uppercase text-slate-500">
-              <th class="p-2">ID</th>
-              <th class="p-2">Staf</th>
-              <th class="p-2">Cawangan</th>
-              <th class="p-2">Jenis / Tarikh</th>
-              <th class="p-2">Sebab</th>
-              <th class="p-2">Tindakan</th>
-            </tr>
-          </thead>
-          <tbody id="pendingLeaveBody"></tbody>
-        </table>
+      <!-- Kelulusan Cuti (Hidden unless canApproveLeave) -->
+      <div id="leaveApprovalCard" class="hidden bg-white rounded-xl shadow-sm border border-slate-200 p-5">
+        <h3 class="font-bold text-base mb-3">Kelulusan Cuti Staf (Cawangan Anda)</h3>
+        <div class="overflow-x-auto border border-slate-200 rounded-lg">
+          <table class="w-full text-xs">
+            <thead class="bg-slate-100 text-slate-600">
+              <tr>
+                <th class="p-2 text-left">ID</th>
+                <th class="p-2 text-left">Staf</th>
+                <th class="p-2 text-left">Cawangan</th>
+                <th class="p-2 text-left">Jenis</th>
+                <th class="p-2 text-left">Tarikh</th>
+                <th class="p-2 text-left">Sebab</th>
+                <th class="p-2 text-right">Tindakan</th>
+              </tr>
+            </thead>
+            <tbody id="pendingLeavesBody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Senarai Cuti Saya -->
+      <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-5">
+        <h3 class="font-bold text-sm mb-2">Sejarah Cuti Saya</h3>
+        <div class="overflow-x-auto border border-slate-200 rounded-lg">
+          <table class="w-full text-xs">
+            <thead class="bg-slate-100 text-slate-600">
+              <tr>
+                <th class="p-2 text-left">ID</th>
+                <th class="p-2 text-left">Jenis</th>
+                <th class="p-2 text-left">Mula</th>
+                <th class="p-2 text-left">Tamat</th>
+                <th class="p-2 text-center">Status</th>
+              </tr>
+            </thead>
+            <tbody id="myLeavesBody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
       </div>
     </section>
 
     <!-- 4. JUALAN HARIAN -->
-    <section id="salesSection" class="hidden bg-white rounded-2xl shadow p-6">
-      <h2 class="text-lg font-bold text-slate-900 mb-3">Tutup Jualan Harian (Cash &amp; Cashless)</h2>
-      <div class="grid md:grid-cols-3 gap-3 mb-3">
-        <div>
-          <label class="block text-xs text-slate-600 mb-1">Cawangan</label>
-          <select id="salesBranch" class="w-full px-3 py-2 rounded-lg border text-sm">
-            <option value="SS">Siswasave (SS)</option>
-            <option value="SP">Siswapost (SP)</option>
-          </select>
-        </div>
-        <div>
-          <label class="block text-xs text-slate-600 mb-1">Tarikh</label>
-          <input id="salesDate" type="date" class="w-full px-3 py-2 rounded-lg border text-sm" />
-        </div>
-        <div>
-          <label class="block text-xs text-slate-600 mb-1">Nota</label>
-          <input id="salesNotes" type="text" placeholder="Catatan ringkas" class="w-full px-3 py-2 rounded-lg border text-sm" />
-        </div>
-        <div>
-          <label class="block text-xs text-slate-600 mb-1">Jualan Tunai (RM)</label>
-          <input id="cashSales" type="number" step="0.01" value="0" class="w-full px-3 py-2 rounded-lg border text-sm" />
-        </div>
-        <div>
-          <label class="block text-xs text-slate-600 mb-1">Cashless Bank/QR (RM)</label>
-          <input id="cashlessBank" type="number" step="0.01" value="0" class="w-full px-3 py-2 rounded-lg border text-sm" />
-        </div>
-        <div>
-          <label class="block text-xs text-slate-600 mb-1">Cashless Merchant (RM)</label>
-          <input id="cashlessMerchant" type="number" step="0.01" value="0" class="w-full px-3 py-2 rounded-lg border text-sm" />
-        </div>
-        <div>
-          <label class="block text-xs text-slate-600 mb-1">Belanja Tunai (RM)</label>
-          <input id="cashExpense" type="number" step="0.01" value="0" class="w-full px-3 py-2 rounded-lg border text-sm" />
-        </div>
-        <div>
-          <label class="block text-xs text-slate-600 mb-1">Belanja Bank (RM)</label>
-          <input id="bankExpense" type="number" step="0.01" value="0" class="w-full px-3 py-2 rounded-lg border text-sm" />
-        </div>
-      </div>
-      <button onclick="submitDailySales()" class="px-6 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm">
-        Simpan &amp; Janaan Draf Jurnal
-      </button>
-    </section>
-
-    <!-- 5. ADMIN (Pengurus / Pengerusi sahaja) -->
-    <section id="adminSection" class="hidden bg-white rounded-2xl shadow p-6 space-y-6">
-      <h2 class="text-lg font-bold text-slate-900">Panel Pentadbir (Pengurus / Pengerusi)</h2>
-      <div class="grid md:grid-cols-2 gap-6">
-        <div class="space-y-2 border p-4 rounded-xl">
-          <h3 class="font-semibold text-sm">Tambah Cawangan Baru</h3>
-          <input id="newBranchId" placeholder="Kod (cth: KAF01)" class="w-full px-3 py-2 rounded-lg border text-sm uppercase" />
-          <input id="newBranchName" placeholder="Nama Cawangan" class="w-full px-3 py-2 rounded-lg border text-sm" />
-          <div class="grid grid-cols-2 gap-2">
-            <input id="newBranchLat" type="number" step="any" placeholder="GPS Lat" class="px-3 py-2 rounded-lg border text-sm" />
-            <input id="newBranchLon" type="number" step="any" placeholder="GPS Lon" class="px-3 py-2 rounded-lg border text-sm" />
+    <section id="secSales" class="hidden tab-panel space-y-4">
+      <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-5">
+        <h2 class="text-lg font-bold mb-3">Tutup Jualan Harian (Auto-Draf Jurnal MyAkaun)</h2>
+        <form id="salesForm" class="grid md:grid-cols-3 gap-3 text-sm">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Cawangan</label>
+            <select id="dsBranch" class="w-full border border-slate-300 rounded-lg p-2"></select>
           </div>
-          <input id="newBranchQr" placeholder="QR Secret" class="w-full px-3 py-2 rounded-lg border text-sm" />
-          <button onclick="addBranch()" class="w-full py-2 rounded-lg bg-slate-900 text-white text-sm font-semibold">Tambah Cawangan</button>
-        </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Tarikh</label>
+            <input id="dsDate" type="date" required class="w-full border border-slate-300 rounded-lg p-2" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Jualan Tunai (RM)</label>
+            <input id="dsCash" type="number" step="0.01" value="0" class="w-full border border-slate-300 rounded-lg p-2" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Cashless Bank/QR (RM)</label>
+            <input id="dsBank" type="number" step="0.01" value="0" class="w-full border border-slate-300 rounded-lg p-2" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Cashless Merchant (RM)</label>
+            <input id="dsMerchant" type="number" step="0.01" value="0" class="w-full border border-slate-300 rounded-lg p-2" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Belanja Tunai (RM)</label>
+            <input id="dsCashExp" type="number" step="0.01" value="0" class="w-full border border-slate-300 rounded-lg p-2" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Belanja Bank (RM)</label>
+            <input id="dsBankExp" type="number" step="0.01" value="0" class="w-full border border-slate-300 rounded-lg p-2" />
+          </div>
+          <div class="md:col-span-2">
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Nota</label>
+            <input id="dsNotes" type="text" placeholder="Catatan ringkas..." class="w-full border border-slate-300 rounded-lg p-2" />
+          </div>
+          <div class="md:col-span-3">
+            <button type="submit" class="bg-purple-900 hover:bg-purple-800 text-white font-semibold px-6 py-2.5 rounded-lg">
+              Simpan Jualan & Bina Draf Jurnal
+            </button>
+          </div>
+        </form>
+      </div>
 
-        <div class="space-y-2 border p-4 rounded-xl">
-          <h3 class="font-semibold text-sm">Tetapkan Jawatan &amp; Akses MyAkaun</h3>
-          <input id="targetLoginId" placeholder="Login ID Staf (cth: S67129)" class="w-full px-3 py-2 rounded-lg border text-sm uppercase" />
-          <select id="assignRole" class="w-full px-3 py-2 rounded-lg border text-sm">
-            <option value="PART_TIME">PART_TIME</option>
-            <option value="FULL_TIME">FULL_TIME</option>
-            <option value="PENYELIA">PENYELIA</option>
-            <option value="PENGURUS_CAWANGAN">PENGURUS_CAWANGAN</option>
-            <option value="PENGURUS_KEWANGAN">PENGURUS_KEWANGAN</option>
-            <option value="PENGURUS">PENGURUS</option>
-            <option value="PENGERUSI">PENGERUSI</option>
-          </select>
-          <select id="assignMyAkaun" class="w-full px-3 py-2 rounded-lg border text-sm">
-            <option value="NONE">MyAkaun: NONE</option>
-            <option value="CLERK">MyAkaun: CLERK</option>
-            <option value="ACCOUNTANT">MyAkaun: ACCOUNTANT</option>
-            <option value="ADMIN">MyAkaun: ADMIN</option>
-          </select>
-          <button onclick="assignRole()" class="w-full py-2 rounded-lg bg-purple-700 text-white text-sm font-semibold">Kemaskini Jawatan</button>
+      <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-5">
+        <h3 class="font-bold text-sm mb-2">Rekod Jualan Harian</h3>
+        <div class="overflow-x-auto border border-slate-200 rounded-lg">
+          <table class="w-full text-xs">
+            <thead class="bg-slate-100 text-slate-600">
+              <tr>
+                <th class="p-2 text-left">ID</th>
+                <th class="p-2 text-left">Tarikh</th>
+                <th class="p-2 text-left">Cawangan</th>
+                <th class="p-2 text-right">Tunai</th>
+                <th class="p-2 text-right">Bank/QR</th>
+                <th class="p-2 text-right">Merchant</th>
+                <th class="p-2 text-right">Belanja</th>
+              </tr>
+            </thead>
+            <tbody id="salesHistoryBody" class="divide-y divide-slate-100"></tbody>
+          </table>
         </div>
       </div>
     </section>
+
+    <!-- 5. PENTADBIRAN (PENGURUS / PENGERUSI SAHAJA) -->
+    <section id="secAdmin" class="hidden tab-panel space-y-4">
+      <div class="grid md:grid-cols-2 gap-4">
+        <div id="cardAddBranch" class="hidden bg-white rounded-xl shadow-sm border border-slate-200 p-5">
+          <h2 class="text-base font-bold mb-3">Tambah Cawangan Baharu</h2>
+          <form id="branchForm" class="space-y-2.5 text-sm">
+            <input id="brId" required placeholder="Kod Cawangan (cth: SS)" class="w-full border border-slate-300 rounded-lg p-2" />
+            <input id="brName" required placeholder="Nama Cawangan" class="w-full border border-slate-300 rounded-lg p-2" />
+            <div class="grid grid-cols-2 gap-2">
+              <input id="brLat" type="number" step="any" placeholder="GPS Lat" class="w-full border border-slate-300 rounded-lg p-2" />
+              <input id="brLon" type="number" step="any" placeholder="GPS Lon" class="w-full border border-slate-300 rounded-lg p-2" />
+            </div>
+            <input id="brQr" required placeholder="QR Secret Code" class="w-full border border-slate-300 rounded-lg p-2" />
+            <button type="submit" class="w-full bg-purple-900 hover:bg-purple-800 text-white font-semibold py-2 rounded-lg">
+              Simpan Cawangan
+            </button>
+          </form>
+        </div>
+
+        <div id="cardAssignRole" class="hidden bg-white rounded-xl shadow-sm border border-slate-200 p-5">
+          <h2 class="text-base font-bold mb-3">Tetapkan Jawatan & Akses MyAkaun</h2>
+          <form id="roleForm" class="space-y-2.5 text-sm">
+            <input id="rlUserId" required placeholder="Login ID Staf" class="w-full border border-slate-300 rounded-lg p-2" />
+            <select id="rlRole" class="w-full border border-slate-300 rounded-lg p-2">
+              <option value="PART_TIME">PART_TIME</option>
+              <option value="FULL_TIME">FULL_TIME</option>
+              <option value="PENYELIA">PENYELIA</option>
+              <option value="PENGURUS_CAWANGAN">PENGURUS_CAWANGAN</option>
+              <option value="PENGURUS_KEWANGAN">PENGURUS_KEWANGAN</option>
+              <option value="PENGURUS">PENGURUS</option>
+              <option value="PENGERUSI">PENGERUSI</option>
+            </select>
+            <select id="rlMyAkaun" class="w-full border border-slate-300 rounded-lg p-2">
+              <option value="NONE">Tiada Akses MyAkaun (NONE)</option>
+              <option value="CLERK">MyAkaun: CLERK (Cawangan Sahaja)</option>
+              <option value="ACCOUNTANT">MyAkaun: ACCOUNTANT (HQ)</option>
+              <option value="ADMIN">MyAkaun: ADMIN (HQ)</option>
+            </select>
+            <button type="submit" class="w-full bg-sky-600 hover:bg-sky-700 text-white font-semibold py-2 rounded-lg">
+              Kemaskini Akses Staf
+            </button>
+          </form>
+        </div>
+      </div>
+    </section>
+
   </main>
 
   <script>
-    const API_URL = "https://script.google.com/macros/s/AKfycbyiUdjBSSMFqpMSw9m-SlnfuADyumphKSi6YWZRGcV4xcPvwGKjUyZhqHMbBgOQ2it_/exec";
-    const session = JSON.parse(localStorage.getItem("kosiswa_session") || "null");
-    if (!session || !session.token) window.location.href = "index.html";
+    const API_URL = "YOUR_APPS_SCRIPT_WEB_APP_URL";
+    let session = null;
+    let html5QrCode = null;
+    let activeScanAction = null;
+    let currentGps = "";
 
-    let html5QrScanner = null;
-
-    function toast(msg, isError = false) {
+    function showToast(msg, isError = false) {
       const el = document.getElementById("toast");
       el.textContent = msg;
-      el.className = isError
-        ? "p-3 rounded-xl text-sm font-medium bg-red-50 text-red-700 border border-red-200"
-        : "p-3 rounded-xl text-sm font-medium bg-emerald-50 text-emerald-700 border border-emerald-200";
+      el.className = "p-3 rounded-lg text-sm font-medium border " + (
+        isError ? "bg-rose-50 text-rose-800 border-rose-200" : "bg-emerald-50 text-emerald-800 border-emerald-200"
+      );
       el.classList.remove("hidden");
       setTimeout(() => el.classList.add("hidden"), 5000);
     }
 
-    async function api(action, extra = {}) {
+    async function apiCall(action, extra = {}) {
       const res = await fetch(API_URL, {
         method: "POST",
         headers: { "Content-Type": "text/plain;charset=utf-8" },
-        body: JSON.stringify({ action, token: session.token, ...extra })
+        body: JSON.stringify({ action, token: session?.token, ...extra })
       });
       const json = await res.json();
-      if (!json.ok) {
-        if (String(json.error).includes("Sesi tamat")) logout();
-        throw new Error(json.error || "Ralat pelayan.");
-      }
+      if (!json.ok) throw new Error(json.error || "Ralat API.");
       return json.data;
     }
 
@@ -259,177 +397,332 @@
       window.location.href = "index.html";
     }
 
-    async function init() {
-      const now = new Date();
-      document.getElementById("payMonth").value = now.getMonth() + 1;
-      document.getElementById("payYear").value = now.getFullYear();
-      document.getElementById("salesDate").value = now.toISOString().slice(0, 10);
-
-      document.getElementById("userMeta").textContent =
-        `${session.user.Name} • ${session.user.Role} (${session.user.Branch_ID})`;
-
-      const p = session.permissions;
-      if (p.canAccessMyAkaun) document.getElementById("myAkaunLink").classList.remove("hidden");
-      if (p.requiresClockIn) document.getElementById("attendanceSection").classList.remove("hidden");
-      if (p.canApproveLeave) document.getElementById("leaveApprovalSection").classList.remove("hidden");
-      if (p.canUpdateSales) document.getElementById("salesSection").classList.remove("hidden");
-      if (p.canManageBranches || p.canAssignRoles) document.getElementById("adminSection").classList.remove("hidden");
-
-      try {
-        const branches = await api("GET_BRANCHES");
-        if (branches && branches.length > 0) {
-          const opts = branches.map(b => `<option value="${b.Branch_ID}">${b.Branch_Name}</option>`).join("");
-          document.getElementById("attBranch").innerHTML = opts;
-          document.getElementById("salesBranch").innerHTML = opts;
-        }
-      } catch (e) {}
-
-      await refreshState();
+    function switchTab(tabId) {
+      document.querySelectorAll(".tab-panel").forEach(p => p.classList.add("hidden"));
+      document.querySelectorAll(".tab-btn").forEach(b => {
+        b.classList.remove("bg-purple-900", "text-white");
+        b.classList.add("bg-white", "border", "border-slate-300", "text-slate-700");
+      });
+      const panel = document.getElementById(tabId);
+      if (panel) panel.classList.remove("hidden");
+      const btn = document.querySelector(`[data-tab="${tabId}"]`);
+      if (btn) {
+        btn.classList.remove("bg-white", "border", "border-slate-300", "text-slate-700");
+        btn.classList.add("bg-purple-900", "text-white");
+      }
+      if (tabId !== "secClock") stopQrScanner();
     }
 
-    async function refreshState() {
+    function applyPermissionsUI(perms, user) {
+      document.getElementById("userBadge").textContent = `${user.Name} • ${user.Role} (${user.Branch_ID})`;
+
+      // Strictly hide/show MyAkaun button
+      if (perms.canAccessMyAkaun) document.getElementById("navMyAkaun").classList.remove("hidden");
+
+      // Show only permitted tabs
+      let firstTab = "secLeave";
+      if (perms.canUpdateSales) {
+        document.getElementById("tabBtnSales").classList.remove("hidden");
+      }
+      if (perms.canManageBranches || perms.canAssignRoles) {
+        document.getElementById("tabBtnAdmin").classList.remove("hidden");
+        if (perms.canManageBranches) document.getElementById("cardAddBranch").classList.remove("hidden");
+        if (perms.canAssignRoles) document.getElementById("cardAssignRole").classList.remove("hidden");
+      }
+      if (perms.canApproveLeave) {
+        document.getElementById("leaveApprovalCard").classList.remove("hidden");
+      }
+      if (perms.canViewLiveAttendance) {
+        document.getElementById("tabBtnLive").classList.remove("hidden");
+        firstTab = "secLive";
+      }
+      if (perms.requiresClockIn) {
+        document.getElementById("tabBtnClock").classList.remove("hidden");
+        firstTab = "secClock";
+      }
+
+      switchTab(firstTab);
+    }
+
+    async function loadDashboardState() {
       try {
-        const data = await api("GET_DASHBOARD_STATE");
-        const badge = document.getElementById("shiftBadge");
-        badge.textContent = data.activeShift
-          ? `Sedang Bertugas (${data.activeShift.Branch_ID})`
-          : "Tidak Bertugas";
-        badge.className = data.activeShift
-          ? "px-3 py-1 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-700"
-          : "px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-600";
+        const data = await apiCall("GET_DASHBOARD_STATE");
+        session.user = data.user;
+        session.permissions = data.permissions;
+        localStorage.setItem("kosiswa_session", JSON.stringify(session));
 
-        document.getElementById("attLogBody").innerHTML = (data.myLogs || []).slice(0, 8).map(l =>
-          `<tr class="border-b"><td class="p-2">${l.Date}</td><td class="p-2">${l.Branch_ID}</td><td class="p-2">${l.Hours}</td><td class="p-2">${l.Status}</td></tr>`
-        ).join("") || `<tr><td colspan="4" class="p-2 text-slate-400">Tiada rekod.</td></tr>`;
+        // Shift Status Badge
+        const badge = document.getElementById("shiftStatusBadge");
+        if (data.activeShift) {
+          badge.textContent = `Status: ${data.activeShift.Status} (${data.activeShift.Branch_ID})`;
+          badge.className = "inline-block px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800";
+        } else {
+          badge.textContent = "Status: Belum Clock In";
+          badge.className = "inline-block px-3 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-700";
+        }
 
-        document.getElementById("pendingLeaveBody").innerHTML = (data.pendingApprovals || []).map(lv =>
-          `<tr class="border-b">
-            <td class="p-2">${lv.Leave_ID}</td>
-            <td class="p-2">${lv.Login_ID}</td>
-            <td class="p-2">${lv.Branch_ID}</td>
-            <td class="p-2">${lv.Leave_Type}<br><span class="text-xs text-slate-500">${lv.Start_Date} - ${lv.End_Date}</span></td>
-            <td class="p-2">${lv.Reason}</td>
-            <td class="p-2 flex gap-1">
-              <button onclick="decideLeave('${lv.Leave_ID}','Approved')" class="px-2 py-1 rounded bg-emerald-600 text-white text-xs">Lulus</button>
-              <button onclick="decideLeave('${lv.Leave_ID}','Rejected')" class="px-2 py-1 rounded bg-rose-600 text-white text-xs">Tolak</button>
+        // My Attendance Logs
+        const myLogsBody = document.getElementById("myLogsBody");
+        myLogsBody.innerHTML = (data.myLogs || []).map(r => `
+          <tr>
+            <td class="p-2">${r.Date || "-"}</td>
+            <td class="p-2">${r.Clock_In || "-"}</td>
+            <td class="p-2">${r.Clock_Out || "-"}</td>
+            <td class="p-2 text-right">${Number(r.Hours || 0).toFixed(2)}</td>
+            <td class="p-2 text-center font-semibold">${r.Status || "-"}</td>
+          </tr>
+        `).join("") || `<tr><td colspan="5" class="p-3 text-center text-slate-400">Tiada rekod kehadiran.</td></tr>`;
+
+        // Branch Live Attendance & Break Controls
+        const liveBody = document.getElementById("liveAttendanceBody");
+        liveBody.innerHTML = (data.branchLiveAttendance || []).map(r => `
+          <tr>
+            <td class="p-2.5 font-mono">${r.Log_ID}</td>
+            <td class="p-2.5 font-semibold">${r.Login_ID}</td>
+            <td class="p-2.5">${r.Branch_ID}</td>
+            <td class="p-2.5">${r.Clock_In}</td>
+            <td class="p-2.5 text-center">
+              <span class="px-2 py-0.5 rounded-full text-[11px] font-bold ${r.Status === "On Break" ? "bg-amber-100 text-amber-800" : "bg-emerald-100 text-emerald-800"}">
+                ${r.Status}
+              </span>
             </td>
-          </tr>`
-        ).join("") || `<tr><td colspan="6" class="p-2 text-slate-400">Tiada permohonan menunggu.</td></tr>`;
+            <td class="p-2.5 text-right space-x-1">
+              ${data.permissions.canManageBreaks ? (
+                r.Status === "On Break"
+                  ? `<button onclick="manageBreak('${r.Log_ID}','END_BREAK')" class="bg-emerald-600 text-white px-2.5 py-1 rounded text-[11px] font-semibold">Tamat Rehat</button>`
+                  : `<button onclick="manageBreak('${r.Log_ID}','START_BREAK')" class="bg-amber-500 text-white px-2.5 py-1 rounded text-[11px] font-semibold">Mula Rehat</button>`
+              ) : ""}
+            </td>
+          </tr>
+        `).join("") || `<tr><td colspan="6" class="p-3 text-center text-slate-400">Tiada staf aktif di cawangan ini buat masa ini.</td></tr>`;
+
+        // My Leaves
+        document.getElementById("myLeavesBody").innerHTML = (data.myLeaves || []).map(l => `
+          <tr>
+            <td class="p-2 font-mono">${l.Leave_ID}</td>
+            <td class="p-2">${l.Leave_Type}</td>
+            <td class="p-2">${l.Start_Date}</td>
+            <td class="p-2">${l.End_Date}</td>
+            <td class="p-2 text-center font-semibold">${l.Status}</td>
+          </tr>
+        `).join("") || `<tr><td colspan="5" class="p-3 text-center text-slate-400">Tiada rekod cuti.</td></tr>`;
+
+        // Pending Approvals
+        document.getElementById("pendingLeavesBody").innerHTML = (data.pendingApprovals || []).map(l => `
+          <tr>
+            <td class="p-2 font-mono">${l.Leave_ID}</td>
+            <td class="p-2 font-semibold">${l.Login_ID}</td>
+            <td class="p-2">${l.Branch_ID}</td>
+            <td class="p-2">${l.Leave_Type}</td>
+            <td class="p-2">${l.Start_Date} - ${l.End_Date}</td>
+            <td class="p-2">${l.Reason}</td>
+            <td class="p-2 text-right space-x-1">
+              <button onclick="decideLeave('${l.Leave_ID}','Approved')" class="bg-emerald-600 text-white px-2 py-1 rounded text-[11px]">Lulus</button>
+              <button onclick="decideLeave('${l.Leave_ID}','Rejected')" class="bg-rose-600 text-white px-2 py-1 rounded text-[11px]">Tolak</button>
+            </td>
+          </tr>
+        `).join("") || `<tr><td colspan="7" class="p-3 text-center text-slate-400">Tiada permohonan cuti menunggu kelulusan.</td></tr>`;
+
+        if (data.permissions.canUpdateSales) loadDailySales();
       } catch (err) {
-        toast(err.message, true);
+        showToast(err.message, true);
       }
     }
 
-    function getGps() {
-      return new Promise((resolve, reject) => {
-        if (!navigator.geolocation) return reject(new Error("GPS tidak disokong pelayar ini."));
-        navigator.geolocation.getCurrentPosition(
-          pos => resolve(`${pos.coords.latitude}, ${pos.coords.longitude}`),
-          err => reject(new Error("Sila benarkan akses GPS."))
+    async function manageBreak(logId, action) {
+      try {
+        const res = await apiCall(action, { log_id: logId });
+        showToast(res.message);
+        loadDashboardState();
+      } catch (err) {
+        showToast(err.message, true);
+      }
+    }
+
+    async function decideLeave(leaveId, decision) {
+      try {
+        const res = await apiCall("APPROVE_LEAVE", { leave_id: leaveId, decision });
+        showToast(res.message);
+        loadDashboardState();
+      } catch (err) {
+        showToast(err.message, true);
+      }
+    }
+
+    function updateGps() {
+      if (!navigator.geolocation) {
+        document.getElementById("gpsStatus").textContent = "GPS tidak disokong oleh pelayar ini.";
+        return;
+      }
+      navigator.geolocation.getCurrentPosition(
+        pos => {
+          currentGps = `${pos.coords.latitude.toFixed(6)},${pos.coords.longitude.toFixed(6)}`;
+          document.getElementById("gpsStatus").textContent = `GPS Sedia: ${currentGps}`;
+        },
+        () => {
+          document.getElementById("gpsStatus").textContent = "Sila benarkan akses lokasi GPS untuk Clock In/Out.";
+        },
+        { enableHighAccuracy: true }
+      );
+    }
+
+    async function startQrScanner(action) {
+      if (!currentGps) {
+        showToast("Lokasi GPS belum sedia. Sila benarkan akses lokasi.", true);
+        updateGps();
+        return;
+      }
+      activeScanAction = action;
+      if (!html5QrCode) html5QrCode = new Html5Qrcode("qr-reader");
+      document.getElementById("btnStopScan").classList.remove("hidden");
+      try {
+        await html5QrCode.start(
+          { facingMode: "environment" },
+          { fps: 10, qrbox: { width: 220, height: 220 } },
+          async (decodedText) => {
+            await stopQrScanner();
+            try {
+              const res = await apiCall(activeScanAction, {
+                branch_id: session.user.Branch_ID,
+                qr_scanned: decodedText.trim(),
+                gps_location: currentGps
+              });
+              showToast(res.message);
+              loadDashboardState();
+            } catch (err) {
+              showToast(err.message, true);
+            }
+          }
         );
-      });
+      } catch (err) {
+        showToast("Gagal membuka kamera: " + err, true);
+      }
     }
 
-    function startQrScanner() {
-      const box = document.getElementById("qrReader");
-      box.classList.remove("hidden");
-      if (!html5QrScanner) html5QrScanner = new Html5Qrcode("qrReader");
-      html5QrScanner.start(
-        { facingMode: "environment" },
-        { fps: 10, qrbox: 220 },
-        (decodedText) => {
-          document.getElementById("qrInput").value = decodedText;
-          html5QrScanner.stop().then(() => box.classList.add("hidden"));
-          toast("Kod QR berjaya diimbas.");
+    async function stopQrScanner() {
+      document.getElementById("btnStopScan").classList.add("hidden");
+      if (html5QrCode && html5QrCode.isScanning) {
+        try { await html5QrCode.stop(); } catch (e) {}
+      }
+    }
+
+    async function loadDailySales() {
+      try {
+        const branchSel = document.getElementById("dsBranch");
+        if (branchSel.options.length === 0) {
+          const branches = await apiCall("GET_BRANCHES");
+          const isTop = ["PENGERUSI", "PENGURUS", "PENGURUS_KEWANGAN"].includes(session.user.Role) || session.user.Branch_ID === "ALL";
+          const filtered = isTop ? branches : branches.filter(b => b.Branch_ID === session.user.Branch_ID);
+          branchSel.innerHTML = filtered.map(b => `<option value="${b.Branch_ID}">${b.Branch_ID} - ${b.Branch_Name}</option>`).join("");
         }
-      ).catch(err => toast("Gagal membuka kamera: " + err, true));
+        const rows = await apiCall("GET_DAILY_SALES");
+        document.getElementById("salesHistoryBody").innerHTML = (rows || []).map(r => `
+          <tr>
+            <td class="p-2 font-mono">${r.Entry_ID}</td>
+            <td class="p-2">${r.Date}</td>
+            <td class="p-2">${r.Branch_ID}</td>
+            <td class="p-2 text-right">${Number(r.Cash_Sales || 0).toFixed(2)}</td>
+            <td class="p-2 text-right">${Number(r.Cashless_Bank || 0).toFixed(2)}</td>
+            <td class="p-2 text-right">${Number(r.Cashless_Merchant || 0).toFixed(2)}</td>
+            <td class="p-2 text-right">${(Number(r.Cash_Expense || 0) + Number(r.Bank_Expense || 0)).toFixed(2)}</td>
+          </tr>
+        `).join("") || `<tr><td colspan="7" class="p-3 text-center text-slate-400">Tiada rekod jualan harian.</td></tr>`;
+      } catch (err) {}
     }
 
-    async function submitAttendance(action) {
+    // Event Bindings
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+    });
+
+    document.getElementById("leaveForm").addEventListener("submit", async e => {
+      e.preventDefault();
       try {
-        const gps_location = await getGps();
-        const res = await api(action, {
-          branch_id: document.getElementById("attBranch").value,
-          qr_scanned: document.getElementById("qrInput").value.trim(),
-          gps_location
+        const res = await apiCall("APPLY_LEAVE", {
+          leave_type: document.getElementById("lvType").value,
+          start_date: document.getElementById("lvStart").value,
+          end_date: document.getElementById("lvEnd").value,
+          reason: document.getElementById("lvReason").value
         });
-        toast(res.message);
-        await refreshState();
-      } catch (err) { toast(err.message, true); }
-    }
+        showToast(res.message);
+        e.target.reset();
+        loadDashboardState();
+      } catch (err) { showToast(err.message, true); }
+    });
 
-    async function generatePayslip() {
+    document.getElementById("payslipForm").addEventListener("submit", async e => {
+      e.preventDefault();
       try {
-        const res = await api("GENERATE_PAYSLIP_PDF", {
-          month: document.getElementById("payMonth").value,
-          year: document.getElementById("payYear").value
+        const res = await apiCall("GENERATE_PAYSLIP_PDF", {
+          month: document.getElementById("psMonth").value,
+          year: document.getElementById("psYear").value,
+          email: document.getElementById("psEmail").value
         });
-        toast(res.message);
-      } catch (err) { toast(err.message, true); }
-    }
+        showToast(res.message);
+      } catch (err) { showToast(err.message, true); }
+    });
 
-    async function applyLeave() {
+    document.getElementById("salesForm").addEventListener("submit", async e => {
+      e.preventDefault();
       try {
-        const res = await api("APPLY_LEAVE", {
-          leave_type: document.getElementById("leaveType").value,
-          start_date: document.getElementById("leaveStart").value,
-          end_date: document.getElementById("leaveEnd").value,
-          reason: document.getElementById("leaveReason").value
+        const res = await apiCall("SUBMIT_DAILY_SALES", {
+          branch_id: document.getElementById("dsBranch").value,
+          date: document.getElementById("dsDate").value,
+          cash_sales: Number(document.getElementById("dsCash").value || 0),
+          cashless_bank: Number(document.getElementById("dsBank").value || 0),
+          cashless_merchant: Number(document.getElementById("dsMerchant").value || 0),
+          cash_expense: Number(document.getElementById("dsCashExp").value || 0),
+          bank_expense: Number(document.getElementById("dsBankExp").value || 0),
+          notes: document.getElementById("dsNotes").value
         });
-        toast(res.message);
-        await refreshState();
-      } catch (err) { toast(err.message, true); }
-    }
+        showToast(res.message);
+        loadDailySales();
+      } catch (err) { showToast(err.message, true); }
+    });
 
-    async function decideLeave(leave_id, decision) {
+    document.getElementById("branchForm").addEventListener("submit", async e => {
+      e.preventDefault();
       try {
-        const res = await api("APPROVE_LEAVE", { leave_id, decision });
-        toast(res.message);
-        await refreshState();
-      } catch (err) { toast(err.message, true); }
-    }
-
-    async function submitDailySales() {
-      try {
-        const res = await api("SUBMIT_DAILY_SALES", {
-          branch_id: document.getElementById("salesBranch").value,
-          date: document.getElementById("salesDate").value,
-          notes: document.getElementById("salesNotes").value,
-          cash_sales: document.getElementById("cashSales").value,
-          cashless_bank: document.getElementById("cashlessBank").value,
-          cashless_merchant: document.getElementById("cashlessMerchant").value,
-          cash_expense: document.getElementById("cashExpense").value,
-          bank_expense: document.getElementById("bankExpense").value
+        const res = await apiCall("ADD_BRANCH", {
+          branch_id: document.getElementById("brId").value,
+          branch_name: document.getElementById("brName").value,
+          gps_lat: document.getElementById("brLat").value,
+          gps_lon: document.getElementById("brLon").value,
+          qr_secret: document.getElementById("brQr").value
         });
-        toast(res.message);
-      } catch (err) { toast(err.message, true); }
-    }
+        showToast(res.message);
+        e.target.reset();
+      } catch (err) { showToast(err.message, true); }
+    });
 
-    async function addBranch() {
+    document.getElementById("roleForm").addEventListener("submit", async e => {
+      e.preventDefault();
       try {
-        const res = await api("ADD_BRANCH", {
-          branch_id: document.getElementById("newBranchId").value,
-          branch_name: document.getElementById("newBranchName").value,
-          gps_lat: document.getElementById("newBranchLat").value,
-          gps_lon: document.getElementById("newBranchLon").value,
-          qr_secret: document.getElementById("newBranchQr").value
+        const res = await apiCall("ASSIGN_USER_ROLE", {
+          target_login_id: document.getElementById("rlUserId").value,
+          role: document.getElementById("rlRole").value,
+          myakaun_role: document.getElementById("rlMyAkaun").value
         });
-        toast(res.message);
-      } catch (err) { toast(err.message, true); }
-    }
+        showToast(res.message);
+        e.target.reset();
+      } catch (err) { showToast(err.message, true); }
+    });
 
-    async function assignRole() {
-      try {
-        const res = await api("ASSIGN_USER_ROLE", {
-          target_login_id: document.getElementById("targetLoginId").value,
-          role: document.getElementById("assignRole").value,
-          myakaun_role: document.getElementById("assignMyAkaun").value
-        });
-        toast(res.message);
-      } catch (err) { toast(err.message, true); }
-    }
+    // Init
+    (function init() {
+      const raw = localStorage.getItem("kosiswa_session");
+      if (!raw) { window.location.href = "index.html"; return; }
+      session = JSON.parse(raw);
+      const now = new Date();
+      document.getElementById("psMonth").value = now.getMonth() + 1;
+      document.getElementById("psYear").value = now.getFullYear();
+      document.getElementById("psEmail").value = session.user.Email || "";
+      document.getElementById("dsDate").valueAsDate = now;
 
-    init();
+      applyPermissionsUI(session.permissions, session.user);
+      updateGps();
+      loadDashboardState();
+    })();
   </script>
 </body>
 </html>
