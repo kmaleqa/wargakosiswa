@@ -80,6 +80,7 @@
       <button id="tabBtnLeave" data-tab="secLeave" class="tab-btn whitespace-nowrap shrink-0 px-4 py-2 rounded-lg text-sm font-semibold bg-white border border-slate-300 text-slate-700">Cuti & Slip Gaji</button>
       <button id="tabBtnJournal" data-tab="secJournal" class="hidden tab-btn whitespace-nowrap shrink-0 px-4 py-2 rounded-lg text-sm font-semibold bg-white border border-slate-300 text-slate-700">Jurnal Cawangan</button>
       <button id="tabBtnAdmin" data-tab="secAdmin" class="hidden tab-btn whitespace-nowrap shrink-0 px-4 py-2 rounded-lg text-sm font-semibold bg-white border border-slate-300 text-slate-700">Pentadbiran</button>
+      <button id="tabBtnProfiles" data-tab="secProfiles" class="hidden tab-btn whitespace-nowrap shrink-0 px-4 py-2 rounded-lg text-sm font-semibold bg-white border border-slate-300 text-slate-700">Profil & Akses</button>
     </div>
 
     <!-- 1. KEHADIRAN (CAMERA QR ONLY) -->
@@ -366,6 +367,159 @@
       </div>
     </section>
 
+    <!-- 6. PENGURUSAN PROFIL & HAK AKSES (PENGERUSI SAHAJA) -->
+    <section id="secProfiles" class="hidden tab-panel space-y-4">
+      <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-5">
+        <div class="flex flex-wrap justify-between items-center gap-2 mb-4 border-b border-slate-100 pb-3">
+          <div>
+            <h2 class="text-lg font-bold text-slate-800">Cipta Profil & Tetapan Akses Pengguna</h2>
+            <p class="text-xs text-slate-500">Eksklusif untuk <b>PENGERUSI</b>. Kawal paparan tab, cawangan, dan had tindakan setiap staf.</p>
+          </div>
+          <span class="px-2.5 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-900">Akses: PENGERUSI Sahaja</span>
+        </div>
+
+        <form id="profileForm" class="space-y-5 text-sm">
+          <!-- Maklumat Asas -->
+          <div>
+            <h3 class="text-xs font-bold uppercase tracking-wide text-purple-900 mb-2">1. Maklumat Asas Profil</h3>
+            <div class="grid md:grid-cols-3 gap-3">
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Nama Penuh</label>
+                <input id="pfName" type="text" required placeholder="cth: Ahmad bin Ali" class="w-full border border-slate-300 rounded-lg p-2" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Login ID</label>
+                <input id="pfLoginId" type="text" required placeholder="cth: STAF015" class="w-full border border-slate-300 rounded-lg p-2 font-mono uppercase" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Kata Laluan Awal</label>
+                <input id="pfPassword" type="password" required placeholder="Minimum 6 aksara" class="w-full border border-slate-300 rounded-lg p-2" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Emel (Pilihan)</label>
+                <input id="pfEmail" type="email" placeholder="contoh@umt.edu.my" class="w-full border border-slate-300 rounded-lg p-2" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Cawangan Ditetapkan</label>
+                <select id="pfBranch" required class="w-full border border-slate-300 rounded-lg p-2">
+                  <option value="ALL">ALL (Semua Cawangan / HQ)</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Jawatan (Template Lalai)</label>
+                <select id="pfRole" onchange="applyRolePreset(this.value)" class="w-full border border-slate-300 rounded-lg p-2">
+                  <option value="PART_TIME">PART_TIME</option>
+                  <option value="FULL_TIME">FULL_TIME</option>
+                  <option value="PENYELIA">PENYELIA</option>
+                  <option value="PENGURUS_CAWANGAN">PENGURUS_CAWANGAN</option>
+                  <option value="PENGURUS_KEWANGAN">PENGURUS_KEWANGAN</option>
+                  <option value="PENGURUS">PENGURUS</option>
+                  <option value="PENGERUSI">PENGERUSI</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <!-- Akses Modul & Had Paparan -->
+          <div class="grid md:grid-cols-2 gap-4">
+            <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-2.5">
+              <h3 class="text-xs font-bold uppercase tracking-wide text-purple-900">2. Apa Yang Boleh Dilihat (Paparan Tab)</h3>
+              <label class="flex items-center gap-2 text-xs font-medium text-slate-700 cursor-pointer">
+                <input id="permClockIn" type="checkbox" class="rounded border-slate-300 text-purple-900 focus:ring-purple-900" />
+                Wajib Imbas QR Kehadiran (Tab Kehadiran)
+              </label>
+              <label class="flex items-center gap-2 text-xs font-medium text-slate-700 cursor-pointer">
+                <input id="permLive" type="checkbox" class="rounded border-slate-300 text-purple-900 focus:ring-purple-900" />
+                Lihat Kehadiran Staf Cawangan
+              </label>
+              <label class="flex items-center gap-2 text-xs font-medium text-slate-700 cursor-pointer">
+                <input id="permLeaveTab" type="checkbox" checked class="rounded border-slate-300 text-purple-900 focus:ring-purple-900" />
+                Lihat Cuti &amp; Slip Gaji Saya
+              </label>
+              <label class="flex items-center gap-2 text-xs font-medium text-slate-700 cursor-pointer">
+                <input id="permJournal" type="checkbox" class="rounded border-slate-300 text-purple-900 focus:ring-purple-900" />
+                Lihat &amp; Rekod Jurnal Cawangan (Draf)
+              </label>
+              <label class="flex items-center gap-2 text-xs font-medium text-slate-700 cursor-pointer">
+                <input id="permAdmin" type="checkbox" class="rounded border-slate-300 text-purple-900 focus:ring-purple-900" />
+                Lihat Tab Pentadbiran
+              </label>
+            </div>
+
+            <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-2.5">
+              <h3 class="text-xs font-bold uppercase tracking-wide text-purple-900">3. Had Tindakan &amp; Akses MyAkaun</h3>
+              <label class="flex items-center gap-2 text-xs font-medium text-slate-700 cursor-pointer">
+                <input id="permManageBreaks" type="checkbox" class="rounded border-slate-300 text-purple-900 focus:ring-purple-900" />
+                Boleh Mula/Tamat Rehat Staf Lain
+              </label>
+              <label class="flex items-center gap-2 text-xs font-medium text-slate-700 cursor-pointer">
+                <input id="permApproveLeave" type="checkbox" class="rounded border-slate-300 text-purple-900 focus:ring-purple-900" />
+                Boleh Lulus / Tolak Permohonan Cuti
+              </label>
+              <label class="flex items-center gap-2 text-xs font-medium text-slate-700 cursor-pointer">
+                <input id="permManageBranches" type="checkbox" class="rounded border-slate-300 text-purple-900 focus:ring-purple-900" />
+                Boleh Tambah / Edit Cawangan
+              </label>
+              <label class="flex items-center gap-2 text-xs font-medium text-slate-700 cursor-pointer">
+                <input id="permAssignRoles" type="checkbox" class="rounded border-slate-300 text-purple-900 focus:ring-purple-900" />
+                Boleh Tukar Jawatan Staf
+              </label>
+              <div class="pt-1">
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Tahap Akses MyAkaun Pro</label>
+                <select id="pfMyAkaun" class="w-full border border-slate-300 rounded-lg p-1.5 text-xs bg-white">
+                  <option value="NONE">NONE (Tiada Akses)</option>
+                  <option value="CLERK">CLERK (Draf Cawangan Sahaja)</option>
+                  <option value="ACCOUNTANT">ACCOUNTANT (HQ — Post &amp; Penyata)</option>
+                  <option value="ADMIN">ADMIN (HQ — Akses Penuh)</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <!-- Status & Submit -->
+          <div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-slate-100">
+            <label class="flex items-center gap-2 text-xs font-semibold text-slate-700 cursor-pointer">
+              <input id="pfActive" type="checkbox" checked class="rounded border-slate-300 text-emerald-600" />
+              Aktifkan Akaun Serta-Merta
+            </label>
+            <div class="flex gap-2">
+              <button type="reset" onclick="applyRolePreset('PART_TIME')" class="bg-slate-200 hover:bg-slate-300 text-slate-700 font-semibold px-4 py-2 rounded-lg text-xs">
+                Reset
+              </button>
+              <button id="btnSaveProfile" type="submit" class="bg-purple-900 hover:bg-purple-800 disabled:opacity-60 text-white font-semibold px-6 py-2 rounded-lg text-xs">
+                Cipta Profil &amp; Simpan Akses
+              </button>
+            </div>
+          </div>
+        </form>
+      </div>
+
+      <!-- Senarai Profil (Placeholder untuk sambung ke backend nanti) -->
+      <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-5">
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="font-bold text-sm text-slate-800">Senarai Profil Staf Berdaftar</h3>
+          <span class="text-[11px] text-slate-400">Backend belum disambung (Mod Pratonton HTML)</span>
+        </div>
+        <div class="overflow-x-auto border border-slate-200 rounded-lg">
+          <table class="w-full text-xs">
+            <thead class="bg-slate-100 text-slate-600">
+              <tr>
+                <th class="p-2 text-left">Login ID</th>
+                <th class="p-2 text-left">Nama</th>
+                <th class="p-2 text-left">Cawangan</th>
+                <th class="p-2 text-left">Jawatan</th>
+                <th class="p-2 text-left">MyAkaun</th>
+                <th class="p-2 text-center">Status</th>
+              </tr>
+            </thead>
+            <tbody id="profilesListBody" class="divide-y divide-slate-100">
+              <tr><td colspan="6" class="p-3 text-center text-slate-400">Profil yang dicipta akan dipaparkan di sini sementara waktu.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
   </main>
 
   <script>
@@ -376,6 +530,17 @@
     let currentGps = "";
     let activeTabId = "";
     let branchAllowedCodes = new Set();
+    const previewProfiles = [];
+
+    const ROLE_PRESETS = {
+      PART_TIME:          { clockIn: true,  live: false, leave: true, journal: false, admin: false, breaks: false, approveLeave: false, branches: false, assign: false, myAkaun: "NONE" },
+      FULL_TIME:          { clockIn: true,  live: false, leave: true, journal: false, admin: false, breaks: false, approveLeave: false, branches: false, assign: false, myAkaun: "NONE" },
+      PENYELIA:           { clockIn: true,  live: true,  leave: true, journal: true,  admin: false, breaks: true,  approveLeave: false, branches: false, assign: false, myAkaun: "NONE" },
+      PENGURUS_CAWANGAN:  { clockIn: false, live: true,  leave: true, journal: true,  admin: false, breaks: true,  approveLeave: true,  branches: false, assign: false, myAkaun: "CLERK" },
+      PENGURUS_KEWANGAN:  { clockIn: false, live: true,  leave: true, journal: true,  admin: false, breaks: false, approveLeave: false, branches: false, assign: false, myAkaun: "ACCOUNTANT" },
+      PENGURUS:           { clockIn: false, live: true,  leave: true, journal: true,  admin: true,  breaks: true,  approveLeave: true,  branches: true,  assign: true,  myAkaun: "ACCOUNTANT" },
+      PENGERUSI:          { clockIn: false, live: true,  leave: true, journal: true,  admin: true,  breaks: true,  approveLeave: true,  branches: true,  assign: true,  myAkaun: "ADMIN" }
+    };
 
     function esc(str) {
       return String(str ?? "").replace(/[&<>"']/g, m => ({
@@ -459,6 +624,9 @@
         if (perms.canManageBranches) document.getElementById("cardAddBranch").classList.remove("hidden");
         if (perms.canAssignRoles) document.getElementById("cardAssignRole").classList.remove("hidden");
       }
+      if (user.Role === "PENGERUSI") {
+        document.getElementById("tabBtnProfiles").classList.remove("hidden");
+      }
       if (perms.canApproveLeave) document.getElementById("leaveApprovalCard").classList.remove("hidden");
       if (perms.canViewLiveAttendance) {
         document.getElementById("tabBtnLive").classList.remove("hidden");
@@ -470,6 +638,32 @@
       }
 
       if (!activeTabId) switchTab(firstTab);
+    }
+
+    function applyRolePreset(role) {
+      const p = ROLE_PRESETS[role] || ROLE_PRESETS.PART_TIME;
+      document.getElementById("permClockIn").checked = p.clockIn;
+      document.getElementById("permLive").checked = p.live;
+      document.getElementById("permLeaveTab").checked = p.leave;
+      document.getElementById("permJournal").checked = p.journal;
+      document.getElementById("permAdmin").checked = p.admin;
+      document.getElementById("permManageBreaks").checked = p.breaks;
+      document.getElementById("permApproveLeave").checked = p.approveLeave;
+      document.getElementById("permManageBranches").checked = p.branches;
+      document.getElementById("permAssignRoles").checked = p.assign;
+      document.getElementById("pfMyAkaun").value = p.myAkaun;
+    }
+
+    async function loadProfileBranches() {
+      if (session?.user?.Role !== "PENGERUSI") return;
+      try {
+        const branches = await apiCall("GET_BRANCHES");
+        const sel = document.getElementById("pfBranch");
+        sel.innerHTML = `<option value="ALL">ALL (Semua Cawangan / HQ)</option>` +
+          (branches || []).map(b => `<option value="${esc(b.Branch_ID)}">${esc(b.Branch_ID)} - ${esc(b.Branch_Name)}</option>`).join("");
+      } catch (err) {
+        // Silent fallback to default ALL option while offline/preview
+      }
     }
 
     async function loadDashboardState() {
@@ -547,6 +741,7 @@
         `).join("") || `<tr><td colspan="7" class="p-3 text-center text-slate-400">Tiada permohonan cuti menunggu kelulusan.</td></tr>`;
 
         if (data.permissions.canUpdateSales) loadBranchJournal();
+        if (data.user.Role === "PENGERUSI") loadProfileBranches();
       } catch (err) {
         showToast(err.message, true);
       } finally {
@@ -816,6 +1011,7 @@
         });
         showToast(res.message || "Cawangan baharu berjaya disimpan.");
         e.target.reset();
+        loadProfileBranches();
       } catch (err) {
         showToast(err.message, true);
       } finally {
@@ -841,6 +1037,53 @@
       } finally {
         setBtnLoading(btn, false);
       }
+    });
+
+    // Create Profile & Access form (PENGERUSI only — HTML preview mode)
+    document.getElementById("profileForm").addEventListener("submit", e => {
+      e.preventDefault();
+      if (session?.user?.Role !== "PENGERUSI") {
+        return showToast("Akses ditolak. Hanya PENGERUSI boleh mencipta profil.", true);
+      }
+
+      const profile = {
+        name: document.getElementById("pfName").value.trim(),
+        login_id: document.getElementById("pfLoginId").value.trim().toUpperCase(),
+        email: document.getElementById("pfEmail").value.trim(),
+        branch_id: document.getElementById("pfBranch").value,
+        role: document.getElementById("pfRole").value,
+        myakaun_access: document.getElementById("pfMyAkaun").value,
+        is_active: document.getElementById("pfActive").checked,
+        permissions: {
+          requiresClockIn: document.getElementById("permClockIn").checked,
+          canViewLiveAttendance: document.getElementById("permLive").checked,
+          canViewLeave: document.getElementById("permLeaveTab").checked,
+          canUpdateSales: document.getElementById("permJournal").checked,
+          canViewAdmin: document.getElementById("permAdmin").checked,
+          canManageBreaks: document.getElementById("permManageBreaks").checked,
+          canApproveLeave: document.getElementById("permApproveLeave").checked,
+          canManageBranches: document.getElementById("permManageBranches").checked,
+          canAssignRoles: document.getElementById("permAssignRoles").checked
+        }
+      };
+
+      previewProfiles.unshift(profile);
+      document.getElementById("profilesListBody").innerHTML = previewProfiles.map(p => `
+        <tr>
+          <td class="p-2 font-mono font-bold">${esc(p.login_id)}</td>
+          <td class="p-2">${esc(p.name)}</td>
+          <td class="p-2">${esc(p.branch_id)}</td>
+          <td class="p-2">${esc(p.role)}</td>
+          <td class="p-2">${esc(p.myakaun_access)}</td>
+          <td class="p-2 text-center font-bold ${p.is_active ? "text-emerald-700" : "text-rose-600"}">
+            ${p.is_active ? "AKTIF" : "NYAHAKTIF"}
+          </td>
+        </tr>
+      `).join("");
+
+      showToast(`Pratonton: Profil ${profile.login_id} sedia disimpan (tunggu sambungan backend).`);
+      e.target.reset();
+      applyRolePreset("PART_TIME");
     });
 
     // Auto-refresh live attendance every 60s when visible
@@ -873,6 +1116,7 @@
       document.getElementById("jrnBranchBadge").textContent = `Cawangan: ${session.user.Branch_ID}`;
       addDashJrnLine();
       addDashJrnLine();
+      applyRolePreset("PART_TIME");
 
       if (session.permissions && session.user) {
         applyPermissionsUI(session.permissions, session.user);
