@@ -72,14 +72,14 @@
   <main class="max-w-7xl mx-auto px-4 py-6 space-y-5">
     <div id="toast" class="hidden no-print p-3 rounded-lg text-sm font-medium border"></div>
 
-    <!-- TABS -->
-    <div class="flex flex-wrap gap-2 border-b border-slate-200 pb-3 no-print">
-      <button data-tab="secStatements" class="mk-tab px-3.5 py-2 rounded-lg text-xs font-bold bg-purple-900 text-white">Penyata Kewangan</button>
-      <button data-tab="secJournal" class="mk-tab px-3.5 py-2 rounded-lg text-xs font-bold bg-white border border-slate-300 text-slate-700">Jurnal & Lejar</button>
-      <button data-tab="secCoa" class="mk-tab px-3.5 py-2 rounded-lg text-xs font-bold bg-white border border-slate-300 text-slate-700">Carta Akaun (COA)</button>
-      <button data-tab="secArAp" class="mk-tab px-3.5 py-2 rounded-lg text-xs font-bold bg-white border border-slate-300 text-slate-700">Invois (AR) & Bil (AP)</button>
-      <button data-tab="secClaims" class="mk-tab px-3.5 py-2 rounded-lg text-xs font-bold bg-white border border-slate-300 text-slate-700">Tuntutan & Bajet</button>
-      <button data-tab="secTools" class="mk-tab px-3.5 py-2 rounded-lg text-xs font-bold bg-white border border-slate-300 text-slate-700">Bank Recon & Baki Awal</button>
+    <!-- TABS (Swipeable on mobile) -->
+    <div class="flex flex-nowrap overflow-x-auto gap-2 border-b border-slate-200 pb-3 no-print">
+      <button data-tab="secStatements" class="mk-tab whitespace-nowrap shrink-0 px-3.5 py-2 rounded-lg text-xs font-bold bg-purple-900 text-white">Penyata Kewangan</button>
+      <button data-tab="secJournal" class="mk-tab whitespace-nowrap shrink-0 px-3.5 py-2 rounded-lg text-xs font-bold bg-white border border-slate-300 text-slate-700">Jurnal & Lejar</button>
+      <button data-tab="secCoa" class="mk-tab whitespace-nowrap shrink-0 px-3.5 py-2 rounded-lg text-xs font-bold bg-white border border-slate-300 text-slate-700">Carta Akaun (COA)</button>
+      <button data-tab="secArAp" class="mk-tab whitespace-nowrap shrink-0 px-3.5 py-2 rounded-lg text-xs font-bold bg-white border border-slate-300 text-slate-700">Invois (AR) & Bil (AP)</button>
+      <button data-tab="secClaims" class="mk-tab whitespace-nowrap shrink-0 px-3.5 py-2 rounded-lg text-xs font-bold bg-white border border-slate-300 text-slate-700">Tuntutan & Bajet</button>
+      <button data-tab="secTools" class="mk-tab whitespace-nowrap shrink-0 px-3.5 py-2 rounded-lg text-xs font-bold bg-white border border-slate-300 text-slate-700">Bank Recon & Baki Awal</button>
     </div>
 
     <!-- 1. PENYATA KEWANGAN -->
@@ -87,7 +87,7 @@
       <div class="flex flex-wrap justify-between items-center gap-2 no-print">
         <p class="text-xs text-slate-500">Semua penyata dikira terus daripada jurnal berstatus <b>POSTED</b>.</p>
         <div class="flex gap-2">
-          <button onclick="loadStatements()" class="bg-purple-900 hover:bg-purple-800 text-white text-xs font-semibold px-4 py-2 rounded-lg">Jana Semula</button>
+          <button id="btnReloadStmt" onclick="loadStatements()" class="bg-purple-900 hover:bg-purple-800 disabled:opacity-60 text-white text-xs font-semibold px-4 py-2 rounded-lg">Jana Semula</button>
           <button onclick="window.print()" class="bg-sky-600 hover:bg-sky-700 text-white text-xs font-semibold px-4 py-2 rounded-lg">Cetak / Simpan PDF</button>
         </div>
       </div>
@@ -217,9 +217,9 @@
           <div class="flex flex-wrap justify-between items-center gap-2 pt-1">
             <div class="flex gap-2">
               <button type="button" onclick="addJrnLine()" class="bg-slate-200 hover:bg-slate-300 px-3 py-1.5 rounded font-semibold">+ Baris</button>
-              <button type="submit" id="btnSaveJrn" class="bg-purple-900 hover:bg-purple-800 text-white px-4 py-1.5 rounded font-semibold">Simpan Draf Jurnal</button>
+              <button type="submit" id="btnSaveJrn" class="bg-purple-900 hover:bg-purple-800 disabled:opacity-60 text-white px-4 py-1.5 rounded font-semibold">Simpan Draf Jurnal</button>
             </div>
-            <p class="text-xs text-slate-600">
+            <p id="jrnTotalsWrap" class="text-xs text-slate-600">
               Jumlah Dr: <b id="jrnSumDr">0.00</b> | Jumlah Cr: <b id="jrnSumCr">0.00</b>
             </p>
           </div>
@@ -228,10 +228,13 @@
 
       <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-5 space-y-3">
         <div class="flex flex-wrap justify-between items-center gap-2">
-          <h3 class="text-sm font-bold">Carian Lejar</h3>
+          <div>
+            <h3 class="text-sm font-bold">Carian Lejar</h3>
+            <p id="ledgerCountNote" class="text-[11px] text-slate-500"></p>
+          </div>
           <div class="flex gap-2">
             <input id="ledgerQuery" placeholder="Cari ID / rujukan / akaun..." class="border border-slate-300 rounded-lg px-3 py-1.5 text-xs" />
-            <button onclick="loadLedger()" class="bg-sky-600 text-white px-3 py-1.5 rounded-lg text-xs font-semibold">Cari</button>
+            <button id="btnSearchLedger" onclick="loadLedger()" class="bg-sky-600 hover:bg-sky-700 text-white px-3 py-1.5 rounded-lg text-xs font-semibold">Cari</button>
           </div>
         </div>
         <div class="overflow-x-auto border border-slate-200 rounded-lg">
@@ -259,10 +262,7 @@
     <section id="secCoa" class="hidden mk-panel space-y-4">
       <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-5">
         <div class="flex justify-between items-center mb-3">
-          <div>
-            <h2 class="text-base font-bold">Carta Akaun (Chart of Accounts)</h2>
-            <p class="text-xs text-slate-500">.</p>
-          </div>
+          <h2 class="text-base font-bold">Carta Akaun (Chart of Accounts)</h2>
           <button id="btnToggleAddAcc" onclick="document.getElementById('addAccBox').classList.toggle('hidden')" class="hidden bg-slate-100 hover:bg-slate-200 text-xs font-semibold px-3 py-2 rounded-lg">
             + Tambah Akaun (Admin)
           </button>
@@ -274,7 +274,7 @@
           <select id="coaType" class="border rounded p-2">
             <option>ASSET</option><option>LIABILITY</option><option>EQUITY</option><option>REVENUE</option><option>EXPENSE</option>
           </select>
-          <button type="submit" class="bg-purple-900 text-white rounded p-2 font-semibold">Simpan Akaun</button>
+          <button id="btnSaveAcc" type="submit" class="bg-purple-900 disabled:opacity-60 text-white rounded p-2 font-semibold">Simpan Akaun</button>
         </form>
 
         <div class="overflow-x-auto border border-slate-200 rounded-lg">
@@ -307,14 +307,14 @@
             <button type="button" onclick="addInvItem()" class="bg-slate-200 hover:bg-slate-300 px-3 py-1.5 rounded font-semibold">+ Tambah Item</button>
             <p class="text-sm font-bold text-purple-950">Jumlah: RM <span id="invTotalDisplay">0.00</span></p>
           </div>
-          <button type="submit" class="w-full bg-purple-900 hover:bg-purple-800 text-white font-semibold py-2 rounded-lg">Jana Invois</button>
+          <button id="btnSubmitInv" type="submit" class="w-full bg-purple-900 hover:bg-purple-800 disabled:opacity-60 text-white font-semibold py-2 rounded-lg">Jana Invois</button>
         </form>
 
         <div class="mt-4 pt-3 border-t space-y-2 text-xs">
           <p class="font-bold">Hantar PDF Invois Rasmi ke Emel</p>
           <input id="pdfInvNo" placeholder="No. Invois (cth: INV-2026...)" class="w-full border rounded-lg p-2" />
           <input id="pdfInvEmail" type="email" placeholder="Emel Penerima" class="w-full border rounded-lg p-2" />
-          <button onclick="sendInvoicePdf()" class="w-full bg-sky-600 hover:bg-sky-700 text-white font-semibold py-2 rounded-lg">Hantar PDF Invois</button>
+          <button id="btnSendPdf" onclick="sendInvoicePdf()" class="w-full bg-sky-600 hover:bg-sky-700 disabled:opacity-60 text-white font-semibold py-2 rounded-lg">Hantar PDF Invois</button>
         </div>
       </div>
 
@@ -327,14 +327,14 @@
             <input id="billAcc" list="coaList" value="5020" placeholder="Taip nama / kod belanja..." class="border rounded-lg p-2" />
             <input id="billAmt" type="number" step="0.01" required placeholder="Jumlah (RM)" class="border rounded-lg p-2" />
           </div>
-          <button type="submit" class="w-full bg-purple-900 hover:bg-purple-800 text-white font-semibold py-2 rounded-lg">Rekod Bil Pembekal</button>
+          <button id="btnSubmitBill" type="submit" class="w-full bg-purple-900 hover:bg-purple-800 disabled:opacity-60 text-white font-semibold py-2 rounded-lg">Rekod Bil Pembekal</button>
         </form>
 
         <div class="mt-4 pt-3 border-t space-y-2 text-xs">
           <p class="font-bold">Rekod Bayaran Bil</p>
           <input id="payBillId" placeholder="Bill ID" class="w-full border rounded-lg p-2" />
           <input id="payBillAmt" type="number" step="0.01" placeholder="Jumlah Bayar (RM)" class="w-full border rounded-lg p-2" />
-          <button onclick="payBill()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-2 rounded-lg">Rekod Bayaran</button>
+          <button id="btnPayBill" onclick="payBill()" class="w-full bg-emerald-600 hover:bg-emerald-700 disabled:opacity-60 text-white font-semibold py-2 rounded-lg">Rekod Bayaran</button>
         </div>
       </div>
     </section>
@@ -347,7 +347,7 @@
           <input id="clmDesc" required placeholder="Butiran Tuntutan" class="border rounded-lg p-2" />
           <input id="clmAcc" list="coaList" value="5020" placeholder="Taip nama / kod akaun..." class="border rounded-lg p-2" />
           <input id="clmAmt" type="number" step="0.01" required placeholder="Jumlah (RM)" class="border rounded-lg p-2" />
-          <button type="submit" class="bg-purple-900 text-white font-semibold rounded-lg p-2">Hantar Tuntutan</button>
+          <button id="btnSubmitClaim" type="submit" class="bg-purple-900 disabled:opacity-60 text-white font-semibold rounded-lg p-2">Hantar Tuntutan</button>
         </form>
         <div class="overflow-x-auto border border-slate-200 rounded-lg mt-4">
           <table class="w-full text-xs">
@@ -369,7 +369,7 @@
         <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-5 space-y-3 text-xs">
           <h2 class="text-base font-bold">Auto Bank Reconciliation (±3 Hari)</h2>
           <input id="reconAcc" list="coaList" value="1020" placeholder="Taip nama / kod akaun bank..." class="w-full border rounded-lg p-2" />
-          <button onclick="runAutoRecon()" class="w-full bg-sky-600 text-white font-semibold py-2 rounded-lg">Jalankan Auto-Padanan Bank</button>
+          <button id="btnRunRecon" onclick="runAutoRecon()" class="w-full bg-sky-600 hover:bg-sky-700 disabled:opacity-60 text-white font-semibold py-2 rounded-lg">Jalankan Auto-Padanan Bank</button>
         </div>
 
         <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-5 space-y-3 text-xs">
@@ -377,7 +377,7 @@
           <div id="obRows" class="space-y-2"></div>
           <div class="flex gap-2">
             <button type="button" onclick="addObRow()" class="bg-slate-200 px-3 py-1.5 rounded font-semibold">+ Baris</button>
-            <button type="button" onclick="postOpeningBalance()" class="bg-purple-900 text-white px-4 py-1.5 rounded font-semibold">Post Baki Awal</button>
+            <button id="btnPostOb" type="button" onclick="postOpeningBalance()" class="bg-purple-900 disabled:opacity-60 text-white px-4 py-1.5 rounded font-semibold">Post Baki Awal</button>
           </div>
         </div>
       </div>
@@ -393,6 +393,16 @@
     let ledgerCache = [];
     let editingJournalId = null;
 
+    function esc(str) {
+      return String(str ?? "").replace(/[&<>"']/g, m => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+      }[m]));
+    }
+
     function showToast(msg, isError = false) {
       const el = document.getElementById("toast");
       el.textContent = msg;
@@ -403,6 +413,23 @@
       setTimeout(() => el.classList.add("hidden"), 5000);
     }
 
+    function setBtnLoading(btn, isLoading, loadingText = "Menyimpan...") {
+      if (!btn) return;
+      if (isLoading) {
+        btn.dataset.origText = btn.textContent;
+        btn.textContent = loadingText;
+        btn.disabled = true;
+      } else {
+        btn.textContent = btn.dataset.origText || btn.textContent;
+        btn.disabled = false;
+      }
+    }
+
+    function logout() {
+      localStorage.removeItem("kosiswa_session");
+      window.location.href = "index.html";
+    }
+
     async function apiCall(action, extra = {}) {
       const res = await fetch(API_URL, {
         method: "POST",
@@ -410,7 +437,12 @@
         body: JSON.stringify({ action, token: session?.token, ...extra })
       });
       const json = await res.json();
-      if (!json.ok) throw new Error(json.error || "Ralat API.");
+      if (!json.ok) {
+        if (/token|sesi|unauth|expired/i.test(json.error || "")) {
+          logout();
+        }
+        throw new Error(json.error || "Ralat API.");
+      }
       return json.data;
     }
 
@@ -437,6 +469,8 @@
     }
 
     async function loadStatements() {
+      const btn = document.getElementById("btnReloadStmt");
+      setBtnLoading(btn, true, "Menjana...");
       try {
         const branch_id = getSelectedBranch();
         document.getElementById("stmtPrintDate").textContent = new Date().toLocaleString("ms-MY");
@@ -451,11 +485,11 @@
 
         document.getElementById("tbBody").innerHTML = (st.trialBalance || []).map(r => `
           <tr>
-            <td class="p-2 font-mono">${r.code}</td>
-            <td class="p-2">${r.name}</td>
-            <td class="p-2">${r.type}</td>
-            <td class="p-2 text-right">${r.debit.toFixed(2)}</td>
-            <td class="p-2 text-right">${r.credit.toFixed(2)}</td>
+            <td class="p-2 font-mono">${esc(r.code)}</td>
+            <td class="p-2">${esc(r.name)}</td>
+            <td class="p-2">${esc(r.type)}</td>
+            <td class="p-2 text-right">${Number(r.debit || 0).toFixed(2)}</td>
+            <td class="p-2 text-right">${Number(r.credit || 0).toFixed(2)}</td>
           </tr>
         `).join("") || `<tr><td colspan="5" class="p-3 text-center text-slate-400">Tiada transaksi POSTED.</td></tr>`;
 
@@ -478,6 +512,8 @@
         document.getElementById("ap90").textContent = ag.ap.over_90.toFixed(2);
       } catch (err) {
         showToast(err.message, true);
+      } finally {
+        setBtnLoading(btn, false);
       }
     }
 
@@ -486,55 +522,70 @@
         coaCache = await apiCall("GET_COA");
         document.getElementById("coaBody").innerHTML = coaCache.map(a => `
           <tr>
-            <td class="p-2 font-mono font-bold">${a.Account_Code}</td>
-            <td class="p-2">${a.Account_Name}</td>
-            <td class="p-2">${a.Account_Type}</td>
-            <td class="p-2">${a.Branch_ID}</td>
-            <td class="p-2 text-center">${a.Status}</td>
+            <td class="p-2 font-mono font-bold">${esc(a.Account_Code)}</td>
+            <td class="p-2">${esc(a.Account_Name)}</td>
+            <td class="p-2">${esc(a.Account_Type)}</td>
+            <td class="p-2">${esc(a.Branch_ID)}</td>
+            <td class="p-2 text-center">${esc(a.Status)}</td>
           </tr>
-        `).join("");
+        `).join("") || `<tr><td colspan="5" class="p-3 text-center text-slate-400">Tiada akaun.</td></tr>`;
 
         document.getElementById("coaList").innerHTML = coaCache.map(a =>
-          `<option value="${a.Account_Code}">${a.Account_Code} — ${a.Account_Name} (${a.Account_Type})</option>`
+          `<option value="${esc(a.Account_Code)}">${esc(a.Account_Code)} — ${esc(a.Account_Name)} (${esc(a.Account_Type)})</option>`
         ).join("");
-      } catch (err) {}
+      } catch (err) {
+        showToast("Gagal memuatkan Carta Akaun: " + err.message, true);
+      }
     }
 
     async function loadLedger() {
       try {
-        const q = document.getElementById("ledgerQuery").value;
+        const q = document.getElementById("ledgerQuery").value.trim();
         ledgerCache = await apiCall("SEARCH_LEDGER", { query: q, branch_id: getSelectedBranch() });
         const canPost = ["ACCOUNTANT", "ADMIN"].includes(session.permissions.myAkaunRole);
-        document.getElementById("ledgerBody").innerHTML = ledgerCache.slice(0, 60).map(r => `
+        const total = ledgerCache.length;
+        const shown = ledgerCache.slice(0, 60);
+        document.getElementById("ledgerCountNote").textContent = total > 60
+          ? `Memaparkan 60 daripada ${total} rekod terkini.`
+          : `${total} rekod ditemui.`;
+
+        document.getElementById("ledgerBody").innerHTML = shown.map(r => `
           <tr>
-            <td class="p-2 font-mono">${r.Journal_ID}</td>
-            <td class="p-2">${r.Date}</td>
-            <td class="p-2">${r.Branch_ID}</td>
-            <td class="p-2 font-mono">${r.Account_Code}</td>
-            <td class="p-2">${r.Description}</td>
+            <td class="p-2 font-mono">${esc(r.Journal_ID)}</td>
+            <td class="p-2">${esc(r.Date)}</td>
+            <td class="p-2">${esc(r.Branch_ID)}</td>
+            <td class="p-2 font-mono">${esc(r.Account_Code)}</td>
+            <td class="p-2">${esc(r.Description)}</td>
             <td class="p-2 text-right">${Number(r.Debit || 0).toFixed(2)}</td>
             <td class="p-2 text-right">${Number(r.Credit || 0).toFixed(2)}</td>
-            <td class="p-2 text-center font-bold">${r.Status}</td>
+            <td class="p-2 text-center font-bold">${esc(r.Status)}</td>
             <td class="p-2 text-right space-x-1 whitespace-nowrap">
               ${r.Status === "DRAFT"
-                ? `<button onclick="editDraftJournal('${r.Journal_ID}')" class="bg-sky-600 text-white px-2 py-0.5 rounded text-[11px]">Edit</button>
-                   <button onclick="deleteDraftJournal('${r.Journal_ID}')" class="bg-rose-600 text-white px-2 py-0.5 rounded text-[11px]">Padam</button>
-                   ${canPost ? `<button onclick="setJrnStatus('${r.Journal_ID}','POST_JOURNAL')" class="bg-emerald-600 text-white px-2 py-0.5 rounded text-[11px]">Post</button>` : ""}`
-                : (canPost ? `<button onclick="setJrnStatus('${r.Journal_ID}','UNPOST_JOURNAL')" class="bg-amber-500 text-white px-2 py-0.5 rounded text-[11px]">Unpost</button>` : "")
+                ? `<button onclick="editDraftJournal('${esc(r.Journal_ID)}')" class="bg-sky-600 text-white px-2 py-0.5 rounded text-[11px]">Edit</button>
+                   <button onclick="deleteDraftJournal('${esc(r.Journal_ID)}', this)" class="bg-rose-600 text-white px-2 py-0.5 rounded text-[11px]">Padam</button>
+                   ${canPost ? `<button onclick="setJrnStatus('${esc(r.Journal_ID)}','POST_JOURNAL', this)" class="bg-emerald-600 text-white px-2 py-0.5 rounded text-[11px]">Post</button>` : ""}`
+                : (canPost ? `<button onclick="setJrnStatus('${esc(r.Journal_ID)}','UNPOST_JOURNAL', this)" class="bg-amber-500 text-white px-2 py-0.5 rounded text-[11px]">Unpost</button>` : "")
               }
             </td>
           </tr>
         `).join("") || `<tr><td colspan="9" class="p-3 text-center text-slate-400">Tiada rekod lejar.</td></tr>`;
-      } catch (err) {}
+      } catch (err) {
+        showToast("Gagal memuatkan lejar: " + err.message, true);
+      }
     }
 
-    async function setJrnStatus(journalId, action) {
+    async function setJrnStatus(journalId, action, btn) {
+      if (action === "UNPOST_JOURNAL" && !confirm(`Unpost jurnal ${journalId}? Ini akan mengemaskini penyata kewangan.`)) return;
+      setBtnLoading(btn, true, "...");
       try {
         const res = await apiCall(action, { journal_id: journalId });
         showToast(res.message);
         loadLedger();
         loadStatements();
-      } catch (err) { showToast(err.message, true); }
+      } catch (err) {
+        showToast(err.message, true);
+        setBtnLoading(btn, false);
+      }
     }
 
     function editDraftJournal(jrnId) {
@@ -573,276 +624,374 @@
       calcJrnTotals();
     }
 
-    async function deleteDraftJournal(jrnId) {
+    async function deleteDraftJournal(jrnId, btn) {
       if (!confirm(`Padam draf jurnal ${jrnId}?`)) return;
+      setBtnLoading(btn, true, "...");
       try {
         const res = await apiCall("DELETE_JOURNAL", { journal_id: jrnId });
         showToast(res.message || "Draf jurnal dipadam.");
         if (editingJournalId === jrnId) cancelEditJournal();
         loadLedger();
         loadStatements();
-      } catch (err) { showToast(err.message, true); }
+      } catch (err) {
+        showToast(err.message, true);
+        setBtnLoading(btn, false);
+      }
     }
 
     function addJrnLine(data = {}) {
       const div = document.createElement("div");
-      div.className = "grid grid-cols-12 gap-2 jrn-line items-center";
+      div.className = "jrn-line grid grid-cols-12 gap-2 items-center";
       div.innerHTML = `
-        <input list="coaList" class="col-span-4 border rounded p-1.5 jl-code" placeholder="Taip nama / kod akaun..." value="${data.account_code || ""}" required />
-        <input class="col-span-3 border rounded p-1.5 jl-desc" placeholder="Butiran" value="${data.description || ""}" />
-        <input class="col-span-2 border rounded p-1.5 jl-dr" type="number" step="0.01" value="${data.debit ?? 0}" oninput="calcJrnTotals()" placeholder="Debit" />
-        <input class="col-span-2 border rounded p-1.5 jl-cr" type="number" step="0.01" value="${data.credit ?? 0}" oninput="calcJrnTotals()" placeholder="Kredit" />
-        <button type="button" onclick="this.parentElement.remove();calcJrnTotals()" class="col-span-1 text-rose-600 font-bold text-xs">✕</button>
+        <input list="coaList" value="${esc(data.account_code || "")}" placeholder="Kod Akaun" required class="jrn-acc col-span-3 border rounded p-1.5" />
+        <input type="text" value="${esc(data.description || "")}" placeholder="Butiran baris" class="jrn-desc col-span-4 border rounded p-1.5" />
+        <input type="number" step="0.01" min="0" value="${Number(data.debit || 0) || ""}" placeholder="Debit" oninput="calcJrnTotals()" class="jrn-dr col-span-2 border rounded p-1.5 text-right" />
+        <input type="number" step="0.01" min="0" value="${Number(data.credit || 0) || ""}" placeholder="Kredit" oninput="calcJrnTotals()" class="jrn-cr col-span-2 border rounded p-1.5 text-right" />
+        <button type="button" onclick="this.parentElement.remove(); calcJrnTotals();" class="col-span-1 text-rose-600 font-bold hover:text-rose-800">✕</button>
       `;
       document.getElementById("jrnLines").appendChild(div);
-      calcJrnTotals();
     }
 
     function calcJrnTotals() {
       let dr = 0, cr = 0;
-      document.querySelectorAll(".jrn-line").forEach(r => {
-        dr += Number(r.querySelector(".jl-dr").value || 0);
-        cr += Number(r.querySelector(".jl-cr").value || 0);
+      document.querySelectorAll(".jrn-line").forEach(row => {
+        dr += Number(row.querySelector(".jrn-dr").value || 0);
+        cr += Number(row.querySelector(".jrn-cr").value || 0);
       });
       document.getElementById("jrnSumDr").textContent = dr.toFixed(2);
       document.getElementById("jrnSumCr").textContent = cr.toFixed(2);
+      const wrap = document.getElementById("jrnTotalsWrap");
+      if (dr > 0 && Math.abs(dr - cr) < 0.005) {
+        wrap.className = "text-xs font-semibold text-emerald-700";
+      } else if (dr > 0 || cr > 0) {
+        wrap.className = "text-xs font-semibold text-rose-600";
+      } else {
+        wrap.className = "text-xs text-slate-600";
+      }
+      return { dr, cr };
     }
 
-    function addInvItem(desc = "", qty = 1, price = "") {
-      const row = document.createElement("div");
-      row.className = "grid grid-cols-12 gap-1.5 inv-item items-center";
-      row.innerHTML = `
-        <input class="col-span-5 border rounded p-1.5 inv-desc" placeholder="Item / Servis" value="${desc}" required />
-        <input class="col-span-2 border rounded p-1.5 inv-qty" type="number" min="1" value="${qty}" oninput="calcInvTotal()" required />
-        <input class="col-span-4 border rounded p-1.5 inv-price" type="number" step="0.01" placeholder="Harga (RM)" value="${price}" oninput="calcInvTotal()" required />
-        <button type="button" onclick="this.parentElement.remove();calcInvTotal()" class="col-span-1 text-rose-600 font-bold">✕</button>
+    function addInvItem() {
+      const div = document.createElement("div");
+      div.className = "inv-item grid grid-cols-12 gap-1.5 items-center";
+      div.innerHTML = `
+        <input placeholder="Perkara / Item" required class="inv-name col-span-6 border rounded p-1.5" />
+        <input type="number" min="1" value="1" oninput="calcInvTotal()" class="inv-qty col-span-2 border rounded p-1.5 text-right" />
+        <input type="number" step="0.01" min="0" value="0" oninput="calcInvTotal()" class="inv-price col-span-3 border rounded p-1.5 text-right" />
+        <button type="button" onclick="this.parentElement.remove(); calcInvTotal();" class="col-span-1 text-rose-600 font-bold">✕</button>
       `;
-      document.getElementById("invItemsWrap").appendChild(row);
-      calcInvTotal();
+      document.getElementById("invItemsWrap").appendChild(div);
     }
 
     function calcInvTotal() {
       let total = 0;
-      document.querySelectorAll(".inv-item").forEach(r => {
-        total += Number(r.querySelector(".inv-qty").value || 0) * Number(r.querySelector(".inv-price").value || 0);
+      document.querySelectorAll(".inv-item").forEach(row => {
+        total += Number(row.querySelector(".inv-qty").value || 0) * Number(row.querySelector(".inv-price").value || 0);
       });
       document.getElementById("invTotalDisplay").textContent = total.toFixed(2);
+      return total;
+    }
+
+    async function sendInvoicePdf() {
+      const btn = document.getElementById("btnSendPdf");
+      setBtnLoading(btn, true, "Menghantar...");
+      try {
+        const res = await apiCall("SEND_INVOICE_PDF", {
+          invoice_no: document.getElementById("pdfInvNo").value.trim(),
+          email: document.getElementById("pdfInvEmail").value.trim()
+        });
+        showToast(res.message || "PDF invois dihantar.");
+      } catch (err) {
+        showToast(err.message, true);
+      } finally {
+        setBtnLoading(btn, false);
+      }
+    }
+
+    async function payBill() {
+      const btn = document.getElementById("btnPayBill");
+      setBtnLoading(btn, true, "Memproses...");
+      try {
+        const res = await apiCall("PAY_BILL", {
+          bill_id: document.getElementById("payBillId").value.trim(),
+          amount: Number(document.getElementById("payBillAmt").value || 0)
+        });
+        showToast(res.message || "Bayaran bil direkod.");
+        document.getElementById("payBillId").value = "";
+        document.getElementById("payBillAmt").value = "";
+        refreshActiveView();
+      } catch (err) {
+        showToast(err.message, true);
+      } finally {
+        setBtnLoading(btn, false);
+      }
+    }
+
+    async function loadClaims() {
+      try {
+        const rows = await apiCall("GET_CLAIMS", { branch_id: getSelectedBranch() });
+        const canApprove = ["ACCOUNTANT", "ADMIN"].includes(session.permissions.myAkaunRole);
+        document.getElementById("claimsBody").innerHTML = (rows || []).map(c => `
+          <tr>
+            <td class="p-2 font-mono">${esc(c.Claim_ID)}</td>
+            <td class="p-2">${esc(c.Login_ID)}</td>
+            <td class="p-2">${esc(c.Branch_ID)}</td>
+            <td class="p-2">${esc(c.Description)}</td>
+            <td class="p-2 text-right">${Number(c.Amount || 0).toFixed(2)}</td>
+            <td class="p-2 text-center font-bold">${esc(c.Status)}</td>
+            <td class="p-2 text-right space-x-1">
+              ${canApprove && c.Status === "PENDING"
+                ? `<button onclick="decideClaim('${esc(c.Claim_ID)}','Approved', this)" class="bg-emerald-600 text-white px-2 py-0.5 rounded text-[11px]">Lulus</button>
+                   <button onclick="decideClaim('${esc(c.Claim_ID)}','Rejected', this)" class="bg-rose-600 text-white px-2 py-0.5 rounded text-[11px]">Tolak</button>`
+                : ""}
+            </td>
+          </tr>
+        `).join("") || `<tr><td colspan="7" class="p-3 text-center text-slate-400">Tiada rekod tuntutan.</td></tr>`;
+      } catch (err) {
+        showToast("Gagal memuatkan tuntutan: " + err.message, true);
+      }
+    }
+
+    async function decideClaim(claimId, decision, btn) {
+      if (decision === "Rejected" && !confirm(`Tolak tuntutan ${claimId}?`)) return;
+      setBtnLoading(btn, true, "...");
+      try {
+        const res = await apiCall("APPROVE_CLAIM", { claim_id: claimId, decision });
+        showToast(res.message || "Status tuntutan dikemaskini.");
+        loadClaims();
+      } catch (err) {
+        showToast(err.message, true);
+        setBtnLoading(btn, false);
+      }
+    }
+
+    async function runAutoRecon() {
+      const btn = document.getElementById("btnRunRecon");
+      setBtnLoading(btn, true, "Memadankan...");
+      try {
+        const res = await apiCall("AUTO_BANK_RECON", {
+          account_code: document.getElementById("reconAcc").value.trim(),
+          branch_id: getSelectedBranch()
+        });
+        showToast(res.message || "Auto-padanan bank selesai.");
+      } catch (err) {
+        showToast(err.message, true);
+      } finally {
+        setBtnLoading(btn, false);
+      }
     }
 
     function addObRow() {
       const div = document.createElement("div");
-      div.className = "grid grid-cols-12 gap-2 ob-row items-center";
+      div.className = "ob-row grid grid-cols-12 gap-1.5 items-center";
       div.innerHTML = `
-        <input list="coaList" class="col-span-5 border rounded p-1.5 ob-code" placeholder="Taip nama / kod akaun..." />
-        <input class="col-span-3 border rounded p-1.5 ob-dr" type="number" step="0.01" value="0" placeholder="Debit" />
-        <input class="col-span-3 border rounded p-1.5 ob-cr" type="number" step="0.01" value="0" placeholder="Kredit" />
+        <input list="coaList" placeholder="Kod Akaun" class="ob-acc col-span-5 border rounded p-1.5" />
+        <input type="number" step="0.01" min="0" placeholder="Debit" class="ob-dr col-span-3 border rounded p-1.5 text-right" />
+        <input type="number" step="0.01" min="0" placeholder="Kredit" class="ob-cr col-span-3 border rounded p-1.5 text-right" />
         <button type="button" onclick="this.parentElement.remove()" class="col-span-1 text-rose-600 font-bold">✕</button>
       `;
       document.getElementById("obRows").appendChild(div);
     }
 
     async function postOpeningBalance() {
-      const lines = Array.from(document.querySelectorAll(".ob-row")).map(r => ({
-        account_code: r.querySelector(".ob-code").value.trim(),
-        debit: Number(r.querySelector(".ob-dr").value || 0),
-        credit: Number(r.querySelector(".ob-cr").value || 0),
-        description: "Opening Balance"
-      }));
+      const lines = [];
+      document.querySelectorAll(".ob-row").forEach(row => {
+        const acc = row.querySelector(".ob-acc").value.trim();
+        const dr = Number(row.querySelector(".ob-dr").value || 0);
+        const cr = Number(row.querySelector(".ob-cr").value || 0);
+        if (acc && (dr > 0 || cr > 0)) lines.push({ account_code: acc, debit: dr, credit: cr });
+      });
+      if (!lines.length) return showToast("Sila isi sekurang-kurangnya satu baris baki awal.", true);
+      if (!confirm("Post baki awal ini ke lejar?")) return;
+
+      const btn = document.getElementById("btnPostOb");
+      setBtnLoading(btn, true, "Posting...");
       try {
         const res = await apiCall("POST_OPENING_BALANCE", { branch_id: getSelectedBranch(), lines });
-        showToast(res.message);
-        loadStatements();
-      } catch (err) { showToast(err.message, true); }
+        showToast(res.message || "Baki awal berjaya di-post.");
+        refreshActiveView();
+      } catch (err) {
+        showToast(err.message, true);
+      } finally {
+        setBtnLoading(btn, false);
+      }
     }
 
-    async function sendInvoicePdf() {
-      try {
-        const res = await apiCall("GENERATE_INVOICE_PDF", {
-          invoice_no: document.getElementById("pdfInvNo").value,
-          email: document.getElementById("pdfInvEmail").value
-        });
-        showToast(res.message);
-      } catch (err) { showToast(err.message, true); }
-    }
-
-    async function payBill() {
-      try {
-        const res = await apiCall("RECORD_BILL_PAYMENT", {
-          bill_id: document.getElementById("payBillId").value,
-          amount: Number(document.getElementById("payBillAmt").value || 0)
-        });
-        showToast(res.message);
-      } catch (err) { showToast(err.message, true); }
-    }
-
-    async function loadClaims() {
-      try {
-        const rows = await apiCall("GET_EXPENSE_CLAIMS");
-        const canApprove = ["ACCOUNTANT", "ADMIN"].includes(session.permissions.myAkaunRole);
-        document.getElementById("claimsBody").innerHTML = rows.map(c => `
-          <tr>
-            <td class="p-2 font-mono">${c.Claim_ID}</td>
-            <td class="p-2">${c.Login_ID}</td>
-            <td class="p-2">${c.Branch_ID}</td>
-            <td class="p-2">${c.Description}</td>
-            <td class="p-2 text-right">${Number(c.Amount || 0).toFixed(2)}</td>
-            <td class="p-2 text-center font-bold">${c.Status}</td>
-            <td class="p-2 text-right">
-              ${canApprove && c.Status === "PENDING" ? `
-                <button onclick="approveClaim('${c.Claim_ID}','APPROVED')" class="bg-emerald-600 text-white px-2 py-0.5 rounded text-[11px]">Lulus</button>
-                <button onclick="approveClaim('${c.Claim_ID}','REJECTED')" class="bg-rose-600 text-white px-2 py-0.5 rounded text-[11px]">Tolak</button>
-              ` : ""}
-            </td>
-          </tr>
-        `).join("") || `<tr><td colspan="7" class="p-3 text-center text-slate-400">Tiada tuntutan perbelanjaan.</td></tr>`;
-      } catch (err) {}
-    }
-
-    async function approveClaim(claimId, decision) {
-      try {
-        const res = await apiCall("APPROVE_EXPENSE_CLAIM", { claim_id: claimId, decision });
-        showToast(res.message);
-        loadClaims();
-      } catch (err) { showToast(err.message, true); }
-    }
-
-    async function runAutoRecon() {
-      try {
-        const res = await apiCall("AUTO_RECONCILE_BANK", { bank_account_code: document.getElementById("reconAcc").value });
-        showToast(res.message);
-      } catch (err) { showToast(err.message, true); }
-    }
-
-    document.querySelectorAll(".mk-tab").forEach(btn => btn.addEventListener("click", () => switchTab(btn.dataset.tab)));
+    // Event listeners
+    document.querySelectorAll(".mk-tab").forEach(btn => {
+      btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+    });
 
     document.getElementById("jrnForm").addEventListener("submit", async e => {
       e.preventDefault();
-      const lines = Array.from(document.querySelectorAll(".jrn-line")).map(r => ({
-        account_code: r.querySelector(".jl-code").value.trim(),
-        description: r.querySelector(".jl-desc").value.trim() || document.getElementById("jrnDesc").value,
-        debit: Number(r.querySelector(".jl-dr").value || 0),
-        credit: Number(r.querySelector(".jl-cr").value || 0)
-      }));
+      const { dr, cr } = calcJrnTotals();
+      if (dr <= 0 || Math.abs(dr - cr) >= 0.005) {
+        return showToast("Jurnal tidak seimbang! Jumlah Debit dan Kredit mesti sama dan lebih besar daripada 0.", true);
+      }
+      const lines = [];
+      document.querySelectorAll(".jrn-line").forEach(row => {
+        lines.push({
+          account_code: row.querySelector(".jrn-acc").value.trim(),
+          description: row.querySelector(".jrn-desc").value.trim() || document.getElementById("jrnDesc").value.trim(),
+          debit: Number(row.querySelector(".jrn-dr").value || 0),
+          credit: Number(row.querySelector(".jrn-cr").value || 0)
+        });
+      });
+
+      const btn = document.getElementById("btnSaveJrn");
+      setBtnLoading(btn, true, "Menyimpan...");
       try {
         const action = editingJournalId ? "UPDATE_JOURNAL" : "CREATE_JOURNAL";
         const payload = {
-          date: document.getElementById("jrnDate").value,
           branch_id: getSelectedBranch(),
-          reference: document.getElementById("jrnRef").value,
-          description: document.getElementById("jrnDesc").value,
+          date: document.getElementById("jrnDate").value,
+          reference: document.getElementById("jrnRef").value.trim(),
+          description: document.getElementById("jrnDesc").value.trim(),
           lines
         };
         if (editingJournalId) payload.journal_id = editingJournalId;
-
         const res = await apiCall(action, payload);
-        showToast(res.message || "Draf jurnal berjaya disimpan.");
+        showToast(res.message || "Draf jurnal disimpan.");
         cancelEditJournal();
         loadLedger();
-      } catch (err) { showToast(err.message, true); }
+      } catch (err) {
+        showToast(err.message, true);
+      } finally {
+        setBtnLoading(btn, false);
+      }
     });
 
     document.getElementById("addAccBox").addEventListener("submit", async e => {
       e.preventDefault();
+      const btn = document.getElementById("btnSaveAcc");
+      setBtnLoading(btn, true, "Menyimpan...");
       try {
-        const res = await apiCall("ADD_ACCOUNT", {
-          account_code: document.getElementById("coaCode").value,
-          account_name: document.getElementById("coaName").value,
+        const res = await apiCall("ADD_COA", {
+          account_code: document.getElementById("coaCode").value.trim(),
+          account_name: document.getElementById("coaName").value.trim(),
           account_type: document.getElementById("coaType").value,
           branch_id: getSelectedBranch()
         });
-        showToast(res.message);
+        showToast(res.message || "Akaun baharu disimpan.");
         e.target.reset();
         loadCoa();
-      } catch (err) { showToast(err.message, true); }
+      } catch (err) {
+        showToast(err.message, true);
+      } finally {
+        setBtnLoading(btn, false);
+      }
     });
 
     document.getElementById("invForm").addEventListener("submit", async e => {
       e.preventDefault();
-      const items = Array.from(document.querySelectorAll(".inv-item")).map(r => ({
-        desc: r.querySelector(".inv-desc").value.trim(),
-        qty: Number(r.querySelector(".inv-qty").value || 1),
-        price: Number(r.querySelector(".inv-price").value || 0)
-      }));
+      const items = [];
+      document.querySelectorAll(".inv-item").forEach(row => {
+        items.push({
+          name: row.querySelector(".inv-name").value.trim(),
+          qty: Number(row.querySelector(".inv-qty").value || 0),
+          price: Number(row.querySelector(".inv-price").value || 0)
+        });
+      });
+      const btn = document.getElementById("btnSubmitInv");
+      setBtnLoading(btn, true, "Menjana...");
       try {
         const res = await apiCall("CREATE_INVOICE", {
           branch_id: getSelectedBranch(),
-          customer_name: document.getElementById("invCust").value,
+          customer: document.getElementById("invCust").value.trim(),
           items
         });
-        showToast(res.message);
-        document.getElementById("pdfInvNo").value = res.invoice_no;
+        showToast(res.message || "Invois berjaya dijana.");
         e.target.reset();
         document.getElementById("invItemsWrap").innerHTML = "";
         addInvItem();
-      } catch (err) { showToast(err.message, true); }
+        calcInvTotal();
+        refreshActiveView();
+      } catch (err) {
+        showToast(err.message, true);
+      } finally {
+        setBtnLoading(btn, false);
+      }
     });
 
     document.getElementById("billForm").addEventListener("submit", async e => {
       e.preventDefault();
+      const btn = document.getElementById("btnSubmitBill");
+      setBtnLoading(btn, true, "Menyimpan...");
       try {
         const res = await apiCall("CREATE_BILL", {
           branch_id: getSelectedBranch(),
-          vendor_name: document.getElementById("billVendor").value,
-          description: document.getElementById("billDesc").value,
-          account_code: document.getElementById("billAcc").value,
-          total_amount: Number(document.getElementById("billAmt").value)
+          vendor: document.getElementById("billVendor").value.trim(),
+          description: document.getElementById("billDesc").value.trim(),
+          account_code: document.getElementById("billAcc").value.trim(),
+          amount: Number(document.getElementById("billAmt").value || 0)
         });
-        showToast(res.message);
+        showToast(res.message || "Bil pembekal direkod.");
         e.target.reset();
-      } catch (err) { showToast(err.message, true); }
+        refreshActiveView();
+      } catch (err) {
+        showToast(err.message, true);
+      } finally {
+        setBtnLoading(btn, false);
+      }
     });
 
     document.getElementById("claimForm").addEventListener("submit", async e => {
       e.preventDefault();
+      const btn = document.getElementById("btnSubmitClaim");
+      setBtnLoading(btn, true, "Menghantar...");
       try {
-        const res = await apiCall("SUBMIT_EXPENSE_CLAIM", {
+        const res = await apiCall("SUBMIT_CLAIM", {
           branch_id: getSelectedBranch(),
-          description: document.getElementById("clmDesc").value,
-          category_account: document.getElementById("clmAcc").value,
-          amount: Number(document.getElementById("clmAmt").value)
+          description: document.getElementById("clmDesc").value.trim(),
+          account_code: document.getElementById("clmAcc").value.trim(),
+          amount: Number(document.getElementById("clmAmt").value || 0)
         });
-        showToast(res.message);
+        showToast(res.message || "Tuntutan berjaya dihantar.");
         e.target.reset();
         loadClaims();
-      } catch (err) { showToast(err.message, true); }
+      } catch (err) {
+        showToast(err.message, true);
+      } finally {
+        setBtnLoading(btn, false);
+      }
     });
 
+    // Init
     (async function init() {
       const raw = localStorage.getItem("kosiswa_session");
       if (!raw) { window.location.href = "index.html"; return; }
-      session = JSON.parse(raw);
+      try {
+        session = JSON.parse(raw);
+        if (!session || !session.token) throw new Error("Invalid");
+      } catch (e) { logout(); return; }
 
-      if (!session.permissions || !session.permissions.canAccessMyAkaun) {
-        window.location.href = "dashboard.html";
-        return;
+      const role = session.permissions?.myAkaunRole || "NONE";
+      isHqUser = ["ACCOUNTANT", "ADMIN"].includes(role);
+      document.getElementById("akaunUserBadge").textContent = `${session.user.Name} • ${role} (${session.user.Branch_ID})`;
+      if (role === "ADMIN") document.getElementById("btnToggleAddAcc").classList.remove("hidden");
+
+      const brSel = document.getElementById("globalBranchFilter");
+      try {
+        const branches = await apiCall("GET_BRANCHES");
+        if (isHqUser) {
+          brSel.innerHTML = `<option value="ALL">Semua Cawangan (ALL)</option>` +
+            branches.map(b => `<option value="${esc(b.Branch_ID)}">${esc(b.Branch_ID)} - ${esc(b.Branch_Name)}</option>`).join("");
+        } else {
+          brSel.innerHTML = `<option value="${esc(session.user.Branch_ID)}">${esc(session.user.Branch_ID)}</option>`;
+        }
+      } catch (err) {
+        brSel.innerHTML = `<option value="${esc(session.user.Branch_ID)}">${esc(session.user.Branch_ID)}</option>`;
       }
 
-      isHqUser = ["ADMIN", "ACCOUNTANT"].includes(String(session.permissions.myAkaunRole || "").toUpperCase()) ||
-                 ["HQ", "ALL"].includes(String(session.user.Branch_ID || "").toUpperCase());
-
-      document.getElementById("akaunUserBadge").textContent = `${session.user.Name} • ${session.permissions.myAkaunRole} (${session.user.Branch_ID})`;
       document.getElementById("jrnDate").valueAsDate = new Date();
-      if (["ADMIN", "ACCOUNTANT"].includes(session.permissions.myAkaunRole)) {
-        document.getElementById("btnToggleAddAcc").classList.remove("hidden");
-      }
-
-      const sel = document.getElementById("globalBranchFilter");
-      if (isHqUser) {
-        sel.innerHTML = `<option value="ALL">ALL (Consolidated)</option><option value="SS">SS (Siswasave)</option><option value="SP">SP (Siswapost)</option><option value="HQ">HQ</option>`;
-      } else {
-        sel.innerHTML = `<option value="${session.user.Branch_ID}">${session.user.Branch_ID} (Terkunci)</option>`;
-        sel.disabled = true;
-      }
-
       addJrnLine();
       addJrnLine();
       addInvItem();
       addObRow();
       addObRow();
-      loadStatements();
+
       loadCoa();
-      loadLedger();
-      loadClaims();
+      refreshActiveView();
     })();
 
     if ("serviceWorker" in navigator) {
