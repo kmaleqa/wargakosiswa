@@ -11,6 +11,9 @@
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
+      /* Gradient background following the KOSISWA logo theme */
+      background: linear-gradient(180deg, #3b0764 0%, #682d7d 28%, rgba(0, 124, 158, 0.35) 62%, #ffffff 100%);
+      background-attachment: fixed;
       min-height: 100vh;
       display: flex;
       align-items: center;
@@ -18,31 +21,16 @@
       padding: 16px;
       font-family: 'Montserrat', 'Segoe UI', Arial, sans-serif;
       color: #1e293b;
-      position: relative;
-      overflow-x: hidden;
-
-      /* KOSISWA Logo-Themed Gradient + Subtle Isometric Cube Pattern */
-      background-color: #007c9e;
-      background-image:
-        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Cg fill='none' stroke='%23ffffff' stroke-opacity='0.08' stroke-width='1.5'%3E%3Cpolygon points='60,10 100,50 60,90 20,50'/%3E%3Cpolygon points='20,50 60,90 60,120 20,80'/%3E%3Cpolygon points='100,50 60,90 60,120 100,80'/%3E%3C/g%3E%3C/svg%3E"),
-        radial-gradient(circle at 15% 20%, rgba(130, 204, 235, 0.45) 0%, transparent 45%),
-        radial-gradient(circle at 85% 85%, rgba(104, 45, 125, 0.65) 0%, transparent 50%),
-        linear-gradient(135deg, #3b0764 0%, #581c87 30%, #007c9e 70%, #00a0d2 100%);
-      background-attachment: fixed;
     }
-
     .card {
       width: 100%;
       max-width: 448px;
-      background-color: rgba(255, 255, 255, 0.94);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
+      background-color: #ffffff;
       border-radius: 16px;
-      border: 1px solid rgba(255, 255, 255, 0.6);
-      box-shadow: 0 25px 35px -10px rgba(30, 10, 60, 0.35), 0 10px 15px -5px rgba(0, 124, 158, 0.2);
+      border: 1px solid rgba(226, 232, 240, 0.85);
+      box-shadow: 0 25px 50px -12px rgba(59, 7, 100, 0.25);
       padding: 32px;
     }
-
     .logo-wrap {
       display: flex;
       justify-content: center;
@@ -61,6 +49,14 @@
       font-size: 20px;
       font-weight: 700;
       color: #3b0764;
+    }
+    /* Accent bar inspired by Warga Marmoris, using KOSISWA colors */
+    .title-bar {
+      height: 4px;
+      width: 64px;
+      margin: 8px auto 0;
+      border-radius: 9999px;
+      background: linear-gradient(90deg, #682d7d, #007c9e, #00a0d2);
     }
     .error-box {
       display: none;
@@ -89,17 +85,16 @@
       padding: 10px 14px;
       font-size: 14px;
       font-family: inherit;
-      background-color: #ffffff;
       outline: none;
       transition: border-color 0.15s, box-shadow 0.15s;
     }
     input:focus {
-      border-color: #00a0d2;
-      box-shadow: 0 0 0 3px rgba(0, 160, 210, 0.2);
+      border-color: #007c9e;
+      box-shadow: 0 0 0 2px rgba(0, 160, 210, 0.25);
     }
     button {
       width: 100%;
-      background: linear-gradient(90deg, #581c87 0%, #682d7d 100%);
+      background: linear-gradient(90deg, #581c87, #682d7d);
       color: #ffffff;
       font-weight: 600;
       padding: 11px;
@@ -109,15 +104,14 @@
       font-family: inherit;
       cursor: pointer;
       transition: opacity 0.15s, transform 0.1s;
-      box-shadow: 0 4px 10px rgba(88, 28, 135, 0.25);
+      box-shadow: 0 4px 6px -1px rgba(88, 28, 135, 0.25);
     }
     button:hover { opacity: 0.92; }
-    button:active { transform: scale(0.99); }
     button:disabled { opacity: 0.7; cursor: not-allowed; }
     .footer-text {
       text-align: center;
       font-size: 11px;
-      color: #64748b;
+      color: #94a3b8;
       margin-top: 24px;
     }
   </style>
@@ -159,6 +153,7 @@
 
     <div class="header-text">
       <h1>Portal Warga KOSISWA</h1>
+      <div class="title-bar"></div>
     </div>
 
     <div id="errorBox" class="error-box"></div>
