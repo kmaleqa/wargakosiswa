@@ -13,6 +13,9 @@
 </head>
 <body class="bg-slate-50 text-slate-800 min-h-screen font-sans">
 
+  <!-- BRANCH-SCOPED SEARCH-AS-YOU-TYPE ACCOUNT LIST -->
+  <datalist id="branchCoaList"></datalist>
+
   <!-- TOP BAR -->
   <header class="bg-purple-900 text-white shadow-md sticky top-0 z-30">
     <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between">
@@ -73,9 +76,9 @@
     <!-- NAVIGATION TABS (Swipeable on mobile) -->
     <div id="tabBar" class="flex flex-nowrap overflow-x-auto gap-2 border-b border-slate-200 pb-3">
       <button id="tabBtnClock" data-tab="secClock" class="hidden tab-btn whitespace-nowrap shrink-0 px-4 py-2 rounded-lg text-sm font-semibold bg-purple-900 text-white">Kehadiran (QR)</button>
-      <button id="tabBtnLive" data-tab="secLive" class="hidden tab-btn whitespace-nowrap shrink-0 px-4 py-2 rounded-lg text-sm font-semibold bg-white border border-slate-300 text-slate-700">Kehadiran</button>
+      <button id="tabBtnLive" data-tab="secLive" class="hidden tab-btn whitespace-nowrap shrink-0 px-4 py-2 rounded-lg text-sm font-semibold bg-white border border-slate-300 text-slate-700">Live Staf & Rehat</button>
       <button id="tabBtnLeave" data-tab="secLeave" class="tab-btn whitespace-nowrap shrink-0 px-4 py-2 rounded-lg text-sm font-semibold bg-white border border-slate-300 text-slate-700">Cuti & Slip Gaji</button>
-      <button id="tabBtnSales" data-tab="secSales" class="hidden tab-btn whitespace-nowrap shrink-0 px-4 py-2 rounded-lg text-sm font-semibold bg-white border border-slate-300 text-slate-700">Jualan Harian</button>
+      <button id="tabBtnJournal" data-tab="secJournal" class="hidden tab-btn whitespace-nowrap shrink-0 px-4 py-2 rounded-lg text-sm font-semibold bg-white border border-slate-300 text-slate-700">Jurnal Cawangan</button>
       <button id="tabBtnAdmin" data-tab="secAdmin" class="hidden tab-btn whitespace-nowrap shrink-0 px-4 py-2 rounded-lg text-sm font-semibold bg-white border border-slate-300 text-slate-700">Pentadbiran</button>
     </div>
 
@@ -130,12 +133,12 @@
       </div>
     </section>
 
-    <!-- 2. KEHADIRAN -->
+    <!-- 2. LIVE KEHADIRAN CAWANGAN & REHAT -->
     <section id="secLive" class="hidden tab-panel space-y-4">
       <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-5">
         <div class="flex items-center justify-between mb-4">
           <div>
-            <h2 class="text-lg font-bold text-slate-800">Kehadiran Langsung Staf</h2>
+            <h2 class="text-lg font-bold text-slate-800">Kehadiran Langsung Staf & Pengurusan Rehat</h2>
             <p class="text-xs text-slate-500">Hanya memaparkan staf aktif dalam cawangan anda. (Auto-muat semula setiap 60s)</p>
           </div>
           <button id="btnRefreshLive" onclick="loadDashboardState()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold px-3 py-2 rounded-lg">
@@ -264,75 +267,54 @@
       </div>
     </section>
 
-    <!-- 4. JUALAN HARIAN -->
-    <section id="secSales" class="hidden tab-panel space-y-4">
+    <!-- 4. JURNAL CAWANGAN (DRAF SAHAJA) -->
+    <section id="secJournal" class="hidden tab-panel space-y-4">
       <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-5">
-        <h2 class="text-lg font-bold mb-3">Tutup Jualan Harian (Auto-Draf Jurnal MyAkaun)</h2>
-        <form id="salesForm" class="grid md:grid-cols-3 gap-3 text-sm">
+        <div class="flex flex-wrap justify-between items-center mb-3 gap-2">
           <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1">Cawangan</label>
-            <select id="dsBranch" class="w-full border border-slate-300 rounded-lg p-2"></select>
+            <h2 class="text-lg font-bold text-slate-800">Rekod Jurnal Cawangan (Draf)</h2>
+            <p class="text-xs text-slate-500">Hanya akaun yang ditetapkan kepada cawangan anda dipaparkan. Draf akan disemak oleh HQ di MyAkaun Pro.</p>
           </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1">Tarikh</label>
-            <input id="dsDate" type="date" required class="w-full border border-slate-300 rounded-lg p-2" />
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1">Jualan Tunai (RM)</label>
-            <input id="dsCash" type="number" step="0.01" min="0" value="0" class="sales-calc w-full border border-slate-300 rounded-lg p-2" />
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1">Cashless Bank/QR (RM)</label>
-            <input id="dsBank" type="number" step="0.01" min="0" value="0" class="sales-calc w-full border border-slate-300 rounded-lg p-2" />
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1">Cashless Merchant (RM)</label>
-            <input id="dsMerchant" type="number" step="0.01" min="0" value="0" class="sales-calc w-full border border-slate-300 rounded-lg p-2" />
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1">Belanja Tunai (RM)</label>
-            <input id="dsCashExp" type="number" step="0.01" min="0" value="0" class="sales-calc w-full border border-slate-300 rounded-lg p-2" />
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1">Belanja Bank (RM)</label>
-            <input id="dsBankExp" type="number" step="0.01" min="0" value="0" class="sales-calc w-full border border-slate-300 rounded-lg p-2" />
-          </div>
-          <div class="md:col-span-2">
-            <label class="block text-xs font-semibold text-slate-600 mb-1">Nota</label>
-            <input id="dsNotes" type="text" placeholder="Catatan ringkas..." class="w-full border border-slate-300 rounded-lg p-2" />
+          <span id="jrnBranchBadge" class="px-2.5 py-1 rounded-full text-xs font-bold bg-purple-100 text-purple-900"></span>
+        </div>
+
+        <form id="dashJrnForm" class="space-y-3 text-xs">
+          <div class="grid md:grid-cols-3 gap-2">
+            <input id="djDate" type="date" required class="border border-slate-300 rounded-lg p-2" />
+            <input id="djRef" placeholder="Rujukan (cth: JUALAN-1912)" class="border border-slate-300 rounded-lg p-2" />
+            <input id="djDesc" placeholder="Keterangan Umum (cth: Jualan Harian Kafe)" required class="border border-slate-300 rounded-lg p-2" />
           </div>
 
-          <!-- Live Totals Preview -->
-          <div class="md:col-span-3 flex flex-wrap gap-4 bg-slate-50 border border-slate-200 rounded-lg p-3 text-xs">
-            <div>Jumlah Jualan: <span id="dsTotalSales" class="font-bold text-emerald-700">RM 0.00</span></div>
-            <div>Jumlah Belanja: <span id="dsTotalExp" class="font-bold text-rose-700">RM 0.00</span></div>
-            <div>Bersih (Jualan - Belanja): <span id="dsNetSales" class="font-bold text-purple-900">RM 0.00</span></div>
-          </div>
+          <div id="djLines" class="space-y-2"></div>
 
-          <div class="md:col-span-3">
-            <button id="btnSubmitSales" type="submit" class="bg-purple-900 hover:bg-purple-800 disabled:opacity-60 text-white font-semibold px-6 py-2.5 rounded-lg">
-              Simpan Jualan & Bina Draf Jurnal
-            </button>
+          <div class="flex flex-wrap justify-between items-center gap-2 pt-1">
+            <div class="flex gap-2">
+              <button type="button" onclick="addDashJrnLine()" class="bg-slate-200 hover:bg-slate-300 px-3 py-1.5 rounded font-semibold">+ Baris</button>
+              <button id="btnSaveDashJrn" type="submit" class="bg-purple-900 hover:bg-purple-800 disabled:opacity-60 text-white px-5 py-1.5 rounded font-semibold">Simpan Draf Jurnal</button>
+            </div>
+            <p id="djTotalsWrap" class="text-xs text-slate-600">
+              Jumlah Dr: <b id="djSumDr">0.00</b> | Jumlah Cr: <b id="djSumCr">0.00</b>
+            </p>
           </div>
         </form>
       </div>
 
       <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-5">
-        <h3 class="font-bold text-sm mb-2">Rekod Jualan Harian</h3>
+        <h3 class="font-bold text-sm mb-2">Rekod Jurnal Cawangan (Terkini)</h3>
         <div class="overflow-x-auto border border-slate-200 rounded-lg">
           <table class="w-full text-xs">
             <thead class="bg-slate-100 text-slate-600">
               <tr>
-                <th class="p-2 text-left">ID</th>
+                <th class="p-2 text-left">Jurnal ID</th>
                 <th class="p-2 text-left">Tarikh</th>
-                <th class="p-2 text-left">Cawangan</th>
-                <th class="p-2 text-right">Tunai</th>
-                <th class="p-2 text-right">Bank/QR</th>
-                <th class="p-2 text-right">Merchant</th>
-                <th class="p-2 text-right">Belanja</th>
+                <th class="p-2 text-left">Akaun</th>
+                <th class="p-2 text-left">Butiran</th>
+                <th class="p-2 text-right">Debit</th>
+                <th class="p-2 text-right">Kredit</th>
+                <th class="p-2 text-center">Status</th>
               </tr>
             </thead>
-            <tbody id="salesHistoryBody" class="divide-y divide-slate-100"></tbody>
+            <tbody id="dashLedgerBody" class="divide-y divide-slate-100"></tbody>
           </table>
         </div>
       </div>
@@ -393,6 +375,7 @@
     let activeScanAction = null;
     let currentGps = "";
     let activeTabId = "";
+    let branchAllowedCodes = new Set();
 
     function esc(str) {
       return String(str ?? "").replace(/[&<>"']/g, m => ({
@@ -470,7 +453,7 @@
       if (perms.canAccessMyAkaun) document.getElementById("navMyAkaun").classList.remove("hidden");
 
       let firstTab = "secLeave";
-      if (perms.canUpdateSales) document.getElementById("tabBtnSales").classList.remove("hidden");
+      if (perms.canUpdateSales) document.getElementById("tabBtnJournal").classList.remove("hidden");
       if (perms.canManageBranches || perms.canAssignRoles) {
         document.getElementById("tabBtnAdmin").classList.remove("hidden");
         if (perms.canManageBranches) document.getElementById("cardAddBranch").classList.remove("hidden");
@@ -563,7 +546,7 @@
           </tr>
         `).join("") || `<tr><td colspan="7" class="p-3 text-center text-slate-400">Tiada permohonan cuti menunggu kelulusan.</td></tr>`;
 
-        if (data.permissions.canUpdateSales) loadDailySales();
+        if (data.permissions.canUpdateSales) loadBranchJournal();
       } catch (err) {
         showToast(err.message, true);
       } finally {
@@ -655,53 +638,75 @@
       }
     }
 
-    function updateSalesTotals() {
-      const cash = Number(document.getElementById("dsCash").value || 0);
-      const bank = Number(document.getElementById("dsBank").value || 0);
-      const merchant = Number(document.getElementById("dsMerchant").value || 0);
-      const cashExp = Number(document.getElementById("dsCashExp").value || 0);
-      const bankExp = Number(document.getElementById("dsBankExp").value || 0);
-      const totalSales = cash + bank + merchant;
-      const totalExp = cashExp + bankExp;
-      document.getElementById("dsTotalSales").textContent = `RM ${totalSales.toFixed(2)}`;
-      document.getElementById("dsTotalExp").textContent = `RM ${totalExp.toFixed(2)}`;
-      document.getElementById("dsNetSales").textContent = `RM ${(totalSales - totalExp).toFixed(2)}`;
+    // --- JURNAL CAWANGAN ---
+    function addDashJrnLine() {
+      const div = document.createElement("div");
+      div.className = "dj-line grid grid-cols-12 gap-2 items-center";
+      div.innerHTML = `
+        <input list="branchCoaList" placeholder="Kod Akaun" required class="dj-acc col-span-3 border border-slate-300 rounded p-1.5" />
+        <input type="text" placeholder="Butiran baris" class="dj-desc col-span-4 border border-slate-300 rounded p-1.5" />
+        <input type="number" step="0.01" min="0" placeholder="Debit" oninput="calcDashJrnTotals()" class="dj-dr col-span-2 border border-slate-300 rounded p-1.5 text-right" />
+        <input type="number" step="0.01" min="0" placeholder="Kredit" oninput="calcDashJrnTotals()" class="dj-cr col-span-2 border border-slate-300 rounded p-1.5 text-right" />
+        <button type="button" onclick="this.parentElement.remove(); calcDashJrnTotals();" class="col-span-1 text-rose-600 font-bold hover:text-rose-800">✕</button>
+      `;
+      document.getElementById("djLines").appendChild(div);
     }
 
-    async function loadDailySales() {
+    function calcDashJrnTotals() {
+      let dr = 0, cr = 0;
+      document.querySelectorAll(".dj-line").forEach(row => {
+        dr += Number(row.querySelector(".dj-dr").value || 0);
+        cr += Number(row.querySelector(".dj-cr").value || 0);
+      });
+      document.getElementById("djSumDr").textContent = dr.toFixed(2);
+      document.getElementById("djSumCr").textContent = cr.toFixed(2);
+      const wrap = document.getElementById("djTotalsWrap");
+      if (dr > 0 && Math.abs(dr - cr) < 0.005) {
+        wrap.className = "text-xs font-semibold text-emerald-700";
+      } else if (dr > 0 || cr > 0) {
+        wrap.className = "text-xs font-semibold text-rose-600";
+      } else {
+        wrap.className = "text-xs text-slate-600";
+      }
+      return { dr, cr };
+    }
+
+    async function loadBranchJournal() {
       try {
-        const branchSel = document.getElementById("dsBranch");
-        if (branchSel.options.length === 0) {
-          const branches = await apiCall("GET_BRANCHES");
-          const isTop = ["PENGERUSI", "PENGURUS", "PENGURUS_KEWANGAN"].includes(session.user.Role) || session.user.Branch_ID === "ALL";
-          const filtered = isTop ? branches : branches.filter(b => b.Branch_ID === session.user.Branch_ID);
-          branchSel.innerHTML = filtered.map(b => `<option value="${esc(b.Branch_ID)}">${esc(b.Branch_ID)} - ${esc(b.Branch_Name)}</option>`).join("");
-        }
-        const rows = await apiCall("GET_DAILY_SALES");
-        document.getElementById("salesHistoryBody").innerHTML = (rows || []).map(r => `
+        const userBranch = session.user.Branch_ID;
+        const isTop = ["PENGERUSI", "PENGURUS", "PENGURUS_KEWANGAN"].includes(session.user.Role) || userBranch === "ALL";
+
+        // Strictly filter COA to accounts assigned to this branch (or ALL)
+        const coa = await apiCall("GET_COA");
+        const allowedCoa = isTop
+          ? coa
+          : coa.filter(a => a.Branch_ID === userBranch || a.Branch_ID === "ALL");
+
+        branchAllowedCodes = new Set(allowedCoa.map(a => String(a.Account_Code).trim()));
+        document.getElementById("branchCoaList").innerHTML = allowedCoa.map(a =>
+          `<option value="${esc(a.Account_Code)}">${esc(a.Account_Code)} — ${esc(a.Account_Name)} (${esc(a.Account_Type)})</option>`
+        ).join("");
+
+        const rows = await apiCall("SEARCH_LEDGER", { query: "", branch_id: userBranch });
+        document.getElementById("dashLedgerBody").innerHTML = (rows || []).slice(0, 30).map(r => `
           <tr>
-            <td class="p-2 font-mono">${esc(r.Entry_ID)}</td>
+            <td class="p-2 font-mono">${esc(r.Journal_ID)}</td>
             <td class="p-2">${esc(r.Date)}</td>
-            <td class="p-2">${esc(r.Branch_ID)}</td>
-            <td class="p-2 text-right">${Number(r.Cash_Sales || 0).toFixed(2)}</td>
-            <td class="p-2 text-right">${Number(r.Cashless_Bank || 0).toFixed(2)}</td>
-            <td class="p-2 text-right">${Number(r.Cashless_Merchant || 0).toFixed(2)}</td>
-            <td class="p-2 text-right">${(Number(r.Cash_Expense || 0) + Number(r.Bank_Expense || 0)).toFixed(2)}</td>
+            <td class="p-2 font-mono">${esc(r.Account_Code)}</td>
+            <td class="p-2">${esc(r.Description)}</td>
+            <td class="p-2 text-right">${Number(r.Debit || 0).toFixed(2)}</td>
+            <td class="p-2 text-right">${Number(r.Credit || 0).toFixed(2)}</td>
+            <td class="p-2 text-center font-bold">${esc(r.Status)}</td>
           </tr>
-        `).join("") || `<tr><td colspan="7" class="p-3 text-center text-slate-400">Tiada rekod jualan harian.</td></tr>`;
+        `).join("") || `<tr><td colspan="7" class="p-3 text-center text-slate-400">Tiada rekod jurnal cawangan.</td></tr>`;
       } catch (err) {
-        showToast("Gagal memuatkan jualan harian: " + err.message, true);
+        showToast("Gagal memuatkan jurnal cawangan: " + err.message, true);
       }
     }
 
     // Tab listeners
     document.querySelectorAll(".tab-btn").forEach(btn => {
       btn.addEventListener("click", () => switchTab(btn.dataset.tab));
-    });
-
-    // Live sales calculator listeners
-    document.querySelectorAll(".sales-calc").forEach(input => {
-      input.addEventListener("input", updateSalesTotals);
     });
 
     // Leave form
@@ -745,27 +750,50 @@
       }
     });
 
-    // Daily sales form
-    document.getElementById("salesForm").addEventListener("submit", async e => {
+    // Branch Journal form
+    document.getElementById("dashJrnForm").addEventListener("submit", async e => {
       e.preventDefault();
-      const btn = document.getElementById("btnSubmitSales");
+      const { dr, cr } = calcDashJrnTotals();
+      if (dr <= 0 || Math.abs(dr - cr) >= 0.005) {
+        return showToast("Jurnal tidak seimbang! Jumlah Debit dan Kredit mesti sama dan lebih besar daripada 0.", true);
+      }
+
+      const lines = [];
+      for (const row of document.querySelectorAll(".dj-line")) {
+        const code = row.querySelector(".dj-acc").value.trim();
+        const debit = Number(row.querySelector(".dj-dr").value || 0);
+        const credit = Number(row.querySelector(".dj-cr").value || 0);
+        if (!code) continue;
+
+        if (!branchAllowedCodes.has(code)) {
+          return showToast(`Akaun "${code}" tidak dibenarkan untuk cawangan ${session.user.Branch_ID}.`, true);
+        }
+        lines.push({
+          account_code: code,
+          description: row.querySelector(".dj-desc").value.trim() || document.getElementById("djDesc").value.trim(),
+          debit,
+          credit
+        });
+      }
+
+      const btn = document.getElementById("btnSaveDashJrn");
       setBtnLoading(btn, true, "Menyimpan...");
       try {
-        const res = await apiCall("SUBMIT_DAILY_SALES", {
-          branch_id: document.getElementById("dsBranch").value,
-          date: document.getElementById("dsDate").value,
-          cash_sales: Number(document.getElementById("dsCash").value || 0),
-          cashless_bank: Number(document.getElementById("dsBank").value || 0),
-          cashless_merchant: Number(document.getElementById("dsMerchant").value || 0),
-          cash_expense: Number(document.getElementById("dsCashExp").value || 0),
-          bank_expense: Number(document.getElementById("dsBankExp").value || 0),
-          notes: document.getElementById("dsNotes").value.trim()
+        const res = await apiCall("CREATE_JOURNAL", {
+          branch_id: session.user.Branch_ID,
+          date: document.getElementById("djDate").value,
+          reference: document.getElementById("djRef").value.trim(),
+          description: document.getElementById("djDesc").value.trim(),
+          lines
         });
-        showToast(res.message || "Jualan harian disimpan & draf jurnal dicipta.");
-        ["dsCash", "dsBank", "dsMerchant", "dsCashExp", "dsBankExp"].forEach(id => document.getElementById(id).value = "0");
-        document.getElementById("dsNotes").value = "";
-        updateSalesTotals();
-        loadDailySales();
+        showToast(res.message || "Draf jurnal cawangan berjaya disimpan.");
+        e.target.reset();
+        document.getElementById("djDate").value = new Date().toISOString().split("T")[0];
+        document.getElementById("djLines").innerHTML = "";
+        addDashJrnLine();
+        addDashJrnLine();
+        calcDashJrnTotals();
+        loadBranchJournal();
       } catch (err) {
         showToast(err.message, true);
       } finally {
@@ -841,8 +869,10 @@
       const now = new Date();
       document.getElementById("psMonth").value = String(now.getMonth() + 1);
       document.getElementById("psYear").value = String(now.getFullYear());
-      document.getElementById("dsDate").value = now.toISOString().split("T")[0];
-      updateSalesTotals();
+      document.getElementById("djDate").value = now.toISOString().split("T")[0];
+      document.getElementById("jrnBranchBadge").textContent = `Cawangan: ${session.user.Branch_ID}`;
+      addDashJrnLine();
+      addDashJrnLine();
 
       if (session.permissions && session.user) {
         applyPermissionsUI(session.permissions, session.user);
