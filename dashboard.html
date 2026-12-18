@@ -70,13 +70,13 @@
     <!-- NOTIFICATION BANNER -->
     <div id="toast" class="hidden p-3 rounded-lg text-sm font-medium border"></div>
 
-    <!-- NAVIGATION TABS -->
-    <div id="tabBar" class="flex flex-wrap gap-2 border-b border-slate-200 pb-3">
-      <button id="tabBtnClock" data-tab="secClock" class="hidden tab-btn px-4 py-2 rounded-lg text-sm font-semibold bg-purple-900 text-white">Kehadiran (QR)</button>
-      <button id="tabBtnLive" data-tab="secLive" class="hidden tab-btn px-4 py-2 rounded-lg text-sm font-semibold bg-white border border-slate-300 text-slate-700">Live Staf & Rehat</button>
-      <button id="tabBtnLeave" data-tab="secLeave" class="tab-btn px-4 py-2 rounded-lg text-sm font-semibold bg-white border border-slate-300 text-slate-700">Cuti & Slip Gaji</button>
-      <button id="tabBtnSales" data-tab="secSales" class="hidden tab-btn px-4 py-2 rounded-lg text-sm font-semibold bg-white border border-slate-300 text-slate-700">Jualan Harian</button>
-      <button id="tabBtnAdmin" data-tab="secAdmin" class="hidden tab-btn px-4 py-2 rounded-lg text-sm font-semibold bg-white border border-slate-300 text-slate-700">Pentadbiran</button>
+    <!-- NAVIGATION TABS (Swipeable on mobile) -->
+    <div id="tabBar" class="flex flex-nowrap overflow-x-auto gap-2 border-b border-slate-200 pb-3">
+      <button id="tabBtnClock" data-tab="secClock" class="hidden tab-btn whitespace-nowrap shrink-0 px-4 py-2 rounded-lg text-sm font-semibold bg-purple-900 text-white">Kehadiran (QR)</button>
+      <button id="tabBtnLive" data-tab="secLive" class="hidden tab-btn whitespace-nowrap shrink-0 px-4 py-2 rounded-lg text-sm font-semibold bg-white border border-slate-300 text-slate-700">Live Staf & Rehat</button>
+      <button id="tabBtnLeave" data-tab="secLeave" class="tab-btn whitespace-nowrap shrink-0 px-4 py-2 rounded-lg text-sm font-semibold bg-white border border-slate-300 text-slate-700">Cuti & Slip Gaji</button>
+      <button id="tabBtnSales" data-tab="secSales" class="hidden tab-btn whitespace-nowrap shrink-0 px-4 py-2 rounded-lg text-sm font-semibold bg-white border border-slate-300 text-slate-700">Jualan Harian</button>
+      <button id="tabBtnAdmin" data-tab="secAdmin" class="hidden tab-btn whitespace-nowrap shrink-0 px-4 py-2 rounded-lg text-sm font-semibold bg-white border border-slate-300 text-slate-700">Pentadbiran</button>
     </div>
 
     <!-- 1. KEHADIRAN (CAMERA QR ONLY) -->
@@ -136,9 +136,9 @@
         <div class="flex items-center justify-between mb-4">
           <div>
             <h2 class="text-lg font-bold text-slate-800">Kehadiran Langsung Staf & Pengurusan Rehat</h2>
-            <p class="text-xs text-slate-500">Hanya memaparkan staf aktif dalam cawangan anda.</p>
+            <p class="text-xs text-slate-500">Hanya memaparkan staf aktif dalam cawangan anda. (Auto-muat semula setiap 60s)</p>
           </div>
-          <button onclick="loadDashboardState()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold px-3 py-2 rounded-lg">
+          <button id="btnRefreshLive" onclick="loadDashboardState()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold px-3 py-2 rounded-lg">
             Muat Semula
           </button>
         </div>
@@ -190,7 +190,7 @@
               <label class="block text-xs font-semibold text-slate-600 mb-1">Sebab</label>
               <textarea id="lvReason" rows="2" required class="w-full border border-slate-300 rounded-lg p-2"></textarea>
             </div>
-            <button type="submit" class="w-full bg-purple-900 hover:bg-purple-800 text-white font-semibold py-2 rounded-lg">
+            <button id="btnSubmitLeave" type="submit" class="w-full bg-purple-900 hover:bg-purple-800 disabled:opacity-60 text-white font-semibold py-2 rounded-lg">
               Hantar Permohonan Cuti
             </button>
           </form>
@@ -211,14 +211,14 @@
               </div>
               <div>
                 <label class="block text-xs font-semibold text-slate-600 mb-1">Tahun</label>
-                <input id="psYear" type="number" class="w-full border border-slate-300 rounded-lg p-2" />
+                <input id="psYear" type="number" required class="w-full border border-slate-300 rounded-lg p-2" />
               </div>
             </div>
             <div>
               <label class="block text-xs font-semibold text-slate-600 mb-1">Emel Penerima</label>
-              <input id="psEmail" type="email" placeholder="contoh@umt.edu.my" class="w-full border border-slate-300 rounded-lg p-2" />
+              <input id="psEmail" type="email" required placeholder="contoh@umt.edu.my" class="w-full border border-slate-300 rounded-lg p-2" />
             </div>
-            <button type="submit" class="w-full bg-sky-600 hover:bg-sky-700 text-white font-semibold py-2 rounded-lg">
+            <button id="btnSubmitPayslip" type="submit" class="w-full bg-sky-600 hover:bg-sky-700 disabled:opacity-60 text-white font-semibold py-2 rounded-lg">
               Jana & Hantar Slip Gaji PDF
             </button>
           </form>
@@ -279,30 +279,38 @@
           </div>
           <div>
             <label class="block text-xs font-semibold text-slate-600 mb-1">Jualan Tunai (RM)</label>
-            <input id="dsCash" type="number" step="0.01" value="0" class="w-full border border-slate-300 rounded-lg p-2" />
+            <input id="dsCash" type="number" step="0.01" min="0" value="0" class="sales-calc w-full border border-slate-300 rounded-lg p-2" />
           </div>
           <div>
             <label class="block text-xs font-semibold text-slate-600 mb-1">Cashless Bank/QR (RM)</label>
-            <input id="dsBank" type="number" step="0.01" value="0" class="w-full border border-slate-300 rounded-lg p-2" />
+            <input id="dsBank" type="number" step="0.01" min="0" value="0" class="sales-calc w-full border border-slate-300 rounded-lg p-2" />
           </div>
           <div>
             <label class="block text-xs font-semibold text-slate-600 mb-1">Cashless Merchant (RM)</label>
-            <input id="dsMerchant" type="number" step="0.01" value="0" class="w-full border border-slate-300 rounded-lg p-2" />
+            <input id="dsMerchant" type="number" step="0.01" min="0" value="0" class="sales-calc w-full border border-slate-300 rounded-lg p-2" />
           </div>
           <div>
             <label class="block text-xs font-semibold text-slate-600 mb-1">Belanja Tunai (RM)</label>
-            <input id="dsCashExp" type="number" step="0.01" value="0" class="w-full border border-slate-300 rounded-lg p-2" />
+            <input id="dsCashExp" type="number" step="0.01" min="0" value="0" class="sales-calc w-full border border-slate-300 rounded-lg p-2" />
           </div>
           <div>
             <label class="block text-xs font-semibold text-slate-600 mb-1">Belanja Bank (RM)</label>
-            <input id="dsBankExp" type="number" step="0.01" value="0" class="w-full border border-slate-300 rounded-lg p-2" />
+            <input id="dsBankExp" type="number" step="0.01" min="0" value="0" class="sales-calc w-full border border-slate-300 rounded-lg p-2" />
           </div>
           <div class="md:col-span-2">
             <label class="block text-xs font-semibold text-slate-600 mb-1">Nota</label>
             <input id="dsNotes" type="text" placeholder="Catatan ringkas..." class="w-full border border-slate-300 rounded-lg p-2" />
           </div>
+
+          <!-- Live Totals Preview -->
+          <div class="md:col-span-3 flex flex-wrap gap-4 bg-slate-50 border border-slate-200 rounded-lg p-3 text-xs">
+            <div>Jumlah Jualan: <span id="dsTotalSales" class="font-bold text-emerald-700">RM 0.00</span></div>
+            <div>Jumlah Belanja: <span id="dsTotalExp" class="font-bold text-rose-700">RM 0.00</span></div>
+            <div>Bersih (Jualan - Belanja): <span id="dsNetSales" class="font-bold text-purple-900">RM 0.00</span></div>
+          </div>
+
           <div class="md:col-span-3">
-            <button type="submit" class="bg-purple-900 hover:bg-purple-800 text-white font-semibold px-6 py-2.5 rounded-lg">
+            <button id="btnSubmitSales" type="submit" class="bg-purple-900 hover:bg-purple-800 disabled:opacity-60 text-white font-semibold px-6 py-2.5 rounded-lg">
               Simpan Jualan & Bina Draf Jurnal
             </button>
           </div>
@@ -343,7 +351,7 @@
               <input id="brLon" type="number" step="any" placeholder="GPS Lon" class="w-full border border-slate-300 rounded-lg p-2" />
             </div>
             <input id="brQr" required placeholder="QR Secret Code" class="w-full border border-slate-300 rounded-lg p-2" />
-            <button type="submit" class="w-full bg-purple-900 hover:bg-purple-800 text-white font-semibold py-2 rounded-lg">
+            <button id="btnSubmitBranch" type="submit" class="w-full bg-purple-900 hover:bg-purple-800 disabled:opacity-60 text-white font-semibold py-2 rounded-lg">
               Simpan Cawangan
             </button>
           </form>
@@ -368,7 +376,7 @@
               <option value="ACCOUNTANT">MyAkaun: ACCOUNTANT (HQ)</option>
               <option value="ADMIN">MyAkaun: ADMIN (HQ)</option>
             </select>
-            <button type="submit" class="w-full bg-sky-600 hover:bg-sky-700 text-white font-semibold py-2 rounded-lg">
+            <button id="btnSubmitRole" type="submit" class="w-full bg-sky-600 hover:bg-sky-700 disabled:opacity-60 text-white font-semibold py-2 rounded-lg">
               Kemaskini Akses Staf
             </button>
           </form>
@@ -384,6 +392,17 @@
     let html5QrCode = null;
     let activeScanAction = null;
     let currentGps = "";
+    let activeTabId = "";
+
+    function esc(str) {
+      return String(str ?? "").replace(/[&<>"']/g, m => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+      }[m]));
+    }
 
     function showToast(msg, isError = false) {
       const el = document.getElementById("toast");
@@ -395,6 +414,18 @@
       setTimeout(() => el.classList.add("hidden"), 5000);
     }
 
+    function setBtnLoading(btn, isLoading, loadingText = "Menyimpan...") {
+      if (!btn) return;
+      if (isLoading) {
+        btn.dataset.origText = btn.textContent;
+        btn.textContent = loadingText;
+        btn.disabled = true;
+      } else {
+        btn.textContent = btn.dataset.origText || btn.textContent;
+        btn.disabled = false;
+      }
+    }
+
     async function apiCall(action, extra = {}) {
       const res = await fetch(API_URL, {
         method: "POST",
@@ -402,7 +433,12 @@
         body: JSON.stringify({ action, token: session?.token, ...extra })
       });
       const json = await res.json();
-      if (!json.ok) throw new Error(json.error || "Ralat API.");
+      if (!json.ok) {
+        if (/token|sesi|unauth|expired/i.test(json.error || "")) {
+          logout();
+        }
+        throw new Error(json.error || "Ralat API.");
+      }
       return json.data;
     }
 
@@ -412,6 +448,7 @@
     }
 
     function switchTab(tabId) {
+      activeTabId = tabId;
       document.querySelectorAll(".tab-panel").forEach(p => p.classList.add("hidden"));
       document.querySelectorAll(".tab-btn").forEach(b => {
         b.classList.remove("bg-purple-900", "text-white");
@@ -449,10 +486,12 @@
         firstTab = "secClock";
       }
 
-      switchTab(firstTab);
+      if (!activeTabId) switchTab(firstTab);
     }
 
     async function loadDashboardState() {
+      const refreshBtn = document.getElementById("btnRefreshLive");
+      setBtnLoading(refreshBtn, true, "Memuat...");
       try {
         const data = await apiCall("GET_DASHBOARD_STATE");
         session.user = data.user;
@@ -470,30 +509,30 @@
 
         document.getElementById("myLogsBody").innerHTML = (data.myLogs || []).map(r => `
           <tr>
-            <td class="p-2">${r.Date || "-"}</td>
-            <td class="p-2">${r.Clock_In || "-"}</td>
-            <td class="p-2">${r.Clock_Out || "-"}</td>
+            <td class="p-2">${esc(r.Date || "-")}</td>
+            <td class="p-2">${esc(r.Clock_In || "-")}</td>
+            <td class="p-2">${esc(r.Clock_Out || "-")}</td>
             <td class="p-2 text-right">${Number(r.Hours || 0).toFixed(2)}</td>
-            <td class="p-2 text-center font-semibold">${r.Status || "-"}</td>
+            <td class="p-2 text-center font-semibold">${esc(r.Status || "-")}</td>
           </tr>
         `).join("") || `<tr><td colspan="5" class="p-3 text-center text-slate-400">Tiada rekod kehadiran.</td></tr>`;
 
         document.getElementById("liveAttendanceBody").innerHTML = (data.branchLiveAttendance || []).map(r => `
           <tr>
-            <td class="p-2.5 font-mono">${r.Log_ID}</td>
-            <td class="p-2.5 font-semibold">${r.Login_ID}</td>
-            <td class="p-2.5">${r.Branch_ID}</td>
-            <td class="p-2.5">${r.Clock_In}</td>
+            <td class="p-2.5 font-mono">${esc(r.Log_ID)}</td>
+            <td class="p-2.5 font-semibold">${esc(r.Login_ID)}</td>
+            <td class="p-2.5">${esc(r.Branch_ID)}</td>
+            <td class="p-2.5">${esc(r.Clock_In)}</td>
             <td class="p-2.5 text-center">
               <span class="px-2 py-0.5 rounded-full text-[11px] font-bold ${r.Status === "On Break" ? "bg-amber-100 text-amber-800" : "bg-emerald-100 text-emerald-800"}">
-                ${r.Status}
+                ${esc(r.Status)}
               </span>
             </td>
             <td class="p-2.5 text-right space-x-1">
               ${data.permissions.canManageBreaks ? (
                 r.Status === "On Break"
-                  ? `<button onclick="manageBreak('${r.Log_ID}','END_BREAK')" class="bg-emerald-600 text-white px-2.5 py-1 rounded text-[11px] font-semibold">Tamat Rehat</button>`
-                  : `<button onclick="manageBreak('${r.Log_ID}','START_BREAK')" class="bg-amber-500 text-white px-2.5 py-1 rounded text-[11px] font-semibold">Mula Rehat</button>`
+                  ? `<button onclick="manageBreak('${esc(r.Log_ID)}','END_BREAK', this)" class="bg-emerald-600 text-white px-2.5 py-1 rounded text-[11px] font-semibold">Tamat Rehat</button>`
+                  : `<button onclick="manageBreak('${esc(r.Log_ID)}','START_BREAK', this)" class="bg-amber-500 text-white px-2.5 py-1 rounded text-[11px] font-semibold">Mula Rehat</button>`
               ) : ""}
             </td>
           </tr>
@@ -501,25 +540,25 @@
 
         document.getElementById("myLeavesBody").innerHTML = (data.myLeaves || []).map(l => `
           <tr>
-            <td class="p-2 font-mono">${l.Leave_ID}</td>
-            <td class="p-2">${l.Leave_Type}</td>
-            <td class="p-2">${l.Start_Date}</td>
-            <td class="p-2">${l.End_Date}</td>
-            <td class="p-2 text-center font-semibold">${l.Status}</td>
+            <td class="p-2 font-mono">${esc(l.Leave_ID)}</td>
+            <td class="p-2">${esc(l.Leave_Type)}</td>
+            <td class="p-2">${esc(l.Start_Date)}</td>
+            <td class="p-2">${esc(l.End_Date)}</td>
+            <td class="p-2 text-center font-semibold">${esc(l.Status)}</td>
           </tr>
         `).join("") || `<tr><td colspan="5" class="p-3 text-center text-slate-400">Tiada rekod cuti.</td></tr>`;
 
         document.getElementById("pendingLeavesBody").innerHTML = (data.pendingApprovals || []).map(l => `
           <tr>
-            <td class="p-2 font-mono">${l.Leave_ID}</td>
-            <td class="p-2 font-semibold">${l.Login_ID}</td>
-            <td class="p-2">${l.Branch_ID}</td>
-            <td class="p-2">${l.Leave_Type}</td>
-            <td class="p-2">${l.Start_Date} - ${l.End_Date}</td>
-            <td class="p-2">${l.Reason}</td>
+            <td class="p-2 font-mono">${esc(l.Leave_ID)}</td>
+            <td class="p-2 font-semibold">${esc(l.Login_ID)}</td>
+            <td class="p-2">${esc(l.Branch_ID)}</td>
+            <td class="p-2">${esc(l.Leave_Type)}</td>
+            <td class="p-2">${esc(l.Start_Date)} - ${esc(l.End_Date)}</td>
+            <td class="p-2">${esc(l.Reason)}</td>
             <td class="p-2 text-right space-x-1">
-              <button onclick="decideLeave('${l.Leave_ID}','Approved')" class="bg-emerald-600 text-white px-2 py-1 rounded text-[11px]">Lulus</button>
-              <button onclick="decideLeave('${l.Leave_ID}','Rejected')" class="bg-rose-600 text-white px-2 py-1 rounded text-[11px]">Tolak</button>
+              <button onclick="decideLeave('${esc(l.Leave_ID)}','Approved', this)" class="bg-emerald-600 text-white px-2 py-1 rounded text-[11px]">Lulus</button>
+              <button onclick="decideLeave('${esc(l.Leave_ID)}','Rejected', this)" class="bg-rose-600 text-white px-2 py-1 rounded text-[11px]">Tolak</button>
             </td>
           </tr>
         `).join("") || `<tr><td colspan="7" class="p-3 text-center text-slate-400">Tiada permohonan cuti menunggu kelulusan.</td></tr>`;
@@ -527,26 +566,33 @@
         if (data.permissions.canUpdateSales) loadDailySales();
       } catch (err) {
         showToast(err.message, true);
+      } finally {
+        setBtnLoading(refreshBtn, false);
       }
     }
 
-    async function manageBreak(logId, action) {
+    async function manageBreak(logId, action, btn) {
+      setBtnLoading(btn, true, "...");
       try {
         const res = await apiCall(action, { log_id: logId });
         showToast(res.message);
         loadDashboardState();
       } catch (err) {
         showToast(err.message, true);
+        setBtnLoading(btn, false);
       }
     }
 
-    async function decideLeave(leaveId, decision) {
+    async function decideLeave(leaveId, decision, btn) {
+      if (decision === "Rejected" && !confirm(`Tolak permohonan cuti ${leaveId}?`)) return;
+      setBtnLoading(btn, true, "...");
       try {
         const res = await apiCall("APPROVE_LEAVE", { leave_id: leaveId, decision });
         showToast(res.message);
         loadDashboardState();
       } catch (err) {
         showToast(err.message, true);
+        setBtnLoading(btn, false);
       }
     }
 
@@ -555,6 +601,7 @@
         document.getElementById("gpsStatus").textContent = "GPS tidak disokong oleh pelayar ini.";
         return;
       }
+      document.getElementById("gpsStatus").textContent = "Mengesan lokasi GPS...";
       navigator.geolocation.getCurrentPosition(
         pos => {
           currentGps = `${pos.coords.latitude.toFixed(6)},${pos.coords.longitude.toFixed(6)}`;
@@ -568,6 +615,7 @@
     }
 
     async function startQrScanner(action) {
+      if (action === "CLOCK_OUT" && !confirm("Teruskan imbas QR untuk Clock Out?")) return;
       if (!currentGps) {
         showToast("Lokasi GPS belum sedia. Sila benarkan akses lokasi.", true);
         updateGps();
@@ -607,6 +655,19 @@
       }
     }
 
+    function updateSalesTotals() {
+      const cash = Number(document.getElementById("dsCash").value || 0);
+      const bank = Number(document.getElementById("dsBank").value || 0);
+      const merchant = Number(document.getElementById("dsMerchant").value || 0);
+      const cashExp = Number(document.getElementById("dsCashExp").value || 0);
+      const bankExp = Number(document.getElementById("dsBankExp").value || 0);
+      const totalSales = cash + bank + merchant;
+      const totalExp = cashExp + bankExp;
+      document.getElementById("dsTotalSales").textContent = `RM ${totalSales.toFixed(2)}`;
+      document.getElementById("dsTotalExp").textContent = `RM ${totalExp.toFixed(2)}`;
+      document.getElementById("dsNetSales").textContent = `RM ${(totalSales - totalExp).toFixed(2)}`;
+    }
+
     async function loadDailySales() {
       try {
         const branchSel = document.getElementById("dsBranch");
@@ -614,56 +675,81 @@
           const branches = await apiCall("GET_BRANCHES");
           const isTop = ["PENGERUSI", "PENGURUS", "PENGURUS_KEWANGAN"].includes(session.user.Role) || session.user.Branch_ID === "ALL";
           const filtered = isTop ? branches : branches.filter(b => b.Branch_ID === session.user.Branch_ID);
-          branchSel.innerHTML = filtered.map(b => `<option value="${b.Branch_ID}">${b.Branch_ID} - ${b.Branch_Name}</option>`).join("");
+          branchSel.innerHTML = filtered.map(b => `<option value="${esc(b.Branch_ID)}">${esc(b.Branch_ID)} - ${esc(b.Branch_Name)}</option>`).join("");
         }
         const rows = await apiCall("GET_DAILY_SALES");
         document.getElementById("salesHistoryBody").innerHTML = (rows || []).map(r => `
           <tr>
-            <td class="p-2 font-mono">${r.Entry_ID}</td>
-            <td class="p-2">${r.Date}</td>
-            <td class="p-2">${r.Branch_ID}</td>
+            <td class="p-2 font-mono">${esc(r.Entry_ID)}</td>
+            <td class="p-2">${esc(r.Date)}</td>
+            <td class="p-2">${esc(r.Branch_ID)}</td>
             <td class="p-2 text-right">${Number(r.Cash_Sales || 0).toFixed(2)}</td>
             <td class="p-2 text-right">${Number(r.Cashless_Bank || 0).toFixed(2)}</td>
             <td class="p-2 text-right">${Number(r.Cashless_Merchant || 0).toFixed(2)}</td>
             <td class="p-2 text-right">${(Number(r.Cash_Expense || 0) + Number(r.Bank_Expense || 0)).toFixed(2)}</td>
           </tr>
         `).join("") || `<tr><td colspan="7" class="p-3 text-center text-slate-400">Tiada rekod jualan harian.</td></tr>`;
-      } catch (err) {}
+      } catch (err) {
+        showToast("Gagal memuatkan jualan harian: " + err.message, true);
+      }
     }
 
+    // Tab listeners
     document.querySelectorAll(".tab-btn").forEach(btn => {
       btn.addEventListener("click", () => switchTab(btn.dataset.tab));
     });
 
+    // Live sales calculator listeners
+    document.querySelectorAll(".sales-calc").forEach(input => {
+      input.addEventListener("input", updateSalesTotals);
+    });
+
+    // Leave form
     document.getElementById("leaveForm").addEventListener("submit", async e => {
       e.preventDefault();
+      const btn = document.getElementById("btnSubmitLeave");
+      setBtnLoading(btn, true, "Menghantar...");
       try {
         const res = await apiCall("APPLY_LEAVE", {
           leave_type: document.getElementById("lvType").value,
           start_date: document.getElementById("lvStart").value,
           end_date: document.getElementById("lvEnd").value,
-          reason: document.getElementById("lvReason").value
+          reason: document.getElementById("lvReason").value.trim()
         });
-        showToast(res.message);
+        showToast(res.message || "Permohonan cuti berjaya dihantar.");
         e.target.reset();
         loadDashboardState();
-      } catch (err) { showToast(err.message, true); }
+      } catch (err) {
+        showToast(err.message, true);
+      } finally {
+        setBtnLoading(btn, false);
+      }
     });
 
+    // Payslip form
     document.getElementById("payslipForm").addEventListener("submit", async e => {
       e.preventDefault();
+      const btn = document.getElementById("btnSubmitPayslip");
+      setBtnLoading(btn, true, "Menjana PDF...");
       try {
-        const res = await apiCall("GENERATE_PAYSLIP_PDF", {
-          month: document.getElementById("psMonth").value,
-          year: document.getElementById("psYear").value,
-          email: document.getElementById("psEmail").value
+        const res = await apiCall("GENERATE_PAYSLIP", {
+          month: Number(document.getElementById("psMonth").value),
+          year: Number(document.getElementById("psYear").value),
+          email: document.getElementById("psEmail").value.trim()
         });
-        showToast(res.message);
-      } catch (err) { showToast(err.message, true); }
+        showToast(res.message || "Slip gaji berjaya dijana dan dihantar.");
+      } catch (err) {
+        showToast(err.message, true);
+      } finally {
+        setBtnLoading(btn, false);
+      }
     });
 
+    // Daily sales form
     document.getElementById("salesForm").addEventListener("submit", async e => {
       e.preventDefault();
+      const btn = document.getElementById("btnSubmitSales");
+      setBtnLoading(btn, true, "Menyimpan...");
       try {
         const res = await apiCall("SUBMIT_DAILY_SALES", {
           branch_id: document.getElementById("dsBranch").value,
@@ -673,52 +759,94 @@
           cashless_merchant: Number(document.getElementById("dsMerchant").value || 0),
           cash_expense: Number(document.getElementById("dsCashExp").value || 0),
           bank_expense: Number(document.getElementById("dsBankExp").value || 0),
-          notes: document.getElementById("dsNotes").value
+          notes: document.getElementById("dsNotes").value.trim()
         });
-        showToast(res.message);
+        showToast(res.message || "Jualan harian disimpan & draf jurnal dicipta.");
+        ["dsCash", "dsBank", "dsMerchant", "dsCashExp", "dsBankExp"].forEach(id => document.getElementById(id).value = "0");
+        document.getElementById("dsNotes").value = "";
+        updateSalesTotals();
         loadDailySales();
-      } catch (err) { showToast(err.message, true); }
+      } catch (err) {
+        showToast(err.message, true);
+      } finally {
+        setBtnLoading(btn, false);
+      }
     });
 
+    // Add branch form
     document.getElementById("branchForm").addEventListener("submit", async e => {
       e.preventDefault();
+      const btn = document.getElementById("btnSubmitBranch");
+      setBtnLoading(btn, true, "Menyimpan...");
       try {
         const res = await apiCall("ADD_BRANCH", {
-          branch_id: document.getElementById("brId").value,
-          branch_name: document.getElementById("brName").value,
+          branch_id: document.getElementById("brId").value.trim().toUpperCase(),
+          branch_name: document.getElementById("brName").value.trim(),
           gps_lat: document.getElementById("brLat").value,
           gps_lon: document.getElementById("brLon").value,
-          qr_secret: document.getElementById("brQr").value
+          qr_secret: document.getElementById("brQr").value.trim()
         });
-        showToast(res.message);
+        showToast(res.message || "Cawangan baharu berjaya disimpan.");
         e.target.reset();
-      } catch (err) { showToast(err.message, true); }
+      } catch (err) {
+        showToast(err.message, true);
+      } finally {
+        setBtnLoading(btn, false);
+      }
     });
 
+    // Assign role form
     document.getElementById("roleForm").addEventListener("submit", async e => {
       e.preventDefault();
+      const btn = document.getElementById("btnSubmitRole");
+      setBtnLoading(btn, true, "Mengemaskini...");
       try {
-        const res = await apiCall("ASSIGN_USER_ROLE", {
-          target_login_id: document.getElementById("rlUserId").value,
+        const res = await apiCall("ASSIGN_ROLE", {
+          login_id: document.getElementById("rlUserId").value.trim(),
           role: document.getElementById("rlRole").value,
-          myakaun_role: document.getElementById("rlMyAkaun").value
+          myakaun_access: document.getElementById("rlMyAkaun").value
         });
-        showToast(res.message);
+        showToast(res.message || "Akses staf berjaya dikemaskini.");
         e.target.reset();
-      } catch (err) { showToast(err.message, true); }
+      } catch (err) {
+        showToast(err.message, true);
+      } finally {
+        setBtnLoading(btn, false);
+      }
     });
 
+    // Auto-refresh live attendance every 60s when visible
+    setInterval(() => {
+      if (activeTabId === "secLive" && document.visibilityState === "visible") {
+        loadDashboardState();
+      }
+    }, 60000);
+
+    // Init
     (function init() {
       const raw = localStorage.getItem("kosiswa_session");
-      if (!raw) { window.location.href = "index.html"; return; }
-      session = JSON.parse(raw);
-      const now = new Date();
-      document.getElementById("psMonth").value = now.getMonth() + 1;
-      document.getElementById("psYear").value = now.getFullYear();
-      document.getElementById("psEmail").value = session.user.Email || "";
-      document.getElementById("dsDate").valueAsDate = now;
+      if (!raw) {
+        window.location.href = "index.html";
+        return;
+      }
+      try {
+        session = JSON.parse(raw);
+        if (!session || !session.token) throw new Error("Invalid session");
+      } catch (e) {
+        logout();
+        return;
+      }
 
-      applyPermissionsUI(session.permissions, session.user);
+      // Pre-fill default dates
+      const now = new Date();
+      document.getElementById("psMonth").value = String(now.getMonth() + 1);
+      document.getElementById("psYear").value = String(now.getFullYear());
+      document.getElementById("dsDate").value = now.toISOString().split("T")[0];
+      updateSalesTotals();
+
+      if (session.permissions && session.user) {
+        applyPermissionsUI(session.permissions, session.user);
+      }
       updateGps();
       loadDashboardState();
     })();
