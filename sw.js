@@ -1,10 +1,11 @@
-const CACHE_NAME = "kosiswa-pwa-v3";
+const CACHE_NAME = "kosiswa-pwa-v4";
 const STATIC_ASSETS = [
   "./",
   "./index.html",
   "./dashboard.html",
   "./myakaun.html",
   "./manifest.json",
+  "./icon.svg",
   "./icon-192.png",
   "./icon-512.png"
 ];
