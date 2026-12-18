@@ -7,7 +7,35 @@
   "background_color": "#f8fafc",
   "theme_color": "#581c87",
   "icons": [
+    {{
+  "name": "Warga KOSISWA UMT",
+  "short_name": "KOSISWA",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f8fafc",
+  "theme_color": "#581c87",
+  "icons": [
     {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
       "src": "./icon-192.png",
       "sizes": "192x192",
       "type": "image/png",
