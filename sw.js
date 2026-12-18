@@ -1,4 +1,4 @@
-const CACHE_NAME = "kosiswa-pwa-v2";
+const CACHE_NAME = "kosiswa-pwa-v3";
 const STATIC_ASSETS = [
   "./",
   "./index.html",
@@ -11,7 +11,9 @@ const STATIC_ASSETS = [
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(STATIC_ASSETS))
+    caches.open(CACHE_NAME).then((cache) =>
+      Promise.allSettled(STATIC_ASSETS.map((url) => cache.add(url)))
+    )
   );
   self.skipWaiting();
 });
@@ -30,7 +32,6 @@ self.addEventListener("activate", (event) => {
 });
 
 self.addEventListener("fetch", (event) => {
-  // Never cache API POST calls to Google Apps Script
   if (event.request.method !== "GET") return;
 
   const url = new URL(event.request.url);
