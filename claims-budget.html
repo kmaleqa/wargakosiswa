@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MyAkaun Pro — Tuntutan &amp; Bajet</title>
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#0f172a" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;700&display=swap" rel="stylesheet">
+</head>
+<body class="bg-slate-100 text-slate-800 min-h-screen font-sans">
+
+  <header class="bg-slate-900 text-white shadow sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <div class="bg-white rounded-lg p-1 shadow shrink-0">
+          <svg viewBox="0 0 320 360" xmlns="http://www.w3.org/2000/svg" class="w-9 h-10 block">
+            <defs>
+              <g id="kosiswa-box-cb">
+                <polygon points="0,0 -60,60 0,120 0,0" fill="#007c9e" />
+                <polygon points="0,0 60,60 0,120 0,0" fill="#00a0d2" />
+                <polygon points="-60,60 0,120 0,192 -60,132" fill="#82cceb" />
+                <polygon points="60,60 0,120 0,192 60,132" fill="#e6f2fa" />
+                <polygon points="0,78 20,98 0,118 -20,98" fill="#ffffff" />
+              </g>
+            </defs>
+            <use href="#kosiswa-box-cb" transform="translate(160, 12) scale(1.04)" />
+            <use href="#kosiswa-box-cb" transform="translate(94, 125) scale(0.68)" />
+            <use href="#kosiswa-box-cb" transform="translate(226, 125) scale(0.68)" />
+            <text x="160" y="305" text-anchor="middle" font-family="'Montserrat', Arial, sans-serif" font-size="56" font-weight="700" letter-spacing="1.5" fill="#682d7d">KOSISWA</text>
+            <text x="160" y="328" text-anchor="middle" font-family="'Montserrat', Arial, sans-serif" font-size="18.2" font-weight="300" letter-spacing="0.2" fill="#4a4a4a">Universiti Malaysia Terengganu</text>
+          </svg>
+        </div>
+        <div>
+          <h1 class="font-bold text-base leading-tight">MyAkaun Pro</h1>
+          <p id="userBadge" class="text-xs text-slate-300">Memuatkan sesi...</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2">
+        <a href="dashboard.html" class="bg-slate-700 hover:bg-slate-600 text-xs font-semibold px-3 py-2 rounded-lg transition">Portal Staf</a>
+        <button onclick="logout()" class="bg-rose-600 hover:bg-rose-700 text-xs font-semibold px-3 py-2 rounded-lg transition">Log Keluar</button>
+      </div>
+    </div>
+
+    <nav class="bg-slate-800 border-t border-slate-700">
+      <div class="max-w-7xl mx-auto px-4 flex overflow-x-auto gap-1 py-1.5 text-xs font-semibold">
+        <a href="myakaun.html" class="whitespace-nowrap px-3 py-1.5 rounded-md text-slate-300 hover:bg-slate-700 hover:text-white">Ringkasan &amp; Penyata</a>
+        <a href="journal.html" class="whitespace-nowrap px-3 py-1.5 rounded-md text-slate-300 hover:bg-slate-700 hover:text-white">Jurnal &amp; Lejar</a>
+        <a href="arap.html" class="whitespace-nowrap px-3 py-1.5 rounded-md text-slate-300 hover:bg-slate-700 hover:text-white">Invois AR &amp; Bil AP</a>
+        <a href="claims-budget.html" class="whitespace-nowrap px-3 py-1.5 rounded-md bg-sky-600 text-white">Tuntutan &amp; Bajet</a>
+        <a href="akaun-admin.html" class="whitespace-nowrap px-3 py-1.5 rounded-md text-slate-300 hover:bg-slate-700 hover:text-white">COA, Audit &amp; Tetapan</a>
+      </div>
+    </nav>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 py-6 space-y-5">
+    <div id="toast" class="hidden p-3 rounded-lg text-sm font-medium border"></div>
+
+    <!-- 1. BUDGET VS ACTUAL -->
+    <section class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm space-y-4">
+      <div class="flex flex-wrap justify-between items-center gap-2 border-b border-slate-100 pb-3">
+        <div>
+          <h2 class="text-lg font-bold text-slate-900">Pemantauan Bajet vs. Sebenar (Budget vs. Actual)</h2>
+          <p class="text-xs text-slate-500">Bar bertukar kuning pada 80% penggunaan dan merah apabila melebihi 100% bajet.</p>
+        </div>
+        <span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-sky-100 text-sky-900">Data Pratonton</span>
+      </div>
+      <div id="budgetGrid" class="grid md:grid-cols-2 gap-4"></div>
+    </section>
+
+    <!-- 2. SUBMIT CLAIM -->
+    <section class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm space-y-4">
+      <h2 class="text-lg font-bold text-slate-900 border-b border-slate-100 pb-2">Hantar Tuntutan Perbelanjaan (Claim)</h2>
+      <form id="claimForm" class="grid md:grid-cols-4 gap-3 text-xs">
+        <div>
+          <label class="block font-semibold text-slate-600 mb-1">Kategori</label>
+          <select id="clCat" class="w-full border border-slate-300 rounded-lg p-2 bg-white">
+            <option>Operasi &amp; Bekalan</option>
+            <option>Utiliti</option>
+            <option>Pengangkutan &amp; Perjalanan</option>
+            <option>Penyelenggaraan</option>
+            <option>Lain-lain</option>
+          </select>
+        </div>
+        <div>
+          <label class="block font-semibold text-slate-600 mb-1">Tarikh</label>
+          <input id="clDate" type="date" required class="w-full border border-slate-300 rounded-lg p-2" />
+        </div>
+        <div>
+          <label class="block font-semibold text-slate-600 mb-1">Amaun (RM)</label>
+          <input id="clAmt" type="number" step="0.01" min="0.01" required class="w-full border border-slate-300 rounded-lg p-2 text-right" />
+        </div>
+        <div>
+          <label class="block font-semibold text-slate-600 mb-1">No. Rujukan Resit</label>
+          <input id="clRef" placeholder="cth: RCPT-102" class="w-full border border-slate-300 rounded-lg p-2" />
+        </div>
+        <div class="md:col-span-3">
+          <label class="block font-semibold text-slate-600 mb-1">Butiran Tuntutan</label>
+          <input id="clDesc" required placeholder="cth: Pembelian kertas A4 & dakwat pencetak" class="w-full border border-slate-300 rounded-lg p-2" />
+        </div>
+        <div class="flex items-end">
+          <button type="submit" class="w-full bg-purple-900 hover:bg-purple-800 text-white font-semibold py-2 rounded-lg">Hantar Tuntutan</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- 3. CLAIMS LIST -->
+    <section class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm space-y-3">
+      <div class="flex justify-between items-center">
+        <h3 class="font-bold text-sm">Senarai Tuntutan</h3>
+        <button onclick="exportTableToCsv('tblClaims', 'KOSISWA-Tuntutan.csv')" class="text-xs font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200 px-3 py-1 rounded-lg">Muat Turun CSV</button>
+      </div>
+      <div class="overflow-x-auto border border-slate-200 rounded-lg">
+        <table id="tblClaims" class="w-full text-xs">
+          <thead class="bg-slate-100 text-slate-700">
+            <tr>
+              <th class="p-2 text-left">ID</th>
+              <th class="p-2 text-left">Tarikh</th>
+              <th class="p-2 text-left">Kategori</th>
+              <th class="p-2 text-left">Butiran</th>
+              <th class="p-2 text-right">Amaun (RM)</th>
+              <th class="p-2 text-center">Status</th>
+            </tr>
+          </thead>
+          <tbody id="claimsBody" class="divide-y divide-slate-100">
+            <tr><td colspan="6" class="p-4 text-center text-slate-400">Tiada tuntutan baharu direkodkan lagi.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script src="kosiswa-core.js"></script>
+  <script>
+    const sampleBudgets = [
+      { label: "Operasi & Bekalan (HQ)", budget: 15000, actual: 9450 },
+      { label: "Utiliti (Semua Cawangan)", budget: 8000, actual: 6900 },
+      { label: "Penyelenggaraan & Pembaikan", budget: 5000, actual: 5420 },
+      { label: "Pengangkutan & Program", budget: 6000, actual: 2100 }
+    ];
+    const claimsPreview = [];
+
+    function renderBudgets() {
+      document.getElementById("budgetGrid").innerHTML = sampleBudgets.map(b => {
+        const pct = Math.min(100, (b.actual / b.budget) * 100);
+        const rawPct = (b.actual / b.budget) * 100;
+        const barColor = rawPct >= 100 ? "bg-rose-600" : rawPct >= 80 ? "bg-amber-500" : "bg-emerald-600";
+        const diff = b.budget - b.actual;
+        return `
+          <div class="border border-slate-200 rounded-xl p-4 bg-slate-50/60 space-y-2">
+            <div class="flex justify-between items-center text-xs font-bold">
+              <span class="text-slate-800">${esc(b.label)}</span>
+              <span class="${rawPct >= 100 ? "text-rose-700" : rawPct >= 80 ? "text-amber-700" : "text-emerald-700"}">${rawPct.toFixed(0)}%</span>
+            </div>
+            <div class="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden">
+              <div class="h-full ${barColor} rounded-full transition-all" style="width:${pct}%"></div>
+            </div>
+            <div class="flex justify-between text-[11px] text-slate-600">
+              <span>Sebenar: <b>RM ${fmtMoney(b.actual)}</b></span>
+              <span>Bajet: <b>RM ${fmtMoney(b.budget)}</b></span>
+              <span class="${diff < 0 ? "text-rose-600 font-bold" : ""}">Baki: RM ${fmtMoney(diff)}</span>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    document.getElementById("claimForm").addEventListener("submit", e => {
+      e.preventDefault();
+      claimsPreview.unshift({
+        id: `CLM-${String(claimsPreview.length + 1).padStart(3, "0")}`,
+        date: document.getElementById("clDate").value,
+        cat: document.getElementById("clCat").value,
+        desc: document.getElementById("clDesc").value.trim(),
+        amt: Number(document.getElementById("clAmt").value || 0),
+        status: "PENDING"
+      });
+      document.getElementById("claimsBody").innerHTML = claimsPreview.map(c => `
+        <tr>
+          <td class="p-2 font-mono font-bold">${esc(c.id)}</td>
+          <td class="p-2">${esc(c.date)}</td>
+          <td class="p-2">${esc(c.cat)}</td>
+          <td class="p-2">${esc(c.desc)}</td>
+          <td class="p-2 text-right font-semibold">${fmtMoney(c.amt)}</td>
+          <td class="p-2 text-center"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800">${esc(c.status)}</span></td>
+        </tr>
+      `).join("");
+      showToast("Pratonton: Tuntutan berjaya dihantar sementara.");
+      e.target.reset();
+      document.getElementById("clDate").value = todayISO();
+    });
+
+    (function init() {
+      if (!loadSession({ requireAuth: true, requireMyAkaun: true })) return;
+      document.getElementById("clDate").value = todayISO();
+      renderBudgets();
+    })();
+  </script>
+</body>
+</html>

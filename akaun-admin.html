@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MyAkaun Pro — COA, Bank Recon, Audit &amp; Tetapan</title>
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#0f172a" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;700&display=swap" rel="stylesheet">
+</head>
+<body class="bg-slate-100 text-slate-800 min-h-screen font-sans">
+
+ <!-- TOP BAR (UNIFIED KOSISWA PURPLE THEME) -->
+  <header class="bg-purple-950 text-white shadow-md sticky top-0 z-30 no-print">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-3">
+        <div class="bg-white rounded-lg p-1 shadow shrink-0">
+          <svg viewBox="0 0 320 360" xmlns="http://www.w3.org/2000/svg" class="w-10 h-11 block">
+            <defs>
+              <g id="kosiswa-box-nav">
+                <polygon points="0,0 -60,60 0,120 0,0" fill="#007c9e" />
+                <polygon points="0,0 60,60 0,120 0,0" fill="#00a0d2" />
+                <polygon points="-60,60 0,120 0,192 -60,132" fill="#82cceb" />
+                <polygon points="60,60 0,120 0,192 60,132" fill="#e6f2fa" />
+                <polygon points="0,78 20,98 0,118 -20,98" fill="#ffffff" />
+              </g>
+            </defs>
+            <use href="#kosiswa-box-nav" transform="translate(160, 12) scale(1.04)" />
+            <use href="#kosiswa-box-nav" transform="translate(94, 125) scale(0.68)" />
+            <use href="#kosiswa-box-nav" transform="translate(226, 125) scale(0.68)" />
+            <text x="160" y="305"
+                  text-anchor="middle"
+                  font-family="'Montserrat', 'Arial Narrow', 'Segoe UI', Arial, sans-serif"
+                  font-size="56"
+                  font-weight="700"
+                  letter-spacing="1.5"
+                  fill="#682d7d">KOSISWA</text>
+            <text x="160" y="328"
+                  text-anchor="middle"
+                  font-family="'Montserrat', 'Segoe UI', 'Helvetica Neue', Arial, sans-serif"
+                  font-size="18.2"
+                  font-weight="300"
+                  letter-spacing="0.2"
+                  fill="#4a4a4a">Universiti Malaysia Terengganu</text>
+          </svg>
+        </div>
+        <div>
+          <h1 class="font-bold text-base leading-tight">MyAkaun Pro</h1>
+          <p id="userBadge" class="text-xs text-purple-200">Memuatkan sesi...</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <a href="dashboard.html" class="bg-slate-700 hover:bg-slate-600 text-white text-xs font-semibold px-3 py-2 rounded-lg transition">Portal Staf</a>
+        <button onclick="logout()" class="bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold px-3 py-2 rounded-lg transition">Log Keluar</button>
+      </div>
+    </div>
+
+    <!-- MULTI-PAGE MODULE NAV -->
+    <nav class="bg-purple-900 border-t border-purple-800">
+      <div class="max-w-7xl mx-auto px-4 flex overflow-x-auto gap-1 py-1.5 text-xs font-semibold">
+        <a href="myakaun.html" class="whitespace-nowrap px-3 py-1.5 rounded-md text-purple-100 hover:bg-purple-800 hover:text-white">Ringkasan &amp; Penyata</a>
+        <a href="journal.html" class="whitespace-nowrap px-3 py-1.5 rounded-md text-purple-100 hover:bg-purple-800 hover:text-white">Jurnal &amp; Lejar</a>
+        <a href="arap.html" class="whitespace-nowrap px-3 py-1.5 rounded-md text-purple-100 hover:bg-purple-800 hover:text-white">Invois AR &amp; Bil AP</a>
+        <a href="claims-budget.html" class="whitespace-nowrap px-3 py-1.5 rounded-md text-purple-100 hover:bg-purple-800 hover:text-white">Tuntutan &amp; Bajet</a>
+        <a href="akaun-admin.html" class="whitespace-nowrap px-3 py-1.5 rounded-md text-purple-100 hover:bg-purple-800 hover:text-white">COA, Audit &amp; Tetapan</a>
+      </div>
+    </nav>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 py-6 space-y-5">
+    <div id="toast" class="hidden p-3 rounded-lg text-sm font-medium border"></div>
+
+    <!-- 1. PERIOD LOCKING -->
+    <section class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm">
+      <div class="flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h2 class="text-base font-bold text-slate-900">Kunci Tempoh Akaun (Period Lock Date)</h2>
+          <p class="text-xs text-slate-500">Halang sebarang penambahan, suntingan atau pemadaman jurnal pada atau sebelum tarikh ini selepas diaudit.</p>
+        </div>
+        <form id="lockForm" class="flex items-center gap-2 text-xs">
+          <input id="lockDate" type="date" required class="border border-slate-300 rounded-lg p-2" />
+          <button type="submit" class="bg-rose-600 hover:bg-rose-700 text-white font-semibold px-4 py-2 rounded-lg">Kunci Tempoh</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- 2. BANK RECONCILIATION -->
+    <section class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm space-y-4">
+      <div class="flex flex-wrap justify-between items-center gap-2 border-b border-slate-100 pb-3">
+        <div>
+          <h2 class="text-base font-bold text-slate-900">Penyesuaian Bank (Bank Reconciliation)</h2>
+          <p class="text-xs text-slate-500">Tandakan transaksi buku lejar yang telah dijelaskan (cleared) dalam penyata bank.</p>
+        </div>
+        <div class="flex gap-2">
+          <button onclick="loadBankRecon()" class="text-xs font-semibold bg-slate-100 hover:bg-slate-200 px-3 py-1.5 rounded-lg">Muat Semula</button>
+          <button onclick="exportTableToCsv('tblBankRecon', 'KOSISWA-BankRecon.csv')" class="text-xs font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200 px-3 py-1.5 rounded-lg">
+            Muat Turun CSV
+          </button>
+        </div>
+      </div>
+
+      <!-- Summary Strip -->
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-3 text-xs">
+        <div class="bg-slate-50 border border-slate-200 rounded-lg p-3">
+          <label class="block font-semibold text-slate-500 mb-1">Baki Penyata Bank (RM)</label>
+          <input id="brStmtBal" type="number" step="0.01" value="0.00" oninput="calcBankRecon()" class="w-full border border-slate-300 rounded p-1.5 font-bold text-right bg-white" />
+        </div>
+        <div class="bg-slate-50 border border-slate-200 rounded-lg p-3">
+          <p class="font-semibold text-slate-500">Baki Disahkan (Cleared)</p>
+          <p id="brClearedBal" class="text-base font-bold text-slate-900 mt-1">RM 0.00</p>
+        </div>
+        <div class="bg-slate-50 border border-slate-200 rounded-lg p-3">
+          <p class="font-semibold text-slate-500">Perbezaan</p>
+          <p id="brDiff" class="text-base font-bold text-rose-600 mt-1">RM 0.00</p>
+        </div>
+        <div class="flex items-end">
+          <button onclick="saveBankRecon()" class="w-full bg-purple-900 hover:bg-purple-800 text-white font-semibold py-2.5 rounded-lg">
+            Sahkan &amp; Simpan Recon
+          </button>
+        </div>
+      </div>
+
+      <!-- Cleared Checklist Table -->
+      <div class="overflow-x-auto border border-slate-200 rounded-lg">
+        <table id="tblBankRecon" class="w-full text-xs">
+          <thead class="bg-slate-100 text-slate-700">
+            <tr>
+              <th class="p-2 text-center" data-no-export="true">Clear?</th>
+              <th class="p-2 text-left">Tarikh</th>
+              <th class="p-2 text-left">Jurnal ID</th>
+              <th class="p-2 text-left">Butiran</th>
+              <th class="p-2 text-right">Masuk / Dr (RM)</th>
+              <th class="p-2 text-right">Keluar / Cr (RM)</th>
+            </tr>
+          </thead>
+          <tbody id="bankReconBody" class="divide-y divide-slate-100">
+            <tr><td colspan="6" class="p-4 text-center text-slate-400">Memuatkan transaksi akaun bank...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 3. CHART OF ACCOUNTS -->
+    <section class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm space-y-3">
+      <div class="flex flex-wrap justify-between items-center gap-2">
+        <h2 class="text-base font-bold text-slate-900">Carta Akaun (Chart of Accounts)</h2>
+        <div class="flex gap-2">
+          <button onclick="loadCoaTable()" class="text-xs font-semibold bg-slate-100 hover:bg-slate-200 px-3 py-1.5 rounded-lg">Muat Semula</button>
+          <button onclick="exportTableToCsv('tblCoa', 'KOSISWA-COA.csv')" class="text-xs font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200 px-3 py-1.5 rounded-lg">Muat Turun CSV</button>
+        </div>
+      </div>
+      <div class="overflow-x-auto border border-slate-200 rounded-lg">
+        <table id="tblCoa" class="w-full text-xs">
+          <thead class="bg-slate-100 text-slate-700">
+            <tr>
+              <th class="p-2 text-left">Kod Akaun</th>
+              <th class="p-2 text-left">Nama Akaun</th>
+              <th class="p-2 text-left">Jenis</th>
+              <th class="p-2 text-left">Cawangan</th>
+            </tr>
+          </thead>
+          <tbody id="coaBody" class="divide-y divide-slate-100"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 4. AUDIT TRAIL -->
+    <section class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm space-y-3">
+      <div class="flex flex-wrap justify-between items-center gap-2">
+        <div>
+          <h2 class="text-base font-bold text-slate-900">Jejak Audit (Audit Trail)</h2>
+          <p class="text-xs text-slate-500">Rekod baca-sahaja setiap tindakan kritikal dalam sistem.</p>
+        </div>
+        <button onclick="exportTableToCsv('tblAudit', 'KOSISWA-AuditTrail.csv')" class="text-xs font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200 px-3 py-1.5 rounded-lg">Muat Turun CSV</button>
+      </div>
+      <div class="overflow-x-auto border border-slate-200 rounded-lg">
+        <table id="tblAudit" class="w-full text-xs">
+          <thead class="bg-slate-100 text-slate-700">
+            <tr>
+              <th class="p-2 text-left">Masa</th>
+              <th class="p-2 text-left">Pengguna</th>
+              <th class="p-2 text-left">Tindakan</th>
+              <th class="p-2 text-left">Rujukan / Butiran</th>
+            </tr>
+          </thead>
+          <tbody id="auditBody" class="divide-y divide-slate-100">
+            <tr>
+              <td class="p-2 whitespace-nowrap text-slate-500">2026-12-19 09:00</td>
+              <td class="p-2 font-semibold">PENGERUSI</td>
+              <td class="p-2 font-mono text-sky-700">VIEW_AUDIT</td>
+              <td class="p-2">Sedia disambung ke endpoint <code>GET_AUDIT_LOGS</code>.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script src="kosiswa-core.js"></script>
+  <script>
+    let reconTxns = [];
+
+    async function loadBankRecon() {
+      try {
+        const ledger = await apiCall("SEARCH_LEDGER", { query: "" });
+        // Pull posted transactions tied to Bank account (1020 or adjust to your bank code)
+        reconTxns = (ledger || []).filter(r =>
+          String(r.Status).toUpperCase() === "POSTED" &&
+          String(r.Account_Code).trim() === "1020"
+        );
+
+        document.getElementById("bankReconBody").innerHTML = reconTxns.map((r, i) => `
+          <tr>
+            <td class="p-2 text-center" data-no-export="true">
+              <input type="checkbox" class="br-chk rounded border-slate-300 text-purple-900" data-idx="${i}" onchange="calcBankRecon()" />
+            </td>
+            <td class="p-2 whitespace-nowrap">${esc(r.Date)}</td>
+            <td class="p-2 font-mono">${esc(r.Journal_ID)}</td>
+            <td class="p-2">${esc(r.Description)}</td>
+            <td class="p-2 text-right text-emerald-700">${Number(r.Debit || 0) ? fmtMoney(r.Debit) : "-"}</td>
+            <td class="p-2 text-right text-rose-700">${Number(r.Credit || 0) ? fmtMoney(r.Credit) : "-"}</td>
+          </tr>
+        `).join("") || `<tr><td colspan="6" class="p-4 text-center text-slate-400">Tiada transaksi akaun bank (1020) ditemui.</td></tr>`;
+
+        calcBankRecon();
+      } catch (err) {
+        showToast("Gagal memuatkan Bank Recon: " + err.message, true);
+      }
+    }
+
+    function calcBankRecon() {
+      const stmtBal = Number(document.getElementById("brStmtBal").value || 0);
+      let cleared = 0;
+      document.querySelectorAll(".br-chk:checked").forEach(chk => {
+        const r = reconTxns[Number(chk.dataset.idx)];
+        if (r) cleared += Number(r.Debit || 0) - Number(r.Credit || 0);
+      });
+      const diff = stmtBal - cleared;
+      document.getElementById("brClearedBal").textContent = `RM ${fmtMoney(cleared)}`;
+      const diffEl = document.getElementById("brDiff");
+      diffEl.textContent = `RM ${fmtMoney(diff)}`;
+      diffEl.className = `text-base font-bold mt-1 ${Math.abs(diff) < 0.005 ? "text-emerald-700" : "text-rose-600"}`;
+    }
+
+    function saveBankRecon() {
+      const checked = document.querySelectorAll(".br-chk:checked").length;
+      showToast(`Pratonton: ${checked} transaksi bank disahkan (tunggu sambungan backend).`);
+    }
+
+    async function loadCoaTable() {
+      try {
+        const coa = await apiCall("GET_COA");
+        document.getElementById("coaBody").innerHTML = (coa || []).map(a => `
+          <tr>
+            <td class="p-2 font-mono font-bold">${esc(a.Account_Code)}</td>
+            <td class="p-2">${esc(a.Account_Name)}</td>
+            <td class="p-2">${esc(a.Account_Type)}</td>
+            <td class="p-2">${esc(a.Branch_ID || "ALL")}</td>
+          </tr>
+        `).join("") || `<tr><td colspan="4" class="p-3 text-center text-slate-400">Tiada rekod COA.</td></tr>`;
+      } catch (err) {
+        showToast("Gagal memuatkan COA: " + err.message, true);
+      }
+    }
+
+    document.getElementById("lockForm").addEventListener("submit", e => {
+      e.preventDefault();
+      const d = document.getElementById("lockDate").value;
+      if (!confirm(`Kunci semua transaksi pada atau sebelum ${d}?`)) return;
+      showToast(`Pratonton: Tempoh dikunci sehingga ${d} (sambung ke backend nanti).`);
+    });
+
+    (function init() {
+      if (!loadSession({ requireAuth: true, requireMyAkaun: true })) return;
+      document.getElementById("lockDate").value = todayISO();
+      loadBankRecon();
+      loadCoaTable();
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,732 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0F172A" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" href="./icon-512.png" />
+  <title>Warga Marmoris | Kehadiran & Borang Gaji</title>
+
+  <!-- Tailwind CSS, FontAwesome, SweetAlert2 & HTML5-QRCode -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css" />
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.all.min.js"></script>
+  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+</head>
+<body class="bg-slate-100 min-h-screen font-sans text-slate-900 antialiased pb-14">
+
+  <!-- TOP NAVIGATION BAR -->
+  <nav class="bg-[#0F172A] text-white sticky top-0 z-40 shadow-md border-b border-slate-800">
+    <div class="max-w-lg mx-auto px-4 py-3 flex items-center justify-between">
+      <div class="flex items-center gap-2.5">
+        <div class="bg-white rounded-lg p-1 shrink-0" id="nav-logo-slot"></div>
+        <div>
+          <h1 class="text-sm font-extrabold tracking-tight leading-none">WARGA MARMORIS</h1>
+          <span id="nav-role-badge" class="text-[10px] font-mono text-sky-400">Memuatkan profil...</span>
+        </div>
+      </div>
+      <button type="button" onclick="handleLogout()"
+        class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-rose-600 text-xs font-semibold transition flex items-center gap-1.5">
+        <i class="fas fa-sign-out-alt"></i>
+        <span>Keluar</span>
+      </button>
+    </div>
+  </nav>
+
+  <main class="max-w-lg mx-auto px-4 pt-5 space-y-5">
+
+    <!-- 1. STAFF PROFILE & LIVE SHIFT STATUS CARD -->
+    <section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-4">
+      <div class="flex items-center gap-3.5">
+        <div class="h-14 w-14 rounded-full bg-slate-900 text-white flex items-center justify-center font-extrabold text-lg shrink-0 border-2 border-sky-400">
+          <span id="prof-initials">WM</span>
+        </div>
+        <div class="min-w-0 flex-1">
+          <div class="flex items-center gap-2">
+            <span id="prof-matric" class="px-2 py-0.5 rounded bg-slate-900 text-white font-mono text-[11px] font-bold">-</span>
+            <span id="prof-role" class="px-2 py-0.5 rounded bg-sky-100 text-sky-800 text-[11px] font-bold">-</span>
+          </div>
+          <h2 id="prof-name" class="text-base font-bold text-slate-900 truncate mt-1">-</h2>
+          <p id="prof-email" class="text-xs text-slate-500 truncate">-</p>
+        </div>
+      </div>
+
+      <div id="prof-notice-box" class="hidden p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-xs flex items-start gap-2">
+        <i class="fas fa-bullhorn mt-0.5 text-amber-600"></i>
+        <span id="prof-notice-text"></span>
+      </div>
+
+      <div class="grid grid-cols-2 gap-3 pt-1">
+        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+          <span class="text-[11px] text-slate-500 block">Jumlah Jam Bulan Ini</span>
+          <span id="stat-hours" class="text-lg font-extrabold text-slate-900 font-mono">0.00 jam</span>
+        </div>
+        <div class="p-3 rounded-xl bg-sky-50/70 border border-sky-200">
+          <span class="text-[11px] text-sky-700 font-semibold block">Anggaran Elaun</span>
+          <span id="stat-pay" class="text-lg font-extrabold text-slate-900 font-mono">RM 0.00</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. GEOFENCE LOCATION VERIFICATION CARD -->
+    <section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-3">
+      <div class="flex items-center justify-between">
+        <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-700">
+          <i class="fas fa-map-marker-alt text-sky-600 mr-1.5"></i>Pengesahan Lokasi GPS
+        </h3>
+        <button type="button" onclick="refreshGpsLocation()"
+          class="text-xs font-bold text-sky-600 hover:text-sky-800 flex items-center gap-1">
+          <i class="fas fa-sync-alt" id="gps-spin-icon"></i> Semak Semula
+        </button>
+      </div>
+
+      <div id="gps-status-card" class="p-3.5 rounded-xl bg-slate-100 border border-slate-200 text-xs space-y-1">
+        <div class="flex items-center justify-between font-bold">
+          <span id="gps-badge" class="text-slate-700">Mengesan koordinat GPS...</span>
+          <span id="gps-distance" class="font-mono text-[11px] text-slate-500">-</span>
+        </div>
+        <p id="gps-coords-text" class="font-mono text-[11px] text-slate-500">Sila benarkan akses lokasi pada pelayar anda.</p>
+      </div>
+    </section>
+
+    <!-- 3. QR CLOCK IN / CLOCK OUT SCANNER CARD -->
+    <section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-4">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="text-sm font-extrabold text-slate-900">
+            <i class="fas fa-qrcode text-slate-900 mr-1.5"></i>Imbas QR Kehadiran
+          </h3>
+          <p class="text-[11px] text-slate-500">Hanya aktif apabila berada dalam kawasan Marmoris UMT.</p>
+        </div>
+        <span id="shift-status-pill" class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-slate-200 text-slate-700">
+          Belum Masuk
+        </span>
+      </div>
+
+      <div id="active-shift-banner" class="hidden p-4 rounded-xl bg-slate-900 text-white space-y-2">
+        <div class="flex items-center justify-between text-xs">
+          <span class="text-sky-400 font-bold uppercase tracking-wider">Sedang Bertugas</span>
+          <span id="active-log-id" class="font-mono text-[11px] text-slate-400"></span>
+        </div>
+        <div class="flex items-baseline justify-between">
+          <div>
+            <span class="text-[11px] text-slate-400 block">Masa Log Masuk</span>
+            <span id="active-clock-in" class="font-mono font-bold text-sm"></span>
+          </div>
+          <div class="text-right">
+            <span class="text-[11px] text-slate-400 block">Tempoh Semasa</span>
+            <span id="active-elapsed" class="font-mono font-extrabold text-base text-emerald-400">00:00:00</span>
+          </div>
+        </div>
+      </div>
+
+      <div id="qr-reader-wrapper" class="hidden overflow-hidden rounded-xl border-2 border-slate-900 bg-black">
+        <div id="qr-reader" class="w-full"></div>
+      </div>
+
+      <button type="button" id="btn-scan-qr" disabled onclick="toggleQrScanner()"
+        class="w-full py-3.5 px-4 rounded-xl bg-slate-300 text-slate-500 font-bold text-sm transition flex items-center justify-center gap-2 shadow-sm cursor-not-allowed">
+        <i class="fas fa-lock" id="btn-scan-icon"></i>
+        <span id="btn-scan-text">Menunggu Pengesahan Lokasi...</span>
+      </button>
+    </section>
+
+    <!-- 4. JANA BORANG GAJI PDF (FILTER BY MONTH OR DATE RANGE) -->
+    <section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-4">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="text-sm font-extrabold text-slate-900">
+            <i class="fas fa-file-pdf text-rose-600 mr-1.5"></i>Jana Borang Gaji (PDF)
+          </h3>
+          <p class="text-[11px] text-slate-500">Tapis ikut bulan atau julat tarikh & hantar terus ke emel.</p>
+        </div>
+        <!-- Filter Mode Switcher -->
+        <div class="inline-flex rounded-lg bg-slate-100 p-0.5 border border-slate-200 text-[11px] font-bold">
+          <button type="button" id="tab-filter-month" onclick="setBorangFilterMode('month')"
+            class="px-2.5 py-1 rounded-md bg-slate-900 text-white transition">Bulan</button>
+          <button type="button" id="tab-filter-range" onclick="setBorangFilterMode('range')"
+            class="px-2.5 py-1 rounded-md text-slate-600 hover:text-slate-900 transition">Tarikh</button>
+        </div>
+      </div>
+
+      <!-- Filter Mode A: Month Picker -->
+      <div id="filter-month-box" class="space-y-1">
+        <label for="bg-month" class="block text-[11px] font-bold text-slate-700">Pilih Bulan Laporan</label>
+        <input type="month" id="bg-month" onchange="updateBorangPreview()"
+          class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-slate-50 text-xs font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-sky-500" />
+      </div>
+
+      <!-- Filter Mode B: Custom Date Range -->
+      <div id="filter-range-box" class="hidden grid grid-cols-2 gap-3">
+        <div>
+          <label for="bg-start-date" class="block text-[11px] font-bold text-slate-700 mb-1">Tarikh Mula</label>
+          <input type="date" id="bg-start-date" onchange="updateBorangPreview()"
+            class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-slate-50 text-xs font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-sky-500" />
+        </div>
+        <div>
+          <label for="bg-end-date" class="block text-[11px] font-bold text-slate-700 mb-1">Tarikh Akhir</label>
+          <input type="date" id="bg-end-date" onchange="updateBorangPreview()"
+            class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-slate-50 text-xs font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-sky-500" />
+        </div>
+      </div>
+
+      <!-- Recipient Email -->
+      <div>
+        <label for="bg-email" class="block text-[11px] font-bold text-slate-700 mb-1">Emel Penerima PDF</label>
+        <div class="relative">
+          <span class="absolute inset-y-0 left-0 pl-3 flex items-center text-slate-400 text-xs">
+            <i class="fas fa-envelope"></i>
+          </span>
+          <input type="email" id="bg-email" placeholder="nama@ocean.umt.edu.my"
+            class="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-sky-500" />
+        </div>
+      </div>
+
+      <!-- Live Filtered Summary Strip -->
+      <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between text-xs">
+        <div>
+          <span class="text-[10px] uppercase font-bold text-slate-400 block">Rekod Ditapis</span>
+          <span id="bg-preview-count" class="font-bold text-slate-800">0 syif • 0.00 jam</span>
+        </div>
+        <div class="text-right">
+          <span class="text-[10px] uppercase font-bold text-sky-600 block">Anggaran Kasar</span>
+          <span id="bg-preview-pay" class="font-extrabold font-mono text-slate-900">RM 0.00</span>
+        </div>
+      </div>
+
+      <!-- Generate Borang Gaji Button -->
+      <button type="button" id="btn-generate-bg" onclick="handleGenerateBorangGaji()"
+        class="w-full py-3 px-4 rounded-xl bg-sky-600 hover:bg-sky-700 disabled:opacity-60 text-white font-bold text-xs uppercase tracking-wider transition flex items-center justify-center gap-2 shadow-sm">
+        <i class="fas fa-file-export"></i>
+        <span id="btn-generate-bg-text">Jana & Hantar Borang Gaji (PDF)</span>
+      </button>
+    </section>
+
+    <!-- 5. RECENT ATTENDANCE LOGS -->
+    <section class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+      <div class="px-5 py-3.5 border-b border-slate-200 flex items-center justify-between">
+        <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-700">Rekod Kehadiran Terkini</h3>
+        <span id="logs-filter-label" class="text-[11px] text-slate-400 font-mono">Semua Rekod</span>
+      </div>
+      <div id="logs-list" class="divide-y divide-slate-100 text-xs">
+        <div class="p-5 text-center text-slate-400">Memuatkan rekod kehadiran...</div>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    // ==========================================================================
+    // 1. CONFIGURATION
+    // ==========================================================================
+    const MARMORIS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzUpfy64-dEvfRohpfRyXp7gbvMVaAdn1mIBejCslFI3HW24HHsAYeam0koyy_HvXyH3w/exec';
+    const SESSION_STORAGE_KEY = 'WARGA_MARMORIS_SESSION';
+
+    const SITE_LAT = 5.412734;
+    const SITE_LON = 103.087628;
+    const MAX_ALLOWED_RADIUS_METERS = 80;
+    const OFFICIAL_QR_SECRET = '`$veH8p~Lc*Upr$`N{>8!f=%Xhkwwe+za]TG#CA8c%n$R(Hq,2m~}XnHgtAm88bW';
+
+    let currentSession = null;
+    let allUserLogs = [];
+    let activeShift = null;
+    let currentGps = { verified: false, lat: null, lon: null, distance: null };
+    let html5QrCode = null;
+    let isScannerOpen = false;
+    let isSubmittingScan = false;
+    let isGeneratingPdf = false;
+    let elapsedTimer = null;
+    let borangFilterMode = 'month'; // 'month' | 'range'
+
+    document.getElementById('nav-logo-slot').innerHTML = `
+      <svg viewBox="0 0 400 290" class="h-6 w-auto">
+        <path d="M 94 134 C 122 50, 278 50, 306 134 C 313 155, 299 172, 278 172 L 122 172 C 101 172, 87 155, 94 134 Z
+                 M 124 140 L 276 140 C 254 84, 146 84, 124 140 Z" fill="#000" fill-rule="evenodd" />
+        <rect x="122" y="196" width="156" height="30" rx="15" fill="#000" />
+        <rect x="165" y="246" width="70" height="30" rx="15" fill="#000" />
+      </svg>
+    `;
+
+    // Initialize default date/month inputs
+    (function initDateDefaults() {
+      const now = new Date();
+      const yyyy = now.getFullYear();
+      const mm = String(now.getMonth() + 1).padStart(2, '0');
+      const dd = String(now.getDate()).padStart(2, '0');
+
+      document.getElementById('bg-month').value = `${yyyy}-${mm}`;
+      document.getElementById('bg-start-date').value = `${yyyy}-${mm}-01`;
+      document.getElementById('bg-end-date').value = `${yyyy}-${mm}-${dd}`;
+    })();
+
+    // ==========================================================================
+    // 2. SESSION INITIALIZATION & PROFILE RENDERING
+    // ==========================================================================
+    window.addEventListener('DOMContentLoaded', async () => {
+      const params = new URLSearchParams(window.location.search);
+      const urlToken = params.get('token');
+      const savedRaw = localStorage.getItem(SESSION_STORAGE_KEY);
+      const saved = savedRaw ? JSON.parse(savedRaw) : null;
+      const token = urlToken || saved?.token;
+
+      if (!token) {
+        window.location.href = './index.html';
+        return;
+      }
+
+      try {
+        const res = await fetch(MARMORIS_SCRIPT_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: 'GET_ATTENDANCE_STATE', token })
+        });
+        const json = await res.json();
+        if (!json.ok) throw new Error(json.error || 'Sesi tidak sah.');
+
+        currentSession = { token, user: json.data.user };
+        localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(currentSession));
+
+        renderUserProfile(json.data.user);
+        renderAttendanceState(json.data.logs || [], json.data.activeShift || null);
+        refreshGpsLocation();
+      } catch (err) {
+        localStorage.removeItem(SESSION_STORAGE_KEY);
+        Swal.fire({
+          icon: 'warning',
+          title: 'Sesi Tamat',
+          text: err.message,
+          confirmButtonColor: '#0F172A'
+        }).then(() => {
+          window.location.href = './index.html';
+        });
+      }
+    });
+
+    function renderUserProfile(user) {
+      const initials = (user.Name || 'WM').split(' ').slice(0, 2).map(w => w[0]).join('').toUpperCase();
+      document.getElementById('prof-initials').textContent = initials;
+      document.getElementById('prof-matric').textContent = user.Matric_ID || '-';
+      document.getElementById('prof-role').textContent = user.Roles || 'Crew';
+      document.getElementById('nav-role-badge').textContent = `${user.Matric_ID} • ${user.Roles}`;
+      document.getElementById('prof-name').textContent = user.Name || '-';
+      document.getElementById('prof-email').textContent = `${user.Email || '-'} • ${user.Phone_Number || ''}`;
+
+      // Pre-fill Borang Gaji email & report month from Student profile
+      document.getElementById('bg-email').value = user.Email || '';
+      if (user.Report_Month && String(user.Report_Month).includes('-')) {
+        document.getElementById('bg-month').value = String(user.Report_Month).slice(0, 7);
+      }
+
+      if (user.Notice && user.Notice !== 'Nothing to see here') {
+        document.getElementById('prof-notice-box').classList.remove('hidden');
+        document.getElementById('prof-notice-text').textContent = user.Notice;
+      }
+    }
+
+    function renderAttendanceState(logs, openShift) {
+      allUserLogs = logs || [];
+      activeShift = openShift;
+
+      const now = new Date();
+      const ym = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+      let totalHours = 0;
+      let totalPay = 0;
+
+      allUserLogs.forEach(r => {
+        if (String(r.Date || '').startsWith(ym) && r.Status === 'Completed') {
+          totalHours += Number(r.Standard_Hours) || 0;
+          totalPay += Number(r.Total_Earning) || 0;
+        }
+      });
+
+      document.getElementById('stat-hours').textContent = `${totalHours.toFixed(2)} jam`;
+      document.getElementById('stat-pay').textContent = `RM ${totalPay.toFixed(2)}`;
+
+      const pill = document.getElementById('shift-status-pill');
+      const banner = document.getElementById('active-shift-banner');
+
+      if (elapsedTimer) clearInterval(elapsedTimer);
+
+      if (activeShift) {
+        pill.textContent = 'Sedang Bertugas';
+        pill.className = 'px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800';
+        banner.classList.remove('hidden');
+        document.getElementById('active-log-id').textContent = `#${activeShift.Log_ID}`;
+        document.getElementById('active-clock-in').textContent = activeShift.Clock_In;
+
+        const startMs = new Date(activeShift.Clock_In.replace(' ', 'T')).getTime();
+        const updateClock = () => {
+          const diff = Math.max(0, Math.floor((Date.now() - startMs) / 1000));
+          const h = String(Math.floor(diff / 3600)).padStart(2, '0');
+          const m = String(Math.floor((diff % 3600) / 60)).padStart(2, '0');
+          const s = String(diff % 60).padStart(2, '0');
+          document.getElementById('active-elapsed').textContent = `${h}:${m}:${s}`;
+        };
+        updateClock();
+        elapsedTimer = setInterval(updateClock, 1000);
+      } else {
+        pill.textContent = 'Belum Masuk';
+        pill.className = 'px-2.5 py-1 rounded-full text-[11px] font-bold bg-slate-200 text-slate-700';
+        banner.classList.add('hidden');
+      }
+
+      updateScanButtonState();
+      updateBorangPreview();
+    }
+
+    // ==========================================================================
+    // 3. BORANG GAJI DATE FILTER & PDF GENERATION
+    // ==========================================================================
+    function setBorangFilterMode(mode) {
+      borangFilterMode = mode;
+      const tabMonth = document.getElementById('tab-filter-month');
+      const tabRange = document.getElementById('tab-filter-range');
+      const boxMonth = document.getElementById('filter-month-box');
+      const boxRange = document.getElementById('filter-range-box');
+
+      if (mode === 'month') {
+        tabMonth.className = 'px-2.5 py-1 rounded-md bg-slate-900 text-white transition';
+        tabRange.className = 'px-2.5 py-1 rounded-md text-slate-600 hover:text-slate-900 transition';
+        boxMonth.classList.remove('hidden');
+        boxRange.classList.add('hidden');
+      } else {
+        tabRange.className = 'px-2.5 py-1 rounded-md bg-slate-900 text-white transition';
+        tabMonth.className = 'px-2.5 py-1 rounded-md text-slate-600 hover:text-slate-900 transition';
+        boxRange.classList.remove('hidden');
+        boxMonth.classList.add('hidden');
+      }
+      updateBorangPreview();
+    }
+
+    function getFilteredLogs() {
+      return allUserLogs.filter(item => {
+        const d = String(item.Date || '').slice(0, 10);
+        if (!d) return false;
+        if (borangFilterMode === 'month') {
+          const ym = document.getElementById('bg-month').value;
+          return ym ? d.startsWith(ym) : true;
+        } else {
+          const start = document.getElementById('bg-start-date').value;
+          const end = document.getElementById('bg-end-date').value;
+          if (start && d < start) return false;
+          if (end && d > end) return false;
+          return true;
+        }
+      });
+    }
+
+    function updateBorangPreview() {
+      const filtered = getFilteredLogs();
+      const completed = filtered.filter(x => x.Status === 'Completed');
+
+      let hrs = 0;
+      let pay = 0;
+      completed.forEach(x => {
+        hrs += Number(x.Standard_Hours) || 0;
+        pay += Number(x.Total_Earning) || 0;
+      });
+
+      document.getElementById('bg-preview-count').textContent = `${completed.length} syif • ${hrs.toFixed(2)} jam`;
+      document.getElementById('bg-preview-pay').textContent = `RM ${pay.toFixed(2)}`;
+
+      // Update Recent Attendance Logs list to match active date filter
+      const labelEl = document.getElementById('logs-filter-label');
+      labelEl.textContent = borangFilterMode === 'month'
+        ? (document.getElementById('bg-month').value || 'Semua')
+        : `${document.getElementById('bg-start-date').value} → ${document.getElementById('bg-end-date').value}`;
+
+      const listEl = document.getElementById('logs-list');
+      if (!filtered.length) {
+        listEl.innerHTML = '<div class="p-5 text-center text-slate-400">Tiada rekod kehadiran untuk tempoh dipilih.</div>';
+        return;
+      }
+
+      listEl.innerHTML = filtered.map(item => {
+        const isDone = item.Status === 'Completed';
+        return `
+          <div class="px-5 py-3 flex items-center justify-between gap-2">
+            <div>
+              <div class="font-bold text-slate-800">${item.Date} <span class="font-mono text-[10px] text-slate-400">#${item.Log_ID}</span></div>
+              <div class="text-[11px] text-slate-500 font-mono">
+                ${String(item.Clock_In || '').slice(11, 16)} → ${isDone ? String(item.Clock_Out || '').slice(11, 16) : 'Aktif'}
+                • ${item.Shift || 'Day Shift'}
+              </div>
+            </div>
+            <div class="text-right">
+              <span class="px-2 py-0.5 rounded text-[10px] font-bold ${isDone ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">
+                ${isDone ? `${Number(item.Standard_Hours).toFixed(2)}j • RM${Number(item.Total_Earning).toFixed(2)}` : 'Clocked In'}
+              </span>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    async function handleGenerateBorangGaji() {
+      if (isGeneratingPdf) return;
+
+      const email = document.getElementById('bg-email').value.trim();
+      const reportMonth = document.getElementById('bg-month').value;
+      const startDate = document.getElementById('bg-start-date').value;
+      const endDate = document.getElementById('bg-end-date').value;
+
+      if (!email || !email.includes('@')) {
+        Swal.fire({ icon: 'warning', title: 'Emel Diperlukan', text: 'Sila masukkan alamat emel yang sah untuk menerima PDF.', confirmButtonColor: '#0F172A' });
+        return;
+      }
+
+      if (borangFilterMode === 'range' && (!startDate || !endDate || endDate < startDate)) {
+        Swal.fire({ icon: 'warning', title: 'Tarikh Tidak Sah', text: 'Sila pastikan Tarikh Mula dan Tarikh Akhir adalah tepat.', confirmButtonColor: '#0F172A' });
+        return;
+      }
+
+      isGeneratingPdf = true;
+      const btn = document.getElementById('btn-generate-bg');
+      const btnTxt = document.getElementById('btn-generate-bg-text');
+      btn.disabled = true;
+      btnTxt.textContent = 'Menjana PDF & Menghantar Emel...';
+
+      try {
+        const res = await fetch(MARMORIS_SCRIPT_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            action: 'GENERATE_BORANG_GAJI',
+            token: currentSession.token,
+            filter_mode: borangFilterMode,
+            report_month: reportMonth,
+            start_date: startDate,
+            end_date: endDate,
+            email: email
+          })
+        });
+
+        const json = await res.json();
+        if (!json.ok) throw new Error(json.error || 'Gagal menjana Borang Gaji.');
+
+        Swal.fire({
+          icon: 'success',
+          title: 'Borang Gaji Dihantar!',
+          html: `Tempoh: <b>${json.data.headerLabel}</b><br>Syif Siang: <b>${json.data.dayTotal}</b> | Syif Malam: <b>${json.data.nightTotal}</b><br><br>${json.data.message}`,
+          confirmButtonColor: '#0F172A'
+        });
+      } catch (err) {
+        Swal.fire({
+          icon: 'error',
+          title: 'Ralat Janaan PDF',
+          text: err.message,
+          confirmButtonColor: '#0F172A'
+        });
+      } finally {
+        isGeneratingPdf = false;
+        btn.disabled = false;
+        btnTxt.textContent = 'Jana & Hantar Borang Gaji (PDF)';
+      }
+    }
+
+    // ==========================================================================
+    // 4. HIGH-ACCURACY GEOFENCE CHECK
+    // ==========================================================================
+    function calculateDistanceMeters(lat1, lon1, lat2, lon2) {
+      const R = 6371000;
+      const toRad = deg => deg * Math.PI / 180;
+      const dLat = toRad(lat2 - lat1);
+      const dLon = toRad(lon2 - lon1);
+      const a = Math.sin(dLat / 2) ** 2 +
+                Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLon / 2) ** 2;
+      return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    }
+
+    function refreshGpsLocation() {
+      const spinIcon = document.getElementById('gps-spin-icon');
+      const card = document.getElementById('gps-status-card');
+      const badge = document.getElementById('gps-badge');
+      const distEl = document.getElementById('gps-distance');
+      const coordsEl = document.getElementById('gps-coords-text');
+
+      spinIcon.classList.add('fa-spin');
+      badge.textContent = 'Mengesan lokasi tepat...';
+
+      if (!navigator.geolocation) {
+        spinIcon.classList.remove('fa-spin');
+        badge.textContent = 'Peranti tidak menyokong GPS';
+        return;
+      }
+
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          spinIcon.classList.remove('fa-spin');
+          const lat = pos.coords.latitude;
+          const lon = pos.coords.longitude;
+          const dist = Math.round(calculateDistanceMeters(lat, lon, SITE_LAT, SITE_LON));
+          const isInside = dist <= MAX_ALLOWED_RADIUS_METERS;
+
+          currentGps = { verified: isInside, lat, lon, distance: dist };
+          distEl.textContent = `${dist}m dari lokasi`;
+          coordsEl.textContent = `Koordinat: ${lat.toFixed(6)}, ${lon.toFixed(6)}`;
+
+          if (isInside) {
+            card.className = 'p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-xs space-y-1';
+            badge.className = 'text-emerald-800 font-extrabold';
+            badge.innerHTML = '<i class="fas fa-check-circle mr-1"></i>Verified On-Site (Marmoris UMT)';
+          } else {
+            card.className = 'p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-xs space-y-1';
+            badge.className = 'text-rose-800 font-extrabold';
+            badge.innerHTML = `<i class="fas fa-times-circle mr-1"></i>Luar Kawasan (Maks ${MAX_ALLOWED_RADIUS_METERS}m)`;
+            if (isScannerOpen) stopQrScanner();
+          }
+
+          updateScanButtonState();
+        },
+        () => {
+          spinIcon.classList.remove('fa-spin');
+          currentGps = { verified: false, lat: null, lon: null, distance: null };
+          card.className = 'p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-xs space-y-1';
+          badge.className = 'text-rose-800 font-extrabold';
+          badge.innerHTML = '<i class="fas fa-exclamation-triangle mr-1"></i>Akses GPS Disekat';
+          coordsEl.textContent = 'Sila aktifkan GPS / Location Services dan tekan Semak Semula.';
+          updateScanButtonState();
+        },
+        { enableHighAccuracy: true, timeout: 12000, maximumAge: 0 }
+      );
+    }
+
+    function updateScanButtonState() {
+      const btn = document.getElementById('btn-scan-qr');
+      const icon = document.getElementById('btn-scan-icon');
+      const txt = document.getElementById('btn-scan-text');
+
+      if (!currentGps.verified) {
+        btn.disabled = true;
+        btn.className = 'w-full py-3.5 px-4 rounded-xl bg-slate-300 text-slate-500 font-bold text-sm flex items-center justify-center gap-2 cursor-not-allowed';
+        icon.className = 'fas fa-lock';
+        txt.textContent = 'Imbasan Dikunci (Sila Berada di Lokasi)';
+        return;
+      }
+
+      btn.disabled = false;
+      if (isScannerOpen) {
+        btn.className = 'w-full py-3.5 px-4 rounded-xl bg-slate-700 hover:bg-slate-800 text-white font-bold text-sm flex items-center justify-center gap-2 shadow';
+        icon.className = 'fas fa-times';
+        txt.textContent = 'Tutup Kamera Pengimbas';
+      } else if (activeShift) {
+        btn.className = 'w-full py-3.5 px-4 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-sm flex items-center justify-center gap-2 shadow';
+        icon.className = 'fas fa-qrcode';
+        txt.textContent = 'Imbas QR untuk CLOCK OUT';
+      } else {
+        btn.className = 'w-full py-3.5 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm flex items-center justify-center gap-2 shadow';
+        icon.className = 'fas fa-qrcode';
+        txt.textContent = 'Imbas QR untuk CLOCK IN';
+      }
+    }
+
+    // ==========================================================================
+    // 5. CAMERA QR SCANNER & ATTENDANCE SUBMISSION
+    // ==========================================================================
+    async function toggleQrScanner() {
+      if (!currentGps.verified) return;
+      if (isScannerOpen) {
+        await stopQrScanner();
+      } else {
+        await startQrScanner();
+      }
+    }
+
+    async function startQrScanner() {
+      document.getElementById('qr-reader-wrapper').classList.remove('hidden');
+      isScannerOpen = true;
+      updateScanButtonState();
+
+      html5QrCode = new Html5Qrcode('qr-reader');
+      try {
+        await html5QrCode.start(
+          { facingMode: 'environment' },
+          { fps: 10, qrbox: { width: 230, height: 230 } },
+          onQrScanSuccess
+        );
+      } catch (err) {
+        isScannerOpen = false;
+        document.getElementById('qr-reader-wrapper').classList.add('hidden');
+        updateScanButtonState();
+        Swal.fire({
+          icon: 'error',
+          title: 'Kamera Tidak Dapat Diakses',
+          text: 'Sila benarkan kebenaran kamera pada pelayar untuk mengimbas kod QR.',
+          confirmButtonColor: '#0F172A'
+        });
+      }
+    }
+
+    async function stopQrScanner() {
+      if (html5QrCode) {
+        try { await html5QrCode.stop(); } catch (e) {}
+        html5QrCode = null;
+      }
+      isScannerOpen = false;
+      document.getElementById('qr-reader-wrapper').classList.add('hidden');
+      updateScanButtonState();
+    }
+
+    async function onQrScanSuccess(decodedText) {
+      if (isSubmittingScan) return;
+      isSubmittingScan = true;
+      await stopQrScanner();
+
+      try {
+        if (decodedText.trim() !== OFFICIAL_QR_SECRET) {
+          throw new Error('Kod QR tidak sah! Sila imbas kod QR rasmi di kaunter Marmoris.');
+        }
+
+        const actionType = activeShift ? 'CLOCK_OUT' : 'CLOCK_IN';
+        Swal.fire({
+          title: actionType === 'CLOCK_IN' ? 'Merekod Clock In...' : 'Merekod Clock Out...',
+          allowOutsideClick: false,
+          didOpen: () => Swal.showLoading()
+        });
+
+        const res = await fetch(MARMORIS_SCRIPT_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            action: actionType,
+            token: currentSession.token,
+            gps_location: `${currentGps.lat.toFixed(6)}, ${currentGps.lon.toFixed(6)}`,
+            qr_scanned: decodedText.trim()
+          })
+        });
+
+        const json = await res.json();
+        if (!json.ok) throw new Error(json.error || 'Gagal merekod kehadiran.');
+
+        renderAttendanceState(json.data.logs || [], json.data.activeShift || null);
+
+        Swal.fire({
+          icon: 'success',
+          title: actionType === 'CLOCK_IN' ? 'Berjaya Clock In!' : 'Berjaya Clock Out!',
+          text: json.data.message || 'Rekod kehadiran anda telah disimpan.',
+          confirmButtonColor: '#0F172A'
+        });
+      } catch (err) {
+        Swal.fire({
+          icon: 'error',
+          title: 'Imbasan Gagal',
+          text: err.message,
+          confirmButtonColor: '#0F172A'
+        });
+      } finally {
+        isSubmittingScan = false;
+      }
+    }
+
+    function handleLogout() {
+      localStorage.removeItem(SESSION_STORAGE_KEY);
+      window.location.href = './index.html?logout=1';
+    }
+  </script>
+</body>
+</html>

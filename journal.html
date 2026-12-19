@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MyAkaun Pro — Jurnal &amp; Lejar</title>
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#0f172a" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;700&display=swap" rel="stylesheet">
+</head>
+<body class="bg-slate-100 text-slate-800 min-h-screen font-sans">
+
+  <!-- GLOBAL SEARCH-AS-YOU-TYPE COA LIST -->
+  <datalist id="coaDatalist"></datalist>
+
+  <!-- TOP BAR -->
+  <!-- TOP BAR (UNIFIED KOSISWA PURPLE THEME) -->
+  <header class="bg-purple-950 text-white shadow-md sticky top-0 z-30 no-print">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-3">
+        <div class="bg-white rounded-lg p-1 shadow shrink-0">
+          <svg viewBox="0 0 320 360" xmlns="http://www.w3.org/2000/svg" class="w-10 h-11 block">
+            <defs>
+              <g id="kosiswa-box-nav">
+                <polygon points="0,0 -60,60 0,120 0,0" fill="#007c9e" />
+                <polygon points="0,0 60,60 0,120 0,0" fill="#00a0d2" />
+                <polygon points="-60,60 0,120 0,192 -60,132" fill="#82cceb" />
+                <polygon points="60,60 0,120 0,192 60,132" fill="#e6f2fa" />
+                <polygon points="0,78 20,98 0,118 -20,98" fill="#ffffff" />
+              </g>
+            </defs>
+            <use href="#kosiswa-box-nav" transform="translate(160, 12) scale(1.04)" />
+            <use href="#kosiswa-box-nav" transform="translate(94, 125) scale(0.68)" />
+            <use href="#kosiswa-box-nav" transform="translate(226, 125) scale(0.68)" />
+            <text x="160" y="305"
+                  text-anchor="middle"
+                  font-family="'Montserrat', 'Arial Narrow', 'Segoe UI', Arial, sans-serif"
+                  font-size="56"
+                  font-weight="700"
+                  letter-spacing="1.5"
+                  fill="#682d7d">KOSISWA</text>
+            <text x="160" y="328"
+                  text-anchor="middle"
+                  font-family="'Montserrat', 'Segoe UI', 'Helvetica Neue', Arial, sans-serif"
+                  font-size="18.2"
+                  font-weight="300"
+                  letter-spacing="0.2"
+                  fill="#4a4a4a">Universiti Malaysia Terengganu</text>
+          </svg>
+        </div>
+        <div>
+          <h1 class="font-bold text-base leading-tight">MyAkaun Pro</h1>
+          <p id="userBadge" class="text-xs text-purple-200">Memuatkan sesi...</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <a href="dashboard.html" class="bg-slate-700 hover:bg-slate-600 text-white text-xs font-semibold px-3 py-2 rounded-lg transition">Portal Staf</a>
+        <button onclick="logout()" class="bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold px-3 py-2 rounded-lg transition">Log Keluar</button>
+      </div>
+    </div>
+
+    <!-- MULTI-PAGE MODULE NAV -->
+    <nav class="bg-purple-900 border-t border-purple-800">
+      <div class="max-w-7xl mx-auto px-4 flex overflow-x-auto gap-1 py-1.5 text-xs font-semibold">
+        <a href="myakaun.html" class="whitespace-nowrap px-3 py-1.5 rounded-md text-purple-100 hover:bg-purple-800 hover:text-white">Ringkasan &amp; Penyata</a>
+        <a href="journal.html" class="whitespace-nowrap px-3 py-1.5 rounded-md text-purple-100 hover:bg-purple-800 hover:text-white">Jurnal &amp; Lejar</a>
+        <a href="arap.html" class="whitespace-nowrap px-3 py-1.5 rounded-md text-purple-100 hover:bg-purple-800 hover:text-white">Invois AR &amp; Bil AP</a>
+        <a href="claims-budget.html" class="whitespace-nowrap px-3 py-1.5 rounded-md text-purple-100 hover:bg-purple-800 hover:text-white">Tuntutan &amp; Bajet</a>
+        <a href="akaun-admin.html" class="whitespace-nowrap px-3 py-1.5 rounded-md text-purple-100 hover:bg-purple-800 hover:text-white">COA, Audit &amp; Tetapan</a>
+      </div>
+    </nav>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 py-6 space-y-5">
+
+    <!-- TOAST -->
+    <div id="toast" class="hidden p-3 rounded-lg text-sm font-medium border"></div>
+
+    <!-- 1. CREATE JOURNAL ENTRY WITH TEMPLATES -->
+    <section class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm space-y-4">
+      <div class="flex flex-wrap justify-between items-center gap-3 border-b border-slate-100 pb-3">
+        <div>
+          <h2 class="text-lg font-bold text-slate-900">Rekod Jurnal Bergu Baharu</h2>
+          <p class="text-xs text-slate-500">Pilih templat pantas atau masukkan kod akaun. Debit &amp; Kredit disekat automatik daripada diisi serentak pada baris yang sama.</p>
+        </div>
+
+        <!-- QUICK JOURNAL TEMPLATES -->
+        <div class="flex items-center gap-2 text-xs">
+          <label class="font-semibold text-slate-600">Templat Pantas:</label>
+          <select id="jrnTemplate" onchange="applyJournalTemplate(this.value)" class="border border-slate-300 rounded-lg p-2 bg-slate-50 font-medium">
+            <option value="">-- Pilih Templat --</option>
+            <option value="CASH_SALES">Jualan Tunai Harian</option>
+            <option value="QR_SALES">Jualan QR / DuitNow</option>
+            <option value="BANK_DEPOSIT">Deposit Tunai ke Bank</option>
+            <option value="UTILITY_BILL">Bayar Bil Utiliti (Elektrik/Air)</option>
+          </select>
+        </div>
+      </div>
+
+      <form id="journalForm" class="space-y-4 text-xs">
+        <div class="grid md:grid-cols-4 gap-3">
+          <div>
+            <label class="block font-semibold text-slate-600 mb-1">Tarikh</label>
+            <input id="jDate" type="date" required class="w-full border border-slate-300 rounded-lg p-2" />
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-600 mb-1">Cawangan</label>
+            <select id="jBranch" required class="w-full border border-slate-300 rounded-lg p-2 bg-white"></select>
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-600 mb-1">Rujukan</label>
+            <input id="jRef" placeholder="cth: JRN-1912" class="w-full border border-slate-300 rounded-lg p-2" />
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-600 mb-1">Keterangan Umum</label>
+            <input id="jDesc" required placeholder="cth: Jualan Harian Kafe" class="w-full border border-slate-300 rounded-lg p-2" />
+          </div>
+        </div>
+
+        <!-- COLUMN HEADERS -->
+        <div class="hidden md:grid grid-cols-12 gap-2 px-1 text-[11px] font-bold text-slate-500 uppercase">
+          <div class="col-span-3">Kod Akaun &amp; Pengesahan</div>
+          <div class="col-span-4">Butiran Baris</div>
+          <div class="col-span-2 text-right">Debit (RM)</div>
+          <div class="col-span-2 text-right">Kredit (RM)</div>
+          <div class="col-span-1 text-center">Padam</div>
+        </div>
+
+        <div id="jLines" class="space-y-2.5"></div>
+
+        <div class="flex flex-wrap justify-between items-center gap-3 pt-2 border-t border-slate-100">
+          <div class="flex gap-2">
+            <button type="button" onclick="addJournalLine()" class="bg-slate-200 hover:bg-slate-300 text-slate-800 px-3.5 py-2 rounded-lg font-semibold">+ Tambah Baris</button>
+            <button id="btnSaveJournal" type="submit" class="bg-purple-900 hover:bg-purple-800 disabled:opacity-60 text-white px-5 py-2 rounded-lg font-semibold">Simpan Draf Jurnal</button>
+          </div>
+
+          <div id="jTotalsWrap" class="text-xs font-semibold text-slate-600 bg-slate-50 border border-slate-200 px-3 py-2 rounded-lg">
+            Debit: <span id="jSumDr">0.00</span> &nbsp;|&nbsp;
+            Kredit: <span id="jSumCr">0.00</span> &nbsp;|&nbsp;
+            Beza: <span id="jDiff">0.00</span>
+          </div>
+        </div>
+      </form>
+    </section>
+
+    <!-- 2. DRAFT APPROVAL QUEUE & FULL LEDGER -->
+    <section class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm space-y-4">
+      <div class="flex flex-wrap justify-between items-center gap-3">
+        <div>
+          <h2 class="text-lg font-bold text-slate-900">Baris Gilir Kelulusan (Draf) &amp; Lejar Am</h2>
+          <p class="text-xs text-slate-500">Semak draf jurnal daripada cawangan sebelum diposkan ke penyata kewangan.</p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2 text-xs">
+          <select id="fltStatus" onchange="renderLedger()" class="border border-slate-300 rounded-lg p-2 bg-white font-semibold">
+            <option value="ALL">Semua Status</option>
+            <option value="DRAFT">DRAF Sahaja (Perlu Semak)</option>
+            <option value="POSTED">POSTED Sahaja</option>
+          </select>
+          <input id="fltSearch" oninput="renderLedger()" placeholder="Cari kod akaun, jurnal ID, butiran..." class="border border-slate-300 rounded-lg p-2 w-60" />
+          <button onclick="loadLedgerAndCoa()" class="bg-slate-100 hover:bg-slate-200 px-3 py-2 rounded-lg font-semibold">Muat Semula</button>
+          <button onclick="exportTableToCsv('tblLedger', 'KOSISWA-Lejar.csv')" class="bg-emerald-50 text-emerald-800 border border-emerald-200 hover:bg-emerald-100 px-3 py-2 rounded-lg font-semibold">
+            Muat Turun CSV
+          </button>
+        </div>
+      </div>
+
+      <div class="overflow-x-auto border border-slate-200 rounded-lg">
+        <table id="tblLedger" class="w-full text-xs">
+          <thead class="bg-slate-100 text-slate-700">
+            <tr>
+              <th class="p-2 text-left">Jurnal ID</th>
+              <th class="p-2 text-left">Tarikh</th>
+              <th class="p-2 text-left">Cawangan</th>
+              <th class="p-2 text-left">Akaun</th>
+              <th class="p-2 text-left">Butiran</th>
+              <th class="p-2 text-right">Debit (RM)</th>
+              <th class="p-2 text-right">Kredit (RM)</th>
+              <th class="p-2 text-center">Status</th>
+              <th class="p-2 text-right" data-no-export="true">Tindakan</th>
+            </tr>
+          </thead>
+          <tbody id="ledgerBody" class="divide-y divide-slate-100"></tbody>
+        </table>
+      </div>
+    </section>
+
+  </main>
+
+  <script src="kosiswa-core.js"></script>
+  <script>
+    let coaCache = [];
+    let coaMap = {};
+    let ledgerCache = [];
+
+    const JOURNAL_TEMPLATES = {
+      CASH_SALES: {
+        desc: "Jualan Tunai Harian",
+        lines: [
+          { code: "1010", desc: "Tunai Di Tangan" },
+          { code: "4010", desc: "Jualan Tunai" }
+        ]
+      },
+      QR_SALES: {
+        desc: "Jualan QR / DuitNow",
+        lines: [
+          { code: "1020", desc: "Bank / DuitNow" },
+          { code: "4010", desc: "Jualan QR" }
+        ]
+      },
+      BANK_DEPOSIT: {
+        desc: "Deposit Tunai ke Bank",
+        lines: [
+          { code: "1020", desc: "Bank Semasa" },
+          { code: "1010", desc: "Tunai Di Tangan" }
+        ]
+      },
+      UTILITY_BILL: {
+        desc: "Bayaran Bil Utiliti",
+        lines: [
+          { code: "5020", desc: "Belanja Elektrik / Air" },
+          { code: "1020", desc: "Bank Semasa" }
+        ]
+      }
+    };
+
+    function addJournalLine(prefill = {}) {
+      const div = document.createElement("div");
+      div.className = "j-line grid grid-cols-1 md:grid-cols-12 gap-2 items-start bg-slate-50/70 md:bg-transparent p-2 md:p-0 rounded-lg border md:border-0 border-slate-200";
+      div.innerHTML = `
+        <div class="md:col-span-3">
+          <input list="coaDatalist" placeholder="Kod Akaun" required value="${esc(prefill.code || "")}"
+            oninput="validateAccountInput(this)"
+            class="j-acc w-full border border-slate-300 rounded-lg p-1.5 font-mono" />
+          <p class="j-acc-status text-[10px] mt-0.5 text-slate-400">Taip atau pilih kod akaun</p>
+        </div>
+        <div class="md:col-span-4">
+          <input type="text" placeholder="Butiran baris" value="${esc(prefill.desc || "")}"
+            class="j-desc w-full border border-slate-300 rounded-lg p-1.5" />
+        </div>
+        <div class="md:col-span-2">
+          <input type="number" step="0.01" min="0" placeholder="Debit"
+            oninput="handleMutualExclusion(this, 'dr')"
+            class="j-dr w-full border border-slate-300 rounded-lg p-1.5 text-right" />
+        </div>
+        <div class="md:col-span-2">
+          <input type="number" step="0.01" min="0" placeholder="Kredit"
+            oninput="handleMutualExclusion(this, 'cr')"
+            class="j-cr w-full border border-slate-300 rounded-lg p-1.5 text-right" />
+        </div>
+        <div class="md:col-span-1 text-right md:text-center">
+          <button type="button" onclick="this.closest('.j-line').remove(); calcTotals();" class="text-rose-600 font-bold hover:text-rose-800 px-2 py-1">✕</button>
+        </div>
+      `;
+      document.getElementById("jLines").appendChild(div);
+      if (prefill.code) validateAccountInput(div.querySelector(".j-acc"));
+    }
+
+    function handleMutualExclusion(input, side) {
+      const row = input.closest(".j-line");
+      if (Number(input.value || 0) > 0) {
+        const other = row.querySelector(side === "dr" ? ".j-cr" : ".j-dr");
+        if (other) other.value = "";
+      }
+      calcTotals();
+    }
+
+    function validateAccountInput(input) {
+      const code = input.value.trim();
+      const statusEl = input.parentElement.querySelector(".j-acc-status");
+      if (!code) {
+        statusEl.textContent = "Taip atau pilih kod akaun";
+        statusEl.className = "j-acc-status text-[10px] mt-0.5 text-slate-400";
+        input.classList.remove("border-rose-500", "border-emerald-500");
+        return false;
+      }
+      const acc = coaMap[code];
+      if (acc) {
+        statusEl.textContent = `✓ ${acc.Account_Name} (${acc.Account_Type})`;
+        statusEl.className = "j-acc-status text-[10px] mt-0.5 text-emerald-700 font-semibold";
+        input.classList.remove("border-rose-500");
+        input.classList.add("border-emerald-500");
+        return true;
+      } else {
+        statusEl.textContent = "✕ Kod akaun tidak sah / tiada dalam COA";
+        statusEl.className = "j-acc-status text-[10px] mt-0.5 text-rose-600 font-semibold";
+        input.classList.remove("border-emerald-500");
+        input.classList.add("border-rose-500");
+        return false;
+      }
+    }
+
+    function applyJournalTemplate(key) {
+      if (!key || !JOURNAL_TEMPLATES[key]) return;
+      const tpl = JOURNAL_TEMPLATES[key];
+      document.getElementById("jDesc").value = tpl.desc;
+      document.getElementById("jLines").innerHTML = "";
+      tpl.lines.forEach(line => addJournalLine(line));
+      calcTotals();
+      showToast(`Templat "${tpl.desc}" dimuatkan. Sila masukkan amaun.`);
+    }
+
+    function calcTotals() {
+      let dr = 0, cr = 0;
+      document.querySelectorAll(".j-line").forEach(row => {
+        dr += Number(row.querySelector(".j-dr").value || 0);
+        cr += Number(row.querySelector(".j-cr").value || 0);
+      });
+      const diff = Math.abs(dr - cr);
+      document.getElementById("jSumDr").textContent = fmtMoney(dr);
+      document.getElementById("jSumCr").textContent = fmtMoney(cr);
+      document.getElementById("jDiff").textContent = fmtMoney(diff);
+
+      const wrap = document.getElementById("jTotalsWrap");
+      if (dr > 0 && diff < 0.005) {
+        wrap.className = "text-xs font-semibold text-emerald-800 bg-emerald-50 border border-emerald-200 px-3 py-2 rounded-lg";
+      } else if (dr > 0 || cr > 0) {
+        wrap.className = "text-xs font-semibold text-rose-700 bg-rose-50 border border-rose-200 px-3 py-2 rounded-lg";
+      } else {
+        wrap.className = "text-xs font-semibold text-slate-600 bg-slate-50 border border-slate-200 px-3 py-2 rounded-lg";
+      }
+      return { dr, cr, diff };
+    }
+
+    async function loadBranchesDropdown() {
+      const sel = document.getElementById("jBranch");
+      const userBranch = session.user?.Branch_ID || "ALL";
+      try {
+        const branches = await apiCall("GET_BRANCHES");
+        sel.innerHTML = (branches || []).map(b =>
+          `<option value="${esc(b.Branch_ID)}">${esc(b.Branch_ID)} — ${esc(b.Branch_Name)}</option>`
+        ).join("");
+        if (userBranch !== "ALL") sel.value = userBranch;
+      } catch (e) {
+        sel.innerHTML = `<option value="${esc(userBranch)}">${esc(userBranch)}</option>`;
+      }
+    }
+
+    async function loadLedgerAndCoa() {
+      try {
+        const [coa, ledger] = await Promise.all([
+          apiCall("GET_COA"),
+          apiCall("SEARCH_LEDGER", { query: "" })
+        ]);
+
+        coaCache = coa || [];
+        coaMap = {};
+        coaCache.forEach(a => { coaMap[String(a.Account_Code).trim()] = a; });
+
+        document.getElementById("coaDatalist").innerHTML = coaCache.map(a =>
+          `<option value="${esc(a.Account_Code)}">${esc(a.Account_Code)} — ${esc(a.Account_Name)} (${esc(a.Account_Type)})</option>`
+        ).join("");
+
+        document.querySelectorAll(".j-acc").forEach(validateAccountInput);
+
+        ledgerCache = ledger || [];
+        updateDraftBadge();
+        renderLedger();
+      } catch (err) {
+        showToast("Gagal memuatkan COA & Lejar: " + err.message, true);
+      }
+    }
+
+    function updateDraftBadge() {
+      const draftIds = new Set(
+        ledgerCache
+          .filter(r => String(r.Status).toUpperCase() === "DRAFT")
+          .map(r => r.Journal_ID)
+      );
+      const badge = document.getElementById("navDraftBadge");
+      if (draftIds.size > 0) {
+        badge.textContent = draftIds.size;
+        badge.classList.remove("hidden");
+      } else {
+        badge.classList.add("hidden");
+      }
+    }
+
+    function renderLedger() {
+      const statusFlt = document.getElementById("fltStatus").value;
+      const q = document.getElementById("fltSearch").value.trim().toLowerCase();
+      const canPost = ["ACCOUNTANT", "ADMIN"].includes(String(session.permissions?.myAkaunRole || session.user?.MyAkaun_Role || "").toUpperCase()) ||
+                      ["PENGERUSI", "PENGURUS", "PENGURUS_KEWANGAN"].includes(session.user?.Role);
+
+      const filtered = ledgerCache.filter(r => {
+        if (statusFlt !== "ALL" && String(r.Status).toUpperCase() !== statusFlt) return false;
+        if (q) {
+          const hay = `${r.Journal_ID} ${r.Account_Code} ${r.Description} ${r.Branch_ID} ${r.Date}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      document.getElementById("ledgerBody").innerHTML = filtered.slice(0, 150).map(r => {
+        const isDraft = String(r.Status).toUpperCase() === "DRAFT";
+        return `
+          <tr>
+            <td class="p-2 font-mono font-semibold">${esc(r.Journal_ID)}</td>
+            <td class="p-2 whitespace-nowrap">${esc(r.Date)}</td>
+            <td class="p-2">${esc(r.Branch_ID)}</td>
+            <td class="p-2 font-mono">${esc(r.Account_Code)}</td>
+            <td class="p-2">${esc(r.Description)}</td>
+            <td class="p-2 text-right">${Number(r.Debit || 0) ? fmtMoney(r.Debit) : "-"}</td>
+            <td class="p-2 text-right">${Number(r.Credit || 0) ? fmtMoney(r.Credit) : "-"}</td>
+            <td class="p-2 text-center">
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${isDraft ? "bg-amber-100 text-amber-800" : "bg-emerald-100 text-emerald-800"}">
+                ${esc(r.Status)}
+              </span>
+            </td>
+            <td class="p-2 text-right whitespace-nowrap space-x-1" data-no-export="true">
+              ${isDraft && canPost
+                ? `<button onclick="postJournal('${esc(r.Journal_ID)}', this)" class="bg-emerald-600 hover:bg-emerald-700 text-white px-2 py-1 rounded text-[10px] font-semibold">Post</button>`
+                : ""}
+            </td>
+          </tr>
+        `;
+      }).join("") || `<tr><td colspan="9" class="p-4 text-center text-slate-400">Tiada rekod jurnal ditemui.</td></tr>`;
+    }
+
+    async function postJournal(journalId, btn) {
+      if (!confirm(`Poskan jurnal ${journalId} ke lejar muktamad?`)) return;
+      setBtnLoading(btn, true, "...");
+      try {
+        const res = await apiCall("POST_JOURNAL", { journal_id: journalId });
+        showToast(res.message || `Jurnal ${journalId} berjaya diposkan.`);
+        loadLedgerAndCoa();
+      } catch (err) {
+        showToast(err.message, true);
+        setBtnLoading(btn, false);
+      }
+    }
+
+    document.getElementById("journalForm").addEventListener("submit", async e => {
+      e.preventDefault();
+      const { dr, cr, diff } = calcTotals();
+      if (dr <= 0 || diff >= 0.005) {
+        return showToast("Jurnal tidak seimbang! Jumlah Debit dan Kredit mesti sama dan melebihi 0.", true);
+      }
+
+      const lines = [];
+      let allValid = true;
+      document.querySelectorAll(".j-line").forEach(row => {
+        const accInput = row.querySelector(".j-acc");
+        const code = accInput.value.trim();
+        const debit = Number(row.querySelector(".j-dr").value || 0);
+        const credit = Number(row.querySelector(".j-cr").value || 0);
+        if (!code && debit === 0 && credit === 0) return;
+        if (!validateAccountInput(accInput)) allValid = false;
+        lines.push({
+          account_code: code,
+          description: row.querySelector(".j-desc").value.trim() || document.getElementById("jDesc").value.trim(),
+          debit,
+          credit
+        });
+      });
+
+      if (!allValid) {
+        return showToast("Sila betulkan kod akaun yang ditandakan merah sebelum menyimpan.", true);
+      }
+      if (lines.length < 2) {
+        return showToast("Jurnal bergu memerlukan sekurang-kurangnya 2 baris akaun.", true);
+      }
+
+      const btn = document.getElementById("btnSaveJournal");
+      setBtnLoading(btn, true, "Menyimpan...");
+      try {
+        const res = await apiCall("CREATE_JOURNAL", {
+          branch_id: document.getElementById("jBranch").value,
+          date: document.getElementById("jDate").value,
+          reference: document.getElementById("jRef").value.trim(),
+          description: document.getElementById("jDesc").value.trim(),
+          lines
+        });
+        showToast(res.message || "Draf jurnal berjaya disimpan.");
+        e.target.reset();
+        document.getElementById("jDate").value = todayISO();
+        document.getElementById("jLines").innerHTML = "";
+        addJournalLine();
+        addJournalLine();
+        calcTotals();
+        loadLedgerAndCoa();
+      } catch (err) {
+        showToast(err.message, true);
+      } finally {
+        setBtnLoading(btn, false);
+      }
+    });
+
+    (function init() {
+      if (!loadSession({ requireAuth: true, requireMyAkaun: true })) return;
+      document.getElementById("jDate").value = todayISO();
+
+      const params = new URLSearchParams(window.location.search);
+      const acctFilter = params.get("account");
+      if (acctFilter) {
+        document.getElementById("fltSearch").value = acctFilter;
+        document.getElementById("fltStatus").value = "POSTED";
+      }
+
+      addJournalLine();
+      addJournalLine();
+      loadBranchesDropdown();
+      loadLedgerAndCoa();
+    })();
+  </script>
+</body>
+</html>

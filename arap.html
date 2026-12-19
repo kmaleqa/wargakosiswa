@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MyAkaun Pro — Invois AR &amp; Bil AP</title>
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#0f172a" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;700&display=swap" rel="stylesheet">
+</head>
+<body class="bg-slate-100 text-slate-800 min-h-screen font-sans">
+
+  <!-- TOP BAR -->
+<!-- TOP BAR (UNIFIED KOSISWA PURPLE THEME) -->
+  <header class="bg-purple-950 text-white shadow-md sticky top-0 z-30 no-print">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-3">
+        <div class="bg-white rounded-lg p-1 shadow shrink-0">
+          <svg viewBox="0 0 320 360" xmlns="http://www.w3.org/2000/svg" class="w-10 h-11 block">
+            <defs>
+              <g id="kosiswa-box-nav">
+                <polygon points="0,0 -60,60 0,120 0,0" fill="#007c9e" />
+                <polygon points="0,0 60,60 0,120 0,0" fill="#00a0d2" />
+                <polygon points="-60,60 0,120 0,192 -60,132" fill="#82cceb" />
+                <polygon points="60,60 0,120 0,192 60,132" fill="#e6f2fa" />
+                <polygon points="0,78 20,98 0,118 -20,98" fill="#ffffff" />
+              </g>
+            </defs>
+            <use href="#kosiswa-box-nav" transform="translate(160, 12) scale(1.04)" />
+            <use href="#kosiswa-box-nav" transform="translate(94, 125) scale(0.68)" />
+            <use href="#kosiswa-box-nav" transform="translate(226, 125) scale(0.68)" />
+            <text x="160" y="305"
+                  text-anchor="middle"
+                  font-family="'Montserrat', 'Arial Narrow', 'Segoe UI', Arial, sans-serif"
+                  font-size="56"
+                  font-weight="700"
+                  letter-spacing="1.5"
+                  fill="#682d7d">KOSISWA</text>
+            <text x="160" y="328"
+                  text-anchor="middle"
+                  font-family="'Montserrat', 'Segoe UI', 'Helvetica Neue', Arial, sans-serif"
+                  font-size="18.2"
+                  font-weight="300"
+                  letter-spacing="0.2"
+                  fill="#4a4a4a">Universiti Malaysia Terengganu</text>
+          </svg>
+        </div>
+        <div>
+          <h1 class="font-bold text-base leading-tight">MyAkaun Pro</h1>
+          <p id="userBadge" class="text-xs text-purple-200">Memuatkan sesi...</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <a href="dashboard.html" class="bg-slate-700 hover:bg-slate-600 text-white text-xs font-semibold px-3 py-2 rounded-lg transition">Portal Staf</a>
+        <button onclick="logout()" class="bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold px-3 py-2 rounded-lg transition">Log Keluar</button>
+      </div>
+    </div>
+
+    <!-- MULTI-PAGE MODULE NAV -->
+    <nav class="bg-purple-900 border-t border-purple-800">
+      <div class="max-w-7xl mx-auto px-4 flex overflow-x-auto gap-1 py-1.5 text-xs font-semibold">
+        <a href="myakaun.html" class="whitespace-nowrap px-3 py-1.5 rounded-md text-purple-100 hover:bg-purple-800 hover:text-white">Ringkasan &amp; Penyata</a>
+        <a href="journal.html" class="whitespace-nowrap px-3 py-1.5 rounded-md text-purple-100 hover:bg-purple-800 hover:text-white">Jurnal &amp; Lejar</a>
+        <a href="arap.html" class="whitespace-nowrap px-3 py-1.5 rounded-md text-purple-100 hover:bg-purple-800 hover:text-white">Invois AR &amp; Bil AP</a>
+        <a href="claims-budget.html" class="whitespace-nowrap px-3 py-1.5 rounded-md text-purple-100 hover:bg-purple-800 hover:text-white">Tuntutan &amp; Bajet</a>
+        <a href="akaun-admin.html" class="whitespace-nowrap px-3 py-1.5 rounded-md text-purple-100 hover:bg-purple-800 hover:text-white">COA, Audit &amp; Tetapan</a>
+      </div>
+    </nav>
+  </header>
+  <main class="max-w-7xl mx-auto px-4 py-6 space-y-5">
+    <div id="toast" class="hidden p-3 rounded-lg text-sm font-medium border"></div>
+
+    <!-- SUB-TABS -->
+    <div class="flex gap-2 text-xs font-semibold">
+      <button data-tab="secAr" class="atab-btn px-4 py-2 rounded-lg bg-slate-900 text-white">Invois Jualan (AR)</button>
+      <button data-tab="secAp" class="atab-btn px-4 py-2 rounded-lg bg-white border border-slate-300 text-slate-700">Bil Pembekal (AP)</button>
+    </div>
+
+    <!-- 1. INVOIS JUALAN (AR) -->
+    <section id="secAr" class="atab-panel space-y-5">
+      <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm space-y-4">
+        <div class="flex flex-wrap justify-between items-center gap-2 border-b border-slate-100 pb-3">
+          <div>
+            <h2 class="text-lg font-bold text-slate-900">Jana Invois Pelanggan (AR)</h2>
+            <p class="text-xs text-slate-500">Dilengkapi medan pilihan SST &amp; persediaan e-Invoice LHDN (MyInvois).</p>
+          </div>
+          <span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-sky-100 text-sky-900">Mod Pratonton HTML</span>
+        </div>
+
+        <form id="invForm" class="space-y-4 text-xs">
+          <div class="grid md:grid-cols-4 gap-3">
+            <div>
+              <label class="block font-semibold text-slate-600 mb-1">Nama Pelanggan / Organisasi</label>
+              <input id="invCust" required placeholder="cth: Fakulti Sains UMT" class="w-full border border-slate-300 rounded-lg p-2" />
+            </div>
+            <div>
+              <label class="block font-semibold text-slate-600 mb-1">Emel Pelanggan</label>
+              <input id="invEmail" type="email" placeholder="kewangan@umt.edu.my" class="w-full border border-slate-300 rounded-lg p-2" />
+            </div>
+            <div>
+              <label class="block font-semibold text-slate-600 mb-1">Tarikh Invois</label>
+              <input id="invDate" type="date" required class="w-full border border-slate-300 rounded-lg p-2" />
+            </div>
+            <div>
+              <label class="block font-semibold text-slate-600 mb-1">Tarikh Matang (Due Date)</label>
+              <input id="invDue" type="date" required class="w-full border border-slate-300 rounded-lg p-2" />
+            </div>
+          </div>
+
+          <!-- OPTIONAL LHDN e-INVOICE FIELDS -->
+          <details class="bg-slate-50 border border-slate-200 rounded-lg p-3">
+            <summary class="font-semibold text-slate-700 cursor-pointer">Maklumat e-Invoice LHDN (Pilihan)</summary>
+            <div class="grid md:grid-cols-3 gap-3 mt-3">
+              <div>
+                <label class="block font-semibold text-slate-600 mb-1">TIN (Tax Identification No.)</label>
+                <input id="invTin" placeholder="cth: C25845632020" class="w-full border border-slate-300 rounded-lg p-1.5 bg-white font-mono" />
+              </div>
+              <div>
+                <label class="block font-semibold text-slate-600 mb-1">BRN / No. IC</label>
+                <input id="invBrn" placeholder="cth: 202001012345" class="w-full border border-slate-300 rounded-lg p-1.5 bg-white font-mono" />
+              </div>
+              <div>
+                <label class="block font-semibold text-slate-600 mb-1">Kod MSIC</label>
+                <input id="invMsic" placeholder="cth: 47199" class="w-full border border-slate-300 rounded-lg p-1.5 bg-white font-mono" />
+              </div>
+            </div>
+          </details>
+
+          <!-- INVOICE LINES -->
+          <div class="space-y-2">
+            <div class="hidden md:grid grid-cols-12 gap-2 px-1 text-[11px] font-bold text-slate-500 uppercase">
+              <div class="col-span-5">Item / Perkhidmatan</div>
+              <div class="col-span-1 text-right">Kuantiti</div>
+              <div class="col-span-2 text-right">Harga Unit (RM)</div>
+              <div class="col-span-2">Kod SST</div>
+              <div class="col-span-1 text-right">Jumlah</div>
+              <div class="col-span-1 text-center">Padam</div>
+            </div>
+            <div id="invLines" class="space-y-2"></div>
+          </div>
+
+          <div class="flex flex-wrap justify-between items-center gap-3 pt-2 border-t border-slate-100">
+            <div class="flex gap-2">
+              <button type="button" onclick="addInvLine()" class="bg-slate-200 hover:bg-slate-300 text-slate-800 px-3 py-2 rounded-lg font-semibold">+ Tambah Item</button>
+              <button type="submit" class="bg-purple-900 hover:bg-purple-800 text-white px-5 py-2 rounded-lg font-semibold">Simpan &amp; Sedia Hantar PDF</button>
+            </div>
+            <div class="text-right space-y-0.5 text-xs">
+              <p class="text-slate-500">Subjumlah: <b id="invSub">RM 0.00</b> &nbsp;|&nbsp; SST: <b id="invTax">RM 0.00</b></p>
+              <p class="text-base font-bold text-slate-900">Jumlah Besar: <span id="invTotal">RM 0.00</span></p>
+            </div>
+          </div>
+        </form>
+      </div>
+
+      <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm space-y-3">
+        <div class="flex justify-between items-center">
+          <h3 class="font-bold text-sm">Senarai Invois Jualan (AR)</h3>
+          <button onclick="exportTableToCsv('tblAr', 'KOSISWA-Invois-AR.csv')" class="text-xs font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200 px-3 py-1 rounded-lg">Muat Turun CSV</button>
+        </div>
+        <div class="overflow-x-auto border border-slate-200 rounded-lg">
+          <table id="tblAr" class="w-full text-xs">
+            <thead class="bg-slate-100 text-slate-700">
+              <tr>
+                <th class="p-2 text-left">No. Invois</th>
+                <th class="p-2 text-left">Pelanggan</th>
+                <th class="p-2 text-left">Tarikh</th>
+                <th class="p-2 text-left">Matang</th>
+                <th class="p-2 text-right">Jumlah (RM)</th>
+                <th class="p-2 text-center">Status</th>
+                <th class="p-2 text-right" data-no-export="true">Tindakan</th>
+              </tr>
+            </thead>
+            <tbody id="arListBody" class="divide-y divide-slate-100">
+              <tr><td colspan="7" class="p-4 text-center text-slate-400">Invois yang disimpan akan dipaparkan di sini (tunggu sambungan backend).</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. BIL PEMBEKAL (AP) -->
+    <section id="secAp" class="hidden atab-panel space-y-5">
+      <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm space-y-4">
+        <div class="border-b border-slate-100 pb-3">
+          <h2 class="text-lg font-bold text-slate-900">Rekod Bil Pembekal (AP)</h2>
+          <p class="text-xs text-slate-500">Jejak bil belum bayar kepada pembekal dan tarikh akhir bayaran.</p>
+        </div>
+
+        <form id="billForm" class="grid md:grid-cols-3 gap-3 text-xs">
+          <div>
+            <label class="block font-semibold text-slate-600 mb-1">Nama Pembekal</label>
+            <input id="blVendor" required placeholder="cth: Syarikat ABC Sdn Bhd" class="w-full border border-slate-300 rounded-lg p-2" />
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-600 mb-1">No. Rujukan Bil</label>
+            <input id="blRef" required placeholder="cth: BILL-2026-089" class="w-full border border-slate-300 rounded-lg p-2" />
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-600 mb-1">Amaun (RM)</label>
+            <input id="blAmt" type="number" step="0.01" min="0.01" required class="w-full border border-slate-300 rounded-lg p-2 text-right" />
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-600 mb-1">Tarikh Bil</label>
+            <input id="blDate" type="date" required class="w-full border border-slate-300 rounded-lg p-2" />
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-600 mb-1">Tarikh Akhir Bayar</label>
+            <input id="blDue" type="date" required class="w-full border border-slate-300 rounded-lg p-2" />
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-600 mb-1">Kod SST</label>
+            <select id="blTax" class="w-full border border-slate-300 rounded-lg p-2 bg-white">
+              <option value="NONE">Tiada SST (0%)</option>
+              <option value="SV6">SV6 (6%)</option>
+              <option value="SV8">SV8 (8%)</option>
+              <option value="EXEMPT">Dikecualikan</option>
+            </select>
+          </div>
+          <div class="md:col-span-2">
+            <label class="block font-semibold text-slate-600 mb-1">Butiran</label>
+            <input id="blDesc" required placeholder="cth: Bekalan alat tulis kedai" class="w-full border border-slate-300 rounded-lg p-2" />
+          </div>
+          <div class="flex items-end">
+            <button type="submit" class="w-full bg-purple-900 hover:bg-purple-800 text-white font-semibold py-2 rounded-lg">Simpan Bil AP</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm space-y-3">
+        <div class="flex justify-between items-center">
+          <h3 class="font-bold text-sm">Senarai Bil Pembekal (AP)</h3>
+          <button onclick="exportTableToCsv('tblAp', 'KOSISWA-Bil-AP.csv')" class="text-xs font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200 px-3 py-1 rounded-lg">Muat Turun CSV</button>
+        </div>
+        <div class="overflow-x-auto border border-slate-200 rounded-lg">
+          <table id="tblAp" class="w-full text-xs">
+            <thead class="bg-slate-100 text-slate-700">
+              <tr>
+                <th class="p-2 text-left">Rujukan</th>
+                <th class="p-2 text-left">Pembekal</th>
+                <th class="p-2 text-left">Tarikh Bil</th>
+                <th class="p-2 text-left">Akhir Bayar</th>
+                <th class="p-2 text-right">Amaun (RM)</th>
+                <th class="p-2 text-center">Status</th>
+                <th class="p-2 text-right" data-no-export="true">Tindakan</th>
+              </tr>
+            </thead>
+            <tbody id="apListBody" class="divide-y divide-slate-100">
+              <tr><td colspan="7" class="p-4 text-center text-slate-400">Bil pembekal yang direkod akan dipaparkan di sini.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="kosiswa-core.js"></script>
+  <script>
+    const arPreview = [];
+    const apPreview = [];
+
+    document.querySelectorAll(".atab-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".atab-panel").forEach(p => p.classList.add("hidden"));
+        document.querySelectorAll(".atab-btn").forEach(b => {
+          b.className = "atab-btn px-4 py-2 rounded-lg bg-white border border-slate-300 text-slate-700";
+        });
+        document.getElementById(btn.dataset.tab).classList.remove("hidden");
+        btn.className = "atab-btn px-4 py-2 rounded-lg bg-slate-900 text-white";
+      });
+    });
+
+    function addInvLine() {
+      const div = document.createElement("div");
+      div.className = "inv-line grid grid-cols-1 md:grid-cols-12 gap-2 items-center";
+      div.innerHTML = `
+        <input placeholder="Perihalan item" required class="il-desc md:col-span-5 border border-slate-300 rounded-lg p-1.5" />
+        <input type="number" min="1" value="1" oninput="calcInv()" class="il-qty md:col-span-1 border border-slate-300 rounded-lg p-1.5 text-right" />
+        <input type="number" step="0.01" min="0" placeholder="0.00" oninput="calcInv()" class="il-price md:col-span-2 border border-slate-300 rounded-lg p-1.5 text-right" />
+        <select onchange="calcInv()" class="il-tax md:col-span-2 border border-slate-300 rounded-lg p-1.5 bg-white">
+          <option value="0">NONE (0%)</option>
+          <option value="0.06">SV6 (6%)</option>
+          <option value="0.08">SV8 (8%)</option>
+          <option value="0">EXEMPT (0%)</option>
+        </select>
+        <div class="il-total md:col-span-1 text-right font-semibold">0.00</div>
+        <button type="button" onclick="this.closest('.inv-line').remove(); calcInv();" class="md:col-span-1 text-rose-600 font-bold text-center">✕</button>
+      `;
+      document.getElementById("invLines").appendChild(div);
+    }
+
+    function calcInv() {
+      let sub = 0, tax = 0;
+      document.querySelectorAll(".inv-line").forEach(row => {
+        const qty = Number(row.querySelector(".il-qty").value || 0);
+        const price = Number(row.querySelector(".il-price").value || 0);
+        const rate = Number(row.querySelector(".il-tax").value || 0);
+        const lineSub = qty * price;
+        const lineTax = lineSub * rate;
+        sub += lineSub;
+        tax += lineTax;
+        row.querySelector(".il-total").textContent = fmtMoney(lineSub + lineTax);
+      });
+      document.getElementById("invSub").textContent = `RM ${fmtMoney(sub)}`;
+      document.getElementById("invTax").textContent = `RM ${fmtMoney(tax)}`;
+      document.getElementById("invTotal").textContent = `RM ${fmtMoney(sub + tax)}`;
+      return sub + tax;
+    }
+
+    document.getElementById("invForm").addEventListener("submit", e => {
+      e.preventDefault();
+      const total = calcInv();
+      if (total <= 0) return showToast("Jumlah invois mesti lebih besar daripada RM 0.00.", true);
+      arPreview.unshift({
+        id: `INV-${String(arPreview.length + 1).padStart(4, "0")}`,
+        cust: document.getElementById("invCust").value.trim(),
+        date: document.getElementById("invDate").value,
+        due: document.getElementById("invDue").value,
+        total,
+        status: "UNPAID"
+      });
+      document.getElementById("arListBody").innerHTML = arPreview.map(r => `
+        <tr>
+          <td class="p-2 font-mono font-bold">${esc(r.id)}</td>
+          <td class="p-2">${esc(r.cust)}</td>
+          <td class="p-2">${esc(r.date)}</td>
+          <td class="p-2">${esc(r.due)}</td>
+          <td class="p-2 text-right font-semibold">${fmtMoney(r.total)}</td>
+          <td class="p-2 text-center"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800">${esc(r.status)}</span></td>
+          <td class="p-2 text-right" data-no-export="true"><button onclick="showToast('Sedia hantar PDF apabila backend disambung.')" class="text-sky-700 font-semibold hover:underline">PDF</button></td>
+        </tr>
+      `).join("");
+      showToast("Pratonton: Invois AR disimpan sementara.");
+      e.target.reset();
+      document.getElementById("invDate").value = todayISO();
+      document.getElementById("invLines").innerHTML = "";
+      addInvLine();
+      calcInv();
+    });
+
+    document.getElementById("billForm").addEventListener("submit", e => {
+      e.preventDefault();
+      apPreview.unshift({
+        ref: document.getElementById("blRef").value.trim(),
+        vendor: document.getElementById("blVendor").value.trim(),
+        date: document.getElementById("blDate").value,
+        due: document.getElementById("blDue").value,
+        amt: Number(document.getElementById("blAmt").value || 0),
+        status: "UNPAID"
+      });
+      document.getElementById("apListBody").innerHTML = apPreview.map(r => `
+        <tr>
+          <td class="p-2 font-mono font-bold">${esc(r.ref)}</td>
+          <td class="p-2">${esc(r.vendor)}</td>
+          <td class="p-2">${esc(r.date)}</td>
+          <td class="p-2">${esc(r.due)}</td>
+          <td class="p-2 text-right font-semibold">${fmtMoney(r.amt)}</td>
+          <td class="p-2 text-center"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-100 text-rose-800">${esc(r.status)}</span></td>
+          <td class="p-2 text-right" data-no-export="true"><button onclick="showToast('Rekod bayaran AP sedia disambung ke backend.')" class="text-emerald-700 font-semibold hover:underline">Bayar</button></td>
+        </tr>
+      `).join("");
+      showToast("Pratonton: Bil AP disimpan sementara.");
+      e.target.reset();
+      document.getElementById("blDate").value = todayISO();
+    });
+
+    (function init() {
+      if (!loadSession({ requireAuth: true, requireMyAkaun: true })) return;
+      document.getElementById("invDate").value = todayISO();
+      document.getElementById("invDue").value = todayISO();
+      document.getElementById("blDate").value = todayISO();
+      document.getElementById("blDue").value = todayISO();
+      addInvLine();
+    })();
+  </script>
+</body>
+</html>

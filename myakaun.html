@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MyAkaun Pro — Penyata Kewangan</title>
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#581c87" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;700&display=swap" rel="stylesheet">
+  <style>
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #ffffff !important; }
+      .print-card { box-shadow: none !important; border: none !important; padding: 0 !important; }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen font-sans">
+
+  <!-- TOP BAR -->
+  <header class="bg-purple-950 text-white shadow-md sticky top-0 z-30 no-print">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-3">
+        <div class="bg-white rounded-lg p-1 shadow shrink-0">
+          <svg viewBox="0 0 320 360" xmlns="http://www.w3.org/2000/svg" class="w-10 h-11 block">
+            <defs>
+              <g id="kosiswa-box-nav">
+                <polygon points="0,0 -60,60 0,120 0,0" fill="#007c9e" />
+                <polygon points="0,0 60,60 0,120 0,0" fill="#00a0d2" />
+                <polygon points="-60,60 0,120 0,192 -60,132" fill="#82cceb" />
+                <polygon points="60,60 0,120 0,192 60,132" fill="#e6f2fa" />
+                <polygon points="0,78 20,98 0,118 -20,98" fill="#ffffff" />
+              </g>
+            </defs>
+            <use href="#kosiswa-box-nav" transform="translate(160, 12) scale(1.04)" />
+            <use href="#kosiswa-box-nav" transform="translate(94, 125) scale(0.68)" />
+            <use href="#kosiswa-box-nav" transform="translate(226, 125) scale(0.68)" />
+            <text x="160" y="305"
+                  text-anchor="middle"
+                  font-family="'Montserrat', 'Arial Narrow', 'Segoe UI', Arial, sans-serif"
+                  font-size="56"
+                  font-weight="700"
+                  letter-spacing="1.5"
+                  fill="#682d7d">KOSISWA</text>
+            <text x="160" y="328"
+                  text-anchor="middle"
+                  font-family="'Montserrat', 'Segoe UI', 'Helvetica Neue', Arial, sans-serif"
+                  font-size="18.2"
+                  font-weight="300"
+                  letter-spacing="0.2"
+                  fill="#4a4a4a">Universiti Malaysia Terengganu</text>
+          </svg>
+        </div>
+        <div>
+          <h1 class="font-bold text-base leading-tight">MyAkaun Pro</h1>
+          <p id="userBadge" class="text-xs text-purple-200">Memuatkan sesi...</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <select id="globalBranchFilter" onchange="loadStatements()" class="bg-purple-900 border border-purple-700 text-white text-xs rounded-lg px-2.5 py-2 font-semibold"></select>
+        <a href="dashboard.html" class="bg-slate-700 hover:bg-slate-600 text-white text-xs font-semibold px-3 py-2 rounded-lg">Portal Staf</a>
+        <button onclick="logout()" class="bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold px-3 py-2 rounded-lg">Log Keluar</button>
+      </div>
+    </div>
+
+    <!-- MULTI-PAGE MODULE NAV -->
+    <nav class="bg-purple-900 border-t border-purple-800">
+      <div class="max-w-7xl mx-auto px-4 flex overflow-x-auto gap-1 py-1.5 text-xs font-semibold">
+        <a href="myakaun.html" class="whitespace-nowrap px-3 py-1.5 rounded-md bg-sky-600 text-white">Ringkasan &amp; Penyata</a>
+        <a href="journal.html" class="whitespace-nowrap px-3 py-1.5 rounded-md text-purple-100 hover:bg-purple-800 hover:text-white">Jurnal &amp; Lejar</a>
+        <a href="arap.html" class="whitespace-nowrap px-3 py-1.5 rounded-md text-purple-100 hover:bg-purple-800 hover:text-white">Invois AR &amp; Bil AP</a>
+        <a href="claims-budget.html" class="whitespace-nowrap px-3 py-1.5 rounded-md text-purple-100 hover:bg-purple-800 hover:text-white">Tuntutan &amp; Bajet</a>
+        <a href="akaun-admin.html" class="whitespace-nowrap px-3 py-1.5 rounded-md text-purple-100 hover:bg-purple-800 hover:text-white">COA, Audit &amp; Tetapan</a>
+      </div>
+    </nav>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 py-6 space-y-5">
+    <div id="toast" class="hidden no-print p-3 rounded-lg text-sm font-medium border"></div>
+
+    <!-- PENYATA KEWANGAN -->
+    <section class="space-y-5">
+      <div class="flex flex-wrap justify-between items-center gap-2 no-print">
+        <p class="text-xs text-slate-500">Semua penyata dikira terus daripada jurnal berstatus <b>POSTED</b>.</p>
+        <div class="flex gap-2">
+          <button id="btnReloadStmt" onclick="loadStatements()" class="bg-purple-900 hover:bg-purple-800 disabled:opacity-60 text-white text-xs font-semibold px-4 py-2 rounded-lg">Jana Semula</button>
+          <button onclick="window.print()" class="bg-sky-600 hover:bg-sky-700 text-white text-xs font-semibold px-4 py-2 rounded-lg">Cetak / Simpan PDF</button>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-6 print-card space-y-6">
+        <!-- OFFICIAL KOSISWA UMT LETTERHEAD (LOGO ACROSS) -->
+        <div class="flex items-center gap-4 border-b-2 border-purple-900 pb-4">
+          <svg viewBox="0 0 320 360" xmlns="http://www.w3.org/2000/svg" class="w-24 h-28 shrink-0 block">
+            <defs>
+              <g id="kosiswa-box-print">
+                <polygon points="0,0 -60,60 0,120 0,0" fill="#007c9e" />
+                <polygon points="0,0 60,60 0,120 0,0" fill="#00a0d2" />
+                <polygon points="-60,60 0,120 0,192 -60,132" fill="#82cceb" />
+                <polygon points="60,60 0,120 0,192 60,132" fill="#e6f2fa" />
+                <polygon points="0,78 20,98 0,118 -20,98" fill="#ffffff" />
+              </g>
+            </defs>
+            <use href="#kosiswa-box-print" transform="translate(160, 12) scale(1.04)" />
+            <use href="#kosiswa-box-print" transform="translate(94, 125) scale(0.68)" />
+            <use href="#kosiswa-box-print" transform="translate(226, 125) scale(0.68)" />
+            <text x="160" y="305"
+                  text-anchor="middle"
+                  font-family="'Montserrat', 'Arial Narrow', 'Segoe UI', Arial, sans-serif"
+                  font-size="56"
+                  font-weight="700"
+                  letter-spacing="1.5"
+                  fill="#682d7d">KOSISWA</text>
+            <text x="160" y="328"
+                  text-anchor="middle"
+                  font-family="'Montserrat', 'Segoe UI', 'Helvetica Neue', Arial, sans-serif"
+                  font-size="18.2"
+                  font-weight="300"
+                  letter-spacing="0.2"
+                  fill="#4a4a4a">Universiti Malaysia Terengganu</text>
+          </svg>
+          <div>
+            <h2 class="text-lg font-extrabold text-purple-950">KOPERASI MAHASISWA UNIVERSITI MALAYSIA TERENGGANU BERHAD</h2>
+            <p class="text-xs text-slate-600">Penyata Kewangan Rasmi • Jenis Penyata: <b id="stmtScopeLabel">-</b></p>
+            <p class="text-[11px] text-slate-500">Tarikh Cetakan: <span id="stmtPrintDate"></span></p>
+          </div>
+        </div>
+
+        <!-- SUMMARY CARDS -->
+        <div class="grid md:grid-cols-3 gap-4">
+          <div class="border border-slate-200 rounded-lg p-4 bg-slate-50">
+            <h3 class="text-xs font-bold uppercase text-purple-900 mb-2">Penyata Untung Rugi (P&amp;L)</h3>
+            <div class="space-y-1 text-xs">
+              <div class="flex justify-between"><span>Jumlah Hasil:</span><b id="plRev">RM 0.00</b></div>
+              <div class="flex justify-between"><span>Jumlah Belanja:</span><b id="plExp">RM 0.00</b></div>
+              <div class="flex justify-between border-t pt-1 text-sm"><span>Untung Bersih:</span><b id="plNet" class="text-emerald-700">RM 0.00</b></div>
+            </div>
+          </div>
+
+          <div class="border border-slate-200 rounded-lg p-4 bg-slate-50">
+            <h3 class="text-xs font-bold uppercase text-purple-900 mb-2">Kunci Kira-Kira (Balance Sheet)</h3>
+            <div class="space-y-1 text-xs">
+              <div class="flex justify-between"><span>Jumlah Aset:</span><b id="bsAsset">RM 0.00</b></div>
+              <div class="flex justify-between"><span>Jumlah Liabiliti:</span><b id="bsLiab">RM 0.00</b></div>
+              <div class="flex justify-between border-t pt-1 text-sm"><span>Ekuiti + Untung:</span><b id="bsEq">RM 0.00</b></div>
+            </div>
+          </div>
+
+          <div class="border border-slate-200 rounded-lg p-4 bg-slate-50">
+            <h3 class="text-xs font-bold uppercase text-purple-900 mb-2">Penyata Aliran Tunai (Cash Flow)</h3>
+            <div class="space-y-1 text-xs">
+              <div class="flex justify-between"><span>Aliran Masuk:</span><b id="cfIn">RM 0.00</b></div>
+              <div class="flex justify-between"><span>Aliran Keluar:</span><b id="cfOut">RM 0.00</b></div>
+              <div class="flex justify-between border-t pt-1 text-sm"><span>Perubahan Tunai:</span><b id="cfNet">RM 0.00</b></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- TRIAL BALANCE -->
+        <div>
+          <h3 class="text-sm font-bold text-slate-800 mb-2">Imbangan Duga (Trial Balance)</h3>
+          <div class="overflow-x-auto border border-slate-200 rounded-lg">
+            <table class="w-full text-xs">
+              <thead class="bg-purple-900 text-white">
+                <tr>
+                  <th class="p-2 text-left">Kod</th>
+                  <th class="p-2 text-left">Nama Akaun</th>
+                  <th class="p-2 text-left">Jenis</th>
+                  <th class="p-2 text-right">Debit (RM)</th>
+                  <th class="p-2 text-right">Kredit (RM)</th>
+                </tr>
+              </thead>
+              <tbody id="tbBody" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- AGING SCHEDULE -->
+        <div>
+          <h3 class="text-sm font-bold text-slate-800 mb-2">Jadual Usia Hutang (AR &amp; AP Aging)</h3>
+          <div class="grid md:grid-cols-2 gap-4 text-xs">
+            <div class="border border-slate-200 rounded-lg p-3">
+              <p class="font-bold text-purple-900 mb-1">Akaun Belum Terima (AR)</p>
+              <p>Semasa: <b id="arCur">0.00</b> | 1-30h: <b id="ar0">0.00</b> | 31-60h: <b id="ar31">0.00</b> | 61-90h: <b id="ar61">0.00</b> | &gt;90h: <b id="ar90">0.00</b></p>
+            </div>
+            <div class="border border-slate-200 rounded-lg p-3">
+              <p class="font-bold text-purple-900 mb-1">Akaun Belum Bayar (AP)</p>
+              <p>Semasa: <b id="apCur">0.00</b> | 1-30h: <b id="ap0">0.00</b> | 31-60h: <b id="ap31">0.00</b> | 61-90h: <b id="ap61">0.00</b> | &gt;90h: <b id="ap90">0.00</b></p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="kosiswa-core.js"></script>
+  <script>
+    function getSelectedBranch() {
+      return document.getElementById("globalBranchFilter").value || session.user.Branch_ID || "ALL";
+    }
+
+    async function loadBranchFilter() {
+      const sel = document.getElementById("globalBranchFilter");
+      const role = String(session.user?.Role || "").toUpperCase();
+      const myAkaunRole = String(session.permissions?.myAkaunRole || "").toUpperCase();
+      const isHq = ["PENGERUSI", "PENGURUS", "PENGURUS_KEWANGAN"].includes(role) ||
+                   session.user?.Branch_ID === "ALL" ||
+                   session.user?.Branch_ID === "HQ" ||
+                   myAkaunRole === "ADMIN";
+
+      try {
+        const branches = await apiCall("GET_BRANCHES");
+        if (isHq) {
+          sel.innerHTML = `<option value="ALL">ALL — Konsolidasi</option>` +
+            (branches || []).map(b => `<option value="${esc(b.Branch_ID)}">${esc(b.Branch_ID)} — ${esc(b.Branch_Name)}</option>`).join("");
+        } else {
+          sel.innerHTML = `<option value="${esc(session.user.Branch_ID)}">${esc(session.user.Branch_ID)}</option>`;
+        }
+      } catch (e) {
+        sel.innerHTML = `<option value="${esc(session.user.Branch_ID)}">${esc(session.user.Branch_ID)}</option>`;
+      }
+    }
+
+    async function loadStatements() {
+      const btn = document.getElementById("btnReloadStmt");
+      setBtnLoading(btn, true, "Menjana...");
+      try {
+        const branch_id = getSelectedBranch();
+        document.getElementById("stmtPrintDate").textContent = new Date().toLocaleString("ms-MY");
+
+        const st = await apiCall("GET_FINANCIAL_STATEMENTS", { branch_id });
+        document.getElementById("stmtScopeLabel").textContent = st.scope;
+        document.getElementById("plRev").textContent = "RM " + fmtMoney(st.profitAndLoss.totalRevenue);
+        document.getElementById("plExp").textContent = "RM " + fmtMoney(st.profitAndLoss.totalExpense);
+        document.getElementById("plNet").textContent = "RM " + fmtMoney(st.profitAndLoss.netProfit);
+        document.getElementById("bsAsset").textContent = "RM " + fmtMoney(st.balanceSheet.totalAssets);
+        document.getElementById("bsLiab").textContent = "RM " + fmtMoney(st.balanceSheet.totalLiabilities);
+        document.getElementById("bsEq").textContent = "RM " + fmtMoney(st.balanceSheet.totalEquityWithProfit);
+
+        document.getElementById("tbBody").innerHTML = (st.trialBalance || []).map(r => `
+          <tr>
+            <td class="p-2 font-mono">${esc(r.code)}</td>
+            <td class="p-2">${esc(r.name)}</td>
+            <td class="p-2">${esc(r.type)}</td>
+            <td class="p-2 text-right">${fmtMoney(r.debit)}</td>
+            <td class="p-2 text-right">${fmtMoney(r.credit)}</td>
+          </tr>
+        `).join("") || `<tr><td colspan="5" class="p-3 text-center text-slate-400">Tiada transaksi POSTED.</td></tr>`;
+
+        const cf = await apiCall("GET_CASH_FLOW", { branch_id });
+        document.getElementById("cfIn").textContent = "RM " + fmtMoney(cf.inflow);
+        document.getElementById("cfOut").textContent = "RM " + fmtMoney(cf.outflow);
+        document.getElementById("cfNet").textContent = "RM " + fmtMoney(cf.netCashFlow);
+
+        const ag = await apiCall("GET_AGING_SCHEDULE", { branch_id });
+        document.getElementById("arCur").textContent = fmtMoney(ag.ar.buckets.current);
+        document.getElementById("ar0").textContent = fmtMoney(ag.ar.buckets.d1_30);
+        document.getElementById("ar31").textContent = fmtMoney(ag.ar.buckets.d31_60);
+        document.getElementById("ar61").textContent = fmtMoney(ag.ar.buckets.d61_90);
+        document.getElementById("ar90").textContent = fmtMoney(ag.ar.buckets.d90_plus);
+
+        document.getElementById("apCur").textContent = fmtMoney(ag.ap.buckets.current);
+        document.getElementById("ap0").textContent = fmtMoney(ag.ap.buckets.d1_30);
+        document.getElementById("ap31").textContent = fmtMoney(ag.ap.buckets.d31_60);
+        document.getElementById("ap61").textContent = fmtMoney(ag.ap.buckets.d61_90);
+        document.getElementById("ap90").textContent = fmtMoney(ag.ap.buckets.d90_plus);
+      } catch (err) {
+        showToast(err.message, true);
+      } finally {
+        setBtnLoading(btn, false);
+      }
+    }
+
+    (async function init() {
+      if (!loadSession({ requireAuth: true, requireMyAkaun: true })) return;
+      await loadBranchFilter();
+      loadStatements();
+    })();
+  </script>
+</body>
+</html>
