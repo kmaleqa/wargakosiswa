@@ -228,6 +228,8 @@
   </div>
 
   <script>
+    let currentTempUserId = "";
+
     function showError(msg) {
       const el = document.getElementById("errorBox");
       el.textContent = msg;
@@ -239,11 +241,11 @@
     }
 
     function showForceChangeStep(currentUserId) {
+      currentTempUserId = currentUserId || "";
       document.getElementById("loginForm").classList.add("hidden");
       document.getElementById("forceChangeForm").classList.remove("hidden");
-      if (currentUserId) {
-        document.getElementById("newUserId").value = currentUserId;
-      }
+      document.getElementById("newUserId").value = "";
+      document.getElementById("newUserId").focus();
     }
 
     (function checkExistingSession() {
@@ -299,6 +301,11 @@
       const newUserId = document.getElementById("newUserId").value.trim();
       const newPassword = document.getElementById("newPassword").value;
       const confirmPassword = document.getElementById("confirmPassword").value;
+
+      if (currentTempUserId && newUserId.toLowerCase() === currentTempUserId.toLowerCase()) {
+        showError("Sila pilih ID pengguna baharu yang berbeza daripada ID sementara.");
+        return;
+      }
 
       if (newPassword !== confirmPassword) {
         showError("Kata laluan baharu dan pengesahan tidak sepadan.");
