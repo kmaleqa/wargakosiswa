@@ -62,18 +62,18 @@
       <div class="flex items-center gap-2">
         <select id="globalBranchFilter" onchange="loadStatements()" class="bg-purple-900 border border-purple-700 text-white text-xs rounded-lg px-2.5 py-2 font-semibold"></select>
         <a href="dashboard.html" class="bg-slate-700 hover:bg-slate-600 text-white text-xs font-semibold px-3 py-2 rounded-lg">Portal Staf</a>
-        <button onclick="logout()" class="bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold px-3 py-2 rounded-lg">Log Keluar</button>
+        <button onclick="logoutUser()" class="bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold px-3 py-2 rounded-lg">Log Keluar</button>
       </div>
     </div>
 
-    <!-- MULTI-PAGE MODULE NAV -->
+    <!-- MULTI-PAGE MODULE NAV (PBAC ENFORCED, CLAIMS REMOVED) -->
     <nav class="bg-purple-900 border-t border-purple-800">
       <div class="max-w-7xl mx-auto px-4 flex overflow-x-auto gap-1 py-1.5 text-xs font-semibold">
-        <a href="myakaun.html" class="whitespace-nowrap px-3 py-1.5 rounded-md bg-sky-600 text-white">Ringkasan &amp; Penyata</a>
-        <a href="journal.html" class="whitespace-nowrap px-3 py-1.5 rounded-md text-purple-100 hover:bg-purple-800 hover:text-white">Jurnal &amp; Lejar</a>
-        <a href="arap.html" class="whitespace-nowrap px-3 py-1.5 rounded-md text-purple-100 hover:bg-purple-800 hover:text-white">Invois AR &amp; Bil AP</a>
-        <a href="claims-budget.html" class="whitespace-nowrap px-3 py-1.5 rounded-md text-purple-100 hover:bg-purple-800 hover:text-white">Tuntutan &amp; Bajet</a>
-        <a href="akaun-admin.html" class="whitespace-nowrap px-3 py-1.5 rounded-md text-purple-100 hover:bg-purple-800 hover:text-white">COA, Audit &amp; Tetapan</a>
+        <a href="myakaun.html" data-nav-module="REPORTS" class="whitespace-nowrap px-3 py-1.5 rounded-md bg-sky-600 text-white">Ringkasan &amp; Penyata</a>
+        <a href="journal.html" data-nav-module="JOURNAL" class="whitespace-nowrap px-3 py-1.5 rounded-md text-purple-100 hover:bg-purple-800 hover:text-white">Jurnal &amp; Lejar</a>
+        <a href="arap.html" data-nav-module="ARAP" class="whitespace-nowrap px-3 py-1.5 rounded-md text-purple-100 hover:bg-purple-800 hover:text-white">Invois AR &amp; Bil AP</a>
+        <a href="budget.html" data-nav-module="BUDGETS" class="whitespace-nowrap px-3 py-1.5 rounded-md text-purple-100 hover:bg-purple-800 hover:text-white">Bajet &amp; Varians</a>
+        <a href="akaun-admin.html" data-nav-module="ADMIN" class="whitespace-nowrap px-3 py-1.5 rounded-md text-purple-100 hover:bg-purple-800 hover:text-white">COA, Audit &amp; Tetapan</a>
       </div>
     </nav>
   </header>
@@ -85,8 +85,10 @@
     <section class="space-y-5">
       <div class="flex flex-wrap justify-between items-center gap-2 no-print">
         <p class="text-xs text-slate-500">Semua penyata dikira terus daripada jurnal berstatus <b>POSTED</b>.</p>
-        <div class="flex gap-2">
+        <div class="flex flex-wrap items-center gap-2">
+          <input id="stmtAsOfDate" type="date" onchange="loadStatements()" class="bg-white border border-slate-300 text-slate-700 text-xs rounded-lg px-2.5 py-2 font-semibold" />
           <button id="btnReloadStmt" onclick="loadStatements()" class="bg-purple-900 hover:bg-purple-800 disabled:opacity-60 text-white text-xs font-semibold px-4 py-2 rounded-lg">Jana Semula</button>
+          <button onclick="exportTableToCSV('tbTable', 'imbangan-duga-kosiswa.csv')" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold px-4 py-2 rounded-lg">Eksport CSV</button>
           <button onclick="window.print()" class="bg-sky-600 hover:bg-sky-700 text-white text-xs font-semibold px-4 py-2 rounded-lg">Cetak / Simpan PDF</button>
         </div>
       </div>
@@ -163,7 +165,7 @@
         <div>
           <h3 class="text-sm font-bold text-slate-800 mb-2">Imbangan Duga (Trial Balance)</h3>
           <div class="overflow-x-auto border border-slate-200 rounded-lg">
-            <table class="w-full text-xs">
+            <table id="tbTable" class="w-full text-xs">
               <thead class="bg-purple-900 text-white">
                 <tr>
                   <th class="p-2 text-left">Kod</th>
@@ -198,85 +200,107 @@
 
   <script src="kosiswa-core.js"></script>
   <script>
-    function getSelectedBranch() {
-      return document.getElementById("globalBranchFilter").value || session.user.Branch_ID || "ALL";
+    let currentUser = null;
+
+    function esc(str) {
+      return String(str ?? "").replace(/[&<>"']/g, m => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[m]));
     }
 
-    async function loadBranchFilter() {
-      const sel = document.getElementById("globalBranchFilter");
-      const role = String(session.user?.Role || "").toUpperCase();
-      const myAkaunRole = String(session.permissions?.myAkaunRole || "").toUpperCase();
-      const isHq = ["PENGERUSI", "PENGURUS", "PENGURUS_KEWANGAN"].includes(role) ||
-                   session.user?.Branch_ID === "ALL" ||
-                   session.user?.Branch_ID === "HQ" ||
-                   myAkaunRole === "ADMIN";
+    function showBanner(msg, isError = false) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.className = "no-print p-3 rounded-lg text-sm font-medium border " + (
+        isError ? "bg-rose-50 text-rose-800 border-rose-200" : "bg-emerald-50 text-emerald-800 border-emerald-200"
+      );
+      el.classList.remove("hidden");
+      setTimeout(() => el.classList.add("hidden"), 4500);
+    }
 
-      try {
-        const branches = await apiCall("GET_BRANCHES");
-        if (isHq) {
-          sel.innerHTML = `<option value="ALL">ALL — Konsolidasi</option>` +
-            (branches || []).map(b => `<option value="${esc(b.Branch_ID)}">${esc(b.Branch_ID)} — ${esc(b.Branch_Name)}</option>`).join("");
-        } else {
-          sel.innerHTML = `<option value="${esc(session.user.Branch_ID)}">${esc(session.user.Branch_ID)}</option>`;
-        }
-      } catch (e) {
-        sel.innerHTML = `<option value="${esc(session.user.Branch_ID)}">${esc(session.user.Branch_ID)}</option>`;
-      }
+    function fmtNum(n) {
+      return (Number(n) || 0).toLocaleString("en-MY", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function getSelectedBranch() {
+      return document.getElementById("globalBranchFilter").value || "ALL";
     }
 
     async function loadStatements() {
       const btn = document.getElementById("btnReloadStmt");
-      setBtnLoading(btn, true, "Menjana...");
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = "Menjana...";
+      }
       try {
-        const branch_id = getSelectedBranch();
+        const branchId = getSelectedBranch();
+        const asOfDate = document.getElementById("stmtAsOfDate").value || "";
         document.getElementById("stmtPrintDate").textContent = new Date().toLocaleString("ms-MY");
+        document.getElementById("stmtScopeLabel").textContent = branchId + (asOfDate ? ` (Sehingga ${asOfDate})` : "");
 
-        const st = await apiCall("GET_FINANCIAL_STATEMENTS", { branch_id });
-        document.getElementById("stmtScopeLabel").textContent = st.scope;
-        document.getElementById("plRev").textContent = "RM " + fmtMoney(st.profitAndLoss.totalRevenue);
-        document.getElementById("plExp").textContent = "RM " + fmtMoney(st.profitAndLoss.totalExpense);
-        document.getElementById("plNet").textContent = "RM " + fmtMoney(st.profitAndLoss.netProfit);
-        document.getElementById("bsAsset").textContent = "RM " + fmtMoney(st.balanceSheet.totalAssets);
-        document.getElementById("bsLiab").textContent = "RM " + fmtMoney(st.balanceSheet.totalLiabilities);
-        document.getElementById("bsEq").textContent = "RM " + fmtMoney(st.balanceSheet.totalEquityWithProfit);
+        const [tbRes, plRes, bsRes, cfRes] = await Promise.all([
+          apiCall("getTrialBalance", { branchId, asOfDate }),
+          apiCall("getProfitAndLoss", { branchId, asOfDate }),
+          apiCall("getBalanceSheet", { branchId, asOfDate }),
+          apiCall("getCashFlow", { branchId, asOfDate })
+        ]);
 
-        document.getElementById("tbBody").innerHTML = (st.trialBalance || []).map(r => `
-          <tr>
-            <td class="p-2 font-mono">${esc(r.code)}</td>
-            <td class="p-2">${esc(r.name)}</td>
-            <td class="p-2">${esc(r.type)}</td>
-            <td class="p-2 text-right">${fmtMoney(r.debit)}</td>
-            <td class="p-2 text-right">${fmtMoney(r.credit)}</td>
-          </tr>
-        `).join("") || `<tr><td colspan="5" class="p-3 text-center text-slate-400">Tiada transaksi POSTED.</td></tr>`;
+        // Profit & Loss
+        if (plRes.ok) {
+          document.getElementById("plRev").textContent = formatMYR(plRes.totalRevenue || 0);
+          document.getElementById("plExp").textContent = formatMYR(plRes.totalExpense || 0);
+          const net = Number(plRes.netProfit || 0);
+          const netEl = document.getElementById("plNet");
+          netEl.textContent = formatMYR(net);
+          netEl.className = net >= 0 ? "text-emerald-700" : "text-rose-700";
+        }
 
-        const cf = await apiCall("GET_CASH_FLOW", { branch_id });
-        document.getElementById("cfIn").textContent = "RM " + fmtMoney(cf.inflow);
-        document.getElementById("cfOut").textContent = "RM " + fmtMoney(cf.outflow);
-        document.getElementById("cfNet").textContent = "RM " + fmtMoney(cf.netCashFlow);
+        // Balance Sheet
+        if (bsRes.ok) {
+          document.getElementById("bsAsset").textContent = formatMYR(bsRes.totalAssets || 0);
+          document.getElementById("bsLiab").textContent = formatMYR(bsRes.totalLiabilities || 0);
+          document.getElementById("bsEq").textContent = formatMYR(bsRes.totalEquityWithProfit ?? bsRes.totalEquity ?? 0);
+        }
 
-        const ag = await apiCall("GET_AGING_SCHEDULE", { branch_id });
-        document.getElementById("arCur").textContent = fmtMoney(ag.ar.buckets.current);
-        document.getElementById("ar0").textContent = fmtMoney(ag.ar.buckets.d1_30);
-        document.getElementById("ar31").textContent = fmtMoney(ag.ar.buckets.d31_60);
-        document.getElementById("ar61").textContent = fmtMoney(ag.ar.buckets.d61_90);
-        document.getElementById("ar90").textContent = fmtMoney(ag.ar.buckets.d90_plus);
+        // Cash Flow
+        if (cfRes.ok) {
+          document.getElementById("cfIn").textContent = formatMYR(cfRes.inflow || 0);
+          document.getElementById("cfOut").textContent = formatMYR(cfRes.outflow || 0);
+          document.getElementById("cfNet").textContent = formatMYR(cfRes.netCashFlow || 0);
+        }
 
-        document.getElementById("apCur").textContent = fmtMoney(ag.ap.buckets.current);
-        document.getElementById("ap0").textContent = fmtMoney(ag.ap.buckets.d1_30);
-        document.getElementById("ap31").textContent = fmtMoney(ag.ap.buckets.d31_60);
-        document.getElementById("ap61").textContent = fmtMoney(ag.ap.buckets.d61_90);
-        document.getElementById("ap90").textContent = fmtMoney(ag.ap.buckets.d90_plus);
+        // Trial Balance
+        if (tbRes.ok) {
+          const rows = tbRes.rows || tbRes.trialBalance || [];
+          document.getElementById("tbBody").innerHTML = rows.map(r => `
+            <tr>
+              <td class="p-2 font-mono">${esc(r.code || r.accountCode)}</td>
+              <td class="p-2">${esc(r.name || r.accountName)}</td>
+              <td class="p-2">${esc(r.type || r.accountType)}</td>
+              <td class="p-2 text-right">${fmtNum(r.debit)}</td>
+              <td class="p-2 text-right">${fmtNum(r.credit)}</td>
+            </tr>
+          `).join("") || `<tr><td colspan="5" class="p-3 text-center text-slate-400">Tiada transaksi POSTED.</td></tr>`;
+        }
       } catch (err) {
-        showToast(err.message, true);
+        showBanner(err.message || "Gagal menjana penyata kewangan.", true);
       } finally {
-        setBtnLoading(btn, false);
+        if (btn) {
+          btn.disabled = false;
+          btn.textContent = "Jana Semula";
+        }
       }
     }
 
     (async function init() {
-      if (!loadSession({ requireAuth: true, requireMyAkaun: true })) return;
-      await loadBranchFilter();
+      currentUser = enforcePageAccess("REPORTS");
+      if (!currentUser) return;
+
+      const scope = (currentUser.branchScope || ["ALL"]).join(",");
+      document.getElementById("userBadge").textContent = `${currentUser.fullName || currentUser.userId} • ${currentUser.isSuperAdmin ? "Super Admin" : (currentUser.roleLabel || "Staff")} (${scope})`;
+      document.getElementById("stmtAsOfDate").value = new Date().toISOString().split("T")[0];
+
+      await populateBranchFilter("globalBranchFilter", true);
       loadStatements();
     })();
   </script>
