@@ -82,6 +82,7 @@
       <button id="tabBtnJournal" data-tab="secJournal" class="hidden tab-btn whitespace-nowrap shrink-0 px-4 py-2 rounded-lg text-sm font-semibold bg-white border border-slate-300 text-slate-700">Jurnal Cawangan</button>
       <button id="tabBtnAdmin" data-tab="secAdmin" class="hidden tab-btn whitespace-nowrap shrink-0 px-4 py-2 rounded-lg text-sm font-semibold bg-white border border-slate-300 text-slate-700">Pentadbiran</button>
       <button id="tabBtnProfiles" data-tab="secProfiles" class="hidden tab-btn whitespace-nowrap shrink-0 px-4 py-2 rounded-lg text-sm font-semibold bg-white border border-slate-300 text-slate-700">Profil & Akses</button>
+      <button id="tabBtnPassword" data-tab="secPassword" class="tab-btn whitespace-nowrap shrink-0 px-4 py-2 rounded-lg text-sm font-semibold bg-white border border-slate-300 text-slate-700">Tukar Kata Laluan</button>
     </div>
 
     <!-- 1. KEHADIRAN (CAMERA QR ONLY) -->
@@ -384,7 +385,7 @@
               </div>
               <div>
                 <label class="block text-xs font-semibold text-slate-600 mb-1">Kata Laluan Awal / Baharu</label>
-                <input id="pfPassword" type="password" placeholder="Kosongkan jika tidak tukar" class="w-full border border-slate-300 rounded-lg p-2" />
+                <input id="pfPassword" type="password" minlength="8" placeholder="Min. 8 aksara (kosongkan jika tidak tukar)" class="w-full border border-slate-300 rounded-lg p-2" />
               </div>
               <div>
                 <label class="block text-xs font-semibold text-slate-600 mb-1">Branch Scope (cth: ALL atau SS,SP)</label>
@@ -510,6 +511,32 @@
       </div>
     </section>
 
+    <!-- 7. TUKAR KATA LALUAN (STAF) -->
+    <section id="secPassword" class="hidden tab-panel space-y-4">
+      <div class="max-w-md bg-white rounded-xl shadow-sm border border-slate-200 p-5">
+        <h2 class="text-lg font-bold text-slate-800 mb-1">Tukar Kata Laluan Saya</h2>
+        <p class="text-xs text-slate-500 mb-4">Gunakan minimum 8 aksara. Kata laluan baharu mesti berbeza daripada kata laluan semasa.</p>
+
+        <form id="changePasswordForm" class="space-y-3 text-sm">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Kata Laluan Semasa</label>
+            <input id="cpCurrent" type="password" required autocomplete="current-password" class="w-full border border-slate-300 rounded-lg p-2" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Kata Laluan Baharu</label>
+            <input id="cpNew" type="password" required minlength="8" autocomplete="new-password" class="w-full border border-slate-300 rounded-lg p-2" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Sahkan Kata Laluan Baharu</label>
+            <input id="cpConfirm" type="password" required minlength="8" autocomplete="new-password" class="w-full border border-slate-300 rounded-lg p-2" />
+          </div>
+          <button id="btnChangePassword" type="submit" class="w-full bg-purple-900 hover:bg-purple-800 disabled:opacity-60 text-white font-semibold py-2 rounded-lg">
+            Simpan Kata Laluan Baharu
+          </button>
+        </form>
+      </div>
+    </section>
+
   </main>
 
   <script>
@@ -519,6 +546,7 @@
     let currentGps = "";
     let activeTabId = "";
     let branchAllowedCodes = new Set();
+    let usersCache = new Map();
 
     function esc(str) {
       return String(str ?? "").replace(/[&<>"']/g, m => ({
@@ -716,12 +744,13 @@
       }
     }
 
-    // --- LIVE USERS & PBAC MATRIX ---
+    // --- LIVE USERS & PBAC MATRIX (XSS-SAFE) ---
     async function loadUsersList() {
       try {
         const res = await apiCall("listUsers");
         if (!res.ok) return;
         const users = res.users || [];
+        usersCache = new Map(users.map(u => [u.userId, u]));
         document.getElementById("profilesListBody").innerHTML = users.map(u => `
           <tr>
             <td class="p-2 font-mono font-bold">${esc(u.userId)}</td>
@@ -731,17 +760,26 @@
             <td class="p-2 text-center">${u.isSuperAdmin ? '<span class="px-2 py-0.5 rounded-full bg-purple-100 text-purple-900 font-bold text-[10px]">SUPER</span>' : '-'}</td>
             <td class="p-2 text-center font-bold ${u.status === 'ACTIVE' ? 'text-emerald-700' : 'text-rose-600'}">${esc(u.status)}</td>
             <td class="p-2 text-right space-x-1">
-              <button onclick='editUserInForm(${JSON.stringify(u).replace(/'/g, "&#39;")})' class="bg-sky-600 text-white px-2 py-1 rounded text-[11px]">Edit</button>
-              <button onclick="removeUser('${esc(u.userId)}')" class="bg-rose-600 text-white px-2 py-1 rounded text-[11px]">Padam</button>
+              <button data-edit-user="${esc(u.userId)}" class="btn-edit-user bg-sky-600 text-white px-2 py-1 rounded text-[11px]">Edit</button>
+              <button data-del-user="${esc(u.userId)}" class="btn-del-user bg-rose-600 text-white px-2 py-1 rounded text-[11px]">Padam</button>
             </td>
           </tr>
         `).join("") || `<tr><td colspan="7" class="p-3 text-center text-slate-400">Tiada pengguna.</td></tr>`;
+
+        document.querySelectorAll(".btn-edit-user").forEach(btn => {
+          btn.addEventListener("click", () => editUserById(btn.dataset.editUser));
+        });
+        document.querySelectorAll(".btn-del-user").forEach(btn => {
+          btn.addEventListener("click", () => removeUser(btn.dataset.delUser));
+        });
       } catch (err) {
         showToastDash(err.message, true);
       }
     }
 
-    function editUserInForm(u) {
+    function editUserById(userId) {
+      const u = usersCache.get(userId);
+      if (!u) return;
       document.getElementById("pfLoginId").value = u.userId;
       document.getElementById("pfName").value = u.fullName || "";
       document.getElementById("pfPassword").value = "";
@@ -854,9 +892,37 @@
           }
         });
         if (!res.ok) throw new Error(res.error);
+        if (res.tempPassword) {
+          alert(`Pengguna ${res.userId} berjaya dicipta.\nKata laluan sementara: ${res.tempPassword}\n\nSila salin dan serahkan kepada staf (hanya dipaparkan sekali).`);
+        }
         showToastDash(`Profil & PBAC untuk ${res.userId} berjaya disimpan.`);
         e.target.reset();
         loadUsersList();
+      } catch (err) {
+        showToastDash(err.message, true);
+      } finally {
+        setBtnLoading(btn, false);
+      }
+    });
+
+    // Change Password Submit (Self-Service)
+    document.getElementById("changePasswordForm").addEventListener("submit", async e => {
+      e.preventDefault();
+      const currentPassword = document.getElementById("cpCurrent").value;
+      const newPassword = document.getElementById("cpNew").value;
+      const confirmPassword = document.getElementById("cpConfirm").value;
+
+      if (newPassword !== confirmPassword) {
+        return showToastDash("Kata laluan baharu dan pengesahan tidak sepadan.", true);
+      }
+
+      const btn = document.getElementById("btnChangePassword");
+      setBtnLoading(btn, true, "Menyimpan...");
+      try {
+        const res = await apiCall("changePassword", { currentPassword, newPassword });
+        if (!res.ok) throw new Error(res.error || "Gagal menukar kata laluan.");
+        showToastDash("Kata laluan berjaya dikemaskini.");
+        e.target.reset();
       } catch (err) {
         showToastDash(err.message, true);
       } finally {
