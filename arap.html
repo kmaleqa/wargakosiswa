@@ -11,8 +11,7 @@
 </head>
 <body class="bg-slate-100 text-slate-800 min-h-screen font-sans">
 
-  <!-- TOP BAR -->
-<!-- TOP BAR (UNIFIED KOSISWA PURPLE THEME) -->
+  <!-- TOP BAR (UNIFIED KOSISWA PURPLE THEME) -->
   <header class="bg-purple-950 text-white shadow-md sticky top-0 z-30 no-print">
     <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-2">
       <div class="flex items-center gap-3">
@@ -54,39 +53,46 @@
 
       <div class="flex items-center gap-2">
         <a href="dashboard.html" class="bg-slate-700 hover:bg-slate-600 text-white text-xs font-semibold px-3 py-2 rounded-lg transition">Portal Staf</a>
-        <button onclick="logout()" class="bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold px-3 py-2 rounded-lg transition">Log Keluar</button>
+        <button onclick="logoutUser()" class="bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold px-3 py-2 rounded-lg transition">Log Keluar</button>
       </div>
     </div>
 
-    <!-- MULTI-PAGE MODULE NAV -->
+    <!-- MULTI-PAGE MODULE NAV (PBAC ENFORCED, CLAIMS REMOVED) -->
     <nav class="bg-purple-900 border-t border-purple-800">
       <div class="max-w-7xl mx-auto px-4 flex overflow-x-auto gap-1 py-1.5 text-xs font-semibold">
-        <a href="myakaun.html" class="whitespace-nowrap px-3 py-1.5 rounded-md text-purple-100 hover:bg-purple-800 hover:text-white">Ringkasan &amp; Penyata</a>
-        <a href="journal.html" class="whitespace-nowrap px-3 py-1.5 rounded-md text-purple-100 hover:bg-purple-800 hover:text-white">Jurnal &amp; Lejar</a>
-        <a href="arap.html" class="whitespace-nowrap px-3 py-1.5 rounded-md text-purple-100 hover:bg-purple-800 hover:text-white">Invois AR &amp; Bil AP</a>
-        <a href="claims-budget.html" class="whitespace-nowrap px-3 py-1.5 rounded-md text-purple-100 hover:bg-purple-800 hover:text-white">Tuntutan &amp; Bajet</a>
-        <a href="akaun-admin.html" class="whitespace-nowrap px-3 py-1.5 rounded-md text-purple-100 hover:bg-purple-800 hover:text-white">COA, Audit &amp; Tetapan</a>
+        <a href="myakaun.html" data-nav-module="REPORTS" class="whitespace-nowrap px-3 py-1.5 rounded-md text-purple-100 hover:bg-purple-800 hover:text-white">Ringkasan &amp; Penyata</a>
+        <a href="journal.html" data-nav-module="JOURNAL" class="whitespace-nowrap px-3 py-1.5 rounded-md text-purple-100 hover:bg-purple-800 hover:text-white">Jurnal &amp; Lejar</a>
+        <a href="arap.html" data-nav-module="ARAP" class="whitespace-nowrap px-3 py-1.5 rounded-md bg-sky-600 text-white">Invois AR &amp; Bil AP</a>
+        <a href="budget.html" data-nav-module="BUDGETS" class="whitespace-nowrap px-3 py-1.5 rounded-md text-purple-100 hover:bg-purple-800 hover:text-white">Bajet &amp; Varians</a>
+        <a href="akaun-admin.html" data-nav-module="ADMIN" class="whitespace-nowrap px-3 py-1.5 rounded-md text-purple-100 hover:bg-purple-800 hover:text-white">COA, Audit &amp; Tetapan</a>
       </div>
     </nav>
   </header>
+
   <main class="max-w-7xl mx-auto px-4 py-6 space-y-5">
     <div id="toast" class="hidden p-3 rounded-lg text-sm font-medium border"></div>
 
     <!-- SUB-TABS -->
-    <div class="flex gap-2 text-xs font-semibold">
-      <button data-tab="secAr" class="atab-btn px-4 py-2 rounded-lg bg-slate-900 text-white">Invois Jualan (AR)</button>
-      <button data-tab="secAp" class="atab-btn px-4 py-2 rounded-lg bg-white border border-slate-300 text-slate-700">Bil Pembekal (AP)</button>
+    <div class="flex flex-wrap items-center justify-between gap-2 text-xs font-semibold">
+      <div class="flex gap-2">
+        <button data-tab="secAr" class="atab-btn px-4 py-2 rounded-lg bg-slate-900 text-white">Invois Jualan (AR)</button>
+        <button data-tab="secAp" class="atab-btn px-4 py-2 rounded-lg bg-white border border-slate-300 text-slate-700">Bil Pembekal (AP)</button>
+      </div>
+      <div class="flex items-center gap-2">
+        <label class="text-slate-600">Cawangan:</label>
+        <select id="arapBranch" onchange="loadArApData()" class="border border-slate-300 rounded-lg px-2.5 py-1.5 bg-white font-semibold"></select>
+      </div>
     </div>
 
     <!-- 1. INVOIS JUALAN (AR) -->
     <section id="secAr" class="atab-panel space-y-5">
-      <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm space-y-4">
+      <div data-perm-module="ARAP" data-perm-level="EDIT" class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm space-y-4">
         <div class="flex flex-wrap justify-between items-center gap-2 border-b border-slate-100 pb-3">
           <div>
             <h2 class="text-lg font-bold text-slate-900">Jana Invois Pelanggan (AR)</h2>
             <p class="text-xs text-slate-500">Dilengkapi medan pilihan SST &amp; persediaan e-Invoice LHDN (MyInvois).</p>
           </div>
-          <span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-sky-100 text-sky-900">Mod Pratonton HTML</span>
+          <span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-900">Auto-Post Lejar</span>
         </div>
 
         <form id="invForm" class="space-y-4 text-xs">
@@ -144,7 +150,7 @@
           <div class="flex flex-wrap justify-between items-center gap-3 pt-2 border-t border-slate-100">
             <div class="flex gap-2">
               <button type="button" onclick="addInvLine()" class="bg-slate-200 hover:bg-slate-300 text-slate-800 px-3 py-2 rounded-lg font-semibold">+ Tambah Item</button>
-              <button type="submit" class="bg-purple-900 hover:bg-purple-800 text-white px-5 py-2 rounded-lg font-semibold">Simpan &amp; Sedia Hantar PDF</button>
+              <button id="btnSaveInv" type="submit" class="bg-purple-900 hover:bg-purple-800 disabled:opacity-60 text-white px-5 py-2 rounded-lg font-semibold">Simpan &amp; Sedia Hantar PDF</button>
             </div>
             <div class="text-right space-y-0.5 text-xs">
               <p class="text-slate-500">Subjumlah: <b id="invSub">RM 0.00</b> &nbsp;|&nbsp; SST: <b id="invTax">RM 0.00</b></p>
@@ -157,7 +163,7 @@
       <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm space-y-3">
         <div class="flex justify-between items-center">
           <h3 class="font-bold text-sm">Senarai Invois Jualan (AR)</h3>
-          <button onclick="exportTableToCsv('tblAr', 'KOSISWA-Invois-AR.csv')" class="text-xs font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200 px-3 py-1 rounded-lg">Muat Turun CSV</button>
+          <button onclick="exportTableToCSV('tblAr', 'KOSISWA-Invois-AR.csv')" class="text-xs font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200 px-3 py-1 rounded-lg">Muat Turun CSV</button>
         </div>
         <div class="overflow-x-auto border border-slate-200 rounded-lg">
           <table id="tblAr" class="w-full text-xs">
@@ -173,7 +179,7 @@
               </tr>
             </thead>
             <tbody id="arListBody" class="divide-y divide-slate-100">
-              <tr><td colspan="7" class="p-4 text-center text-slate-400">Invois yang disimpan akan dipaparkan di sini (tunggu sambungan backend).</td></tr>
+              <tr><td colspan="7" class="p-4 text-center text-slate-400">Memuatkan senarai invois...</td></tr>
             </tbody>
           </table>
         </div>
@@ -182,7 +188,7 @@
 
     <!-- 2. BIL PEMBEKAL (AP) -->
     <section id="secAp" class="hidden atab-panel space-y-5">
-      <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm space-y-4">
+      <div data-perm-module="ARAP" data-perm-level="EDIT" class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm space-y-4">
         <div class="border-b border-slate-100 pb-3">
           <h2 class="text-lg font-bold text-slate-900">Rekod Bil Pembekal (AP)</h2>
           <p class="text-xs text-slate-500">Jejak bil belum bayar kepada pembekal dan tarikh akhir bayaran.</p>
@@ -223,7 +229,7 @@
             <input id="blDesc" required placeholder="cth: Bekalan alat tulis kedai" class="w-full border border-slate-300 rounded-lg p-2" />
           </div>
           <div class="flex items-end">
-            <button type="submit" class="w-full bg-purple-900 hover:bg-purple-800 text-white font-semibold py-2 rounded-lg">Simpan Bil AP</button>
+            <button id="btnSaveBill" type="submit" class="w-full bg-purple-900 hover:bg-purple-800 disabled:opacity-60 text-white font-semibold py-2 rounded-lg">Simpan Bil AP</button>
           </div>
         </form>
       </div>
@@ -231,7 +237,7 @@
       <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm space-y-3">
         <div class="flex justify-between items-center">
           <h3 class="font-bold text-sm">Senarai Bil Pembekal (AP)</h3>
-          <button onclick="exportTableToCsv('tblAp', 'KOSISWA-Bil-AP.csv')" class="text-xs font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200 px-3 py-1 rounded-lg">Muat Turun CSV</button>
+          <button onclick="exportTableToCSV('tblAp', 'KOSISWA-Bil-AP.csv')" class="text-xs font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200 px-3 py-1 rounded-lg">Muat Turun CSV</button>
         </div>
         <div class="overflow-x-auto border border-slate-200 rounded-lg">
           <table id="tblAp" class="w-full text-xs">
@@ -247,7 +253,7 @@
               </tr>
             </thead>
             <tbody id="apListBody" class="divide-y divide-slate-100">
-              <tr><td colspan="7" class="p-4 text-center text-slate-400">Bil pembekal yang direkod akan dipaparkan di sini.</td></tr>
+              <tr><td colspan="7" class="p-4 text-center text-slate-400">Memuatkan senarai bil...</td></tr>
             </tbody>
           </table>
         </div>
@@ -257,8 +263,43 @@
 
   <script src="kosiswa-core.js"></script>
   <script>
-    const arPreview = [];
-    const apPreview = [];
+    let currentUser = null;
+
+    function esc(str) {
+      return String(str ?? "").replace(/[&<>"']/g, m => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[m]));
+    }
+
+    function fmtMoney(n) {
+      return (Number(n) || 0).toLocaleString("en-MY", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function todayISO() {
+      return new Date().toISOString().split("T")[0];
+    }
+
+    function showBanner(msg, isError = false) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.className = "p-3 rounded-lg text-sm font-medium border " + (
+        isError ? "bg-rose-50 text-rose-800 border-rose-200" : "bg-emerald-50 text-emerald-800 border-emerald-200"
+      );
+      el.classList.remove("hidden");
+      setTimeout(() => el.classList.add("hidden"), 4500);
+    }
+
+    function setBtnLoading(btn, isLoading, text = "Menyimpan...") {
+      if (!btn) return;
+      if (isLoading) {
+        btn.dataset.origText = btn.textContent;
+        btn.textContent = text;
+        btn.disabled = true;
+      } else {
+        btn.textContent = btn.dataset.origText || btn.textContent;
+        btn.disabled = false;
+      }
+    }
 
     document.querySelectorAll(".atab-btn").forEach(btn => {
       btn.addEventListener("click", () => {
@@ -305,73 +346,134 @@
       document.getElementById("invSub").textContent = `RM ${fmtMoney(sub)}`;
       document.getElementById("invTax").textContent = `RM ${fmtMoney(tax)}`;
       document.getElementById("invTotal").textContent = `RM ${fmtMoney(sub + tax)}`;
-      return sub + tax;
+      return { sub, tax, total: sub + tax };
     }
 
-    document.getElementById("invForm").addEventListener("submit", e => {
+    async function loadArApData() {
+      try {
+        const branchId = document.getElementById("arapBranch").value || "ALL";
+        const res = await apiCall("getARAP", { branchId });
+        if (!res.ok) return;
+
+        const arList = res.ar || [];
+        document.getElementById("arListBody").innerHTML = arList.map(r => `
+          <tr>
+            <td class="p-2 font-mono font-bold">${esc(r.id || r.invoiceNo)}</td>
+            <td class="p-2">${esc(r.customer || r.party)}</td>
+            <td class="p-2">${esc(r.date)}</td>
+            <td class="p-2">${esc(r.dueDate)}</td>
+            <td class="p-2 text-right font-semibold">${fmtMoney(r.total || r.amount)}</td>
+            <td class="p-2 text-center"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${r.status === 'PAID' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">${esc(r.status || 'UNPAID')}</span></td>
+            <td class="p-2 text-right" data-no-export="true"><button onclick="window.print()" class="text-sky-700 font-semibold hover:underline">PDF</button></td>
+          </tr>
+        `).join("") || `<tr><td colspan="7" class="p-4 text-center text-slate-400">Tiada rekod invois AR.</td></tr>`;
+
+        const apList = res.ap || [];
+        document.getElementById("apListBody").innerHTML = apList.map(r => `
+          <tr>
+            <td class="p-2 font-mono font-bold">${esc(r.ref || r.billNo)}</td>
+            <td class="p-2">${esc(r.vendor || r.party)}</td>
+            <td class="p-2">${esc(r.date)}</td>
+            <td class="p-2">${esc(r.dueDate)}</td>
+            <td class="p-2 text-right font-semibold">${fmtMoney(r.amount || r.total)}</td>
+            <td class="p-2 text-center"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${r.status === 'PAID' ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'}">${esc(r.status || 'UNPAID')}</span></td>
+            <td class="p-2 text-right" data-no-export="true"><button onclick="showBanner('Rekod bayaran diproses di Jurnal.')" class="text-emerald-700 font-semibold hover:underline">Bayar</button></td>
+          </tr>
+        `).join("") || `<tr><td colspan="7" class="p-4 text-center text-slate-400">Tiada rekod bil AP.</td></tr>`;
+      } catch (err) {
+        showBanner(err.message || "Gagal memuatkan data AR/AP.", true);
+      }
+    }
+
+    document.getElementById("invForm").addEventListener("submit", async e => {
       e.preventDefault();
-      const total = calcInv();
-      if (total <= 0) return showToast("Jumlah invois mesti lebih besar daripada RM 0.00.", true);
-      arPreview.unshift({
-        id: `INV-${String(arPreview.length + 1).padStart(4, "0")}`,
-        cust: document.getElementById("invCust").value.trim(),
-        date: document.getElementById("invDate").value,
-        due: document.getElementById("invDue").value,
-        total,
-        status: "UNPAID"
+      const { total, tax } = calcInv();
+      if (total <= 0) return showBanner("Jumlah invois mesti lebih besar daripada RM 0.00.", true);
+
+      const items = [];
+      document.querySelectorAll(".inv-line").forEach(row => {
+        items.push({
+          description: row.querySelector(".il-desc").value.trim(),
+          qty: Number(row.querySelector(".il-qty").value || 0),
+          unitPrice: Number(row.querySelector(".il-price").value || 0),
+          taxRate: Number(row.querySelector(".il-tax").value || 0)
+        });
       });
-      document.getElementById("arListBody").innerHTML = arPreview.map(r => `
-        <tr>
-          <td class="p-2 font-mono font-bold">${esc(r.id)}</td>
-          <td class="p-2">${esc(r.cust)}</td>
-          <td class="p-2">${esc(r.date)}</td>
-          <td class="p-2">${esc(r.due)}</td>
-          <td class="p-2 text-right font-semibold">${fmtMoney(r.total)}</td>
-          <td class="p-2 text-center"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800">${esc(r.status)}</span></td>
-          <td class="p-2 text-right" data-no-export="true"><button onclick="showToast('Sedia hantar PDF apabila backend disambung.')" class="text-sky-700 font-semibold hover:underline">PDF</button></td>
-        </tr>
-      `).join("");
-      showToast("Pratonton: Invois AR disimpan sementara.");
-      e.target.reset();
-      document.getElementById("invDate").value = todayISO();
-      document.getElementById("invLines").innerHTML = "";
-      addInvLine();
-      calcInv();
+
+      const btn = document.getElementById("btnSaveInv");
+      setBtnLoading(btn, true, "Menyimpan...");
+      try {
+        const res = await apiCall("saveARInvoice", {
+          branchId: document.getElementById("arapBranch").value || "HQ",
+          customer: document.getElementById("invCust").value.trim(),
+          email: document.getElementById("invEmail").value.trim(),
+          date: document.getElementById("invDate").value,
+          dueDate: document.getElementById("invDue").value,
+          tin: document.getElementById("invTin").value.trim(),
+          brn: document.getElementById("invBrn").value.trim(),
+          msic: document.getElementById("invMsic").value.trim(),
+          taxAmount: tax,
+          total,
+          items
+        });
+        if (!res.ok) throw new Error(res.error);
+        showBanner(`Invois AR ${res.invoiceNo || ""} berjaya disimpan & dipos ke lejar.`);
+        e.target.reset();
+        document.getElementById("invDate").value = todayISO();
+        document.getElementById("invDue").value = todayISO();
+        document.getElementById("invLines").innerHTML = "";
+        addInvLine();
+        calcInv();
+        loadArApData();
+      } catch (err) {
+        showBanner(err.message, true);
+      } finally {
+        setBtnLoading(btn, false);
+      }
     });
 
-    document.getElementById("billForm").addEventListener("submit", e => {
+    document.getElementById("billForm").addEventListener("submit", async e => {
       e.preventDefault();
-      apPreview.unshift({
-        ref: document.getElementById("blRef").value.trim(),
-        vendor: document.getElementById("blVendor").value.trim(),
-        date: document.getElementById("blDate").value,
-        due: document.getElementById("blDue").value,
-        amt: Number(document.getElementById("blAmt").value || 0),
-        status: "UNPAID"
-      });
-      document.getElementById("apListBody").innerHTML = apPreview.map(r => `
-        <tr>
-          <td class="p-2 font-mono font-bold">${esc(r.ref)}</td>
-          <td class="p-2">${esc(r.vendor)}</td>
-          <td class="p-2">${esc(r.date)}</td>
-          <td class="p-2">${esc(r.due)}</td>
-          <td class="p-2 text-right font-semibold">${fmtMoney(r.amt)}</td>
-          <td class="p-2 text-center"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-100 text-rose-800">${esc(r.status)}</span></td>
-          <td class="p-2 text-right" data-no-export="true"><button onclick="showToast('Rekod bayaran AP sedia disambung ke backend.')" class="text-emerald-700 font-semibold hover:underline">Bayar</button></td>
-        </tr>
-      `).join("");
-      showToast("Pratonton: Bil AP disimpan sementara.");
-      e.target.reset();
-      document.getElementById("blDate").value = todayISO();
+      const btn = document.getElementById("btnSaveBill");
+      setBtnLoading(btn, true, "Menyimpan...");
+      try {
+        const res = await apiCall("saveAPBill", {
+          branchId: document.getElementById("arapBranch").value || "HQ",
+          vendor: document.getElementById("blVendor").value.trim(),
+          ref: document.getElementById("blRef").value.trim(),
+          amount: Number(document.getElementById("blAmt").value || 0),
+          date: document.getElementById("blDate").value,
+          dueDate: document.getElementById("blDue").value,
+          taxCode: document.getElementById("blTax").value,
+          description: document.getElementById("blDesc").value.trim()
+        });
+        if (!res.ok) throw new Error(res.error);
+        showBanner(`Bil AP ${res.billNo || ""} berjaya disimpan.`);
+        e.target.reset();
+        document.getElementById("blDate").value = todayISO();
+        document.getElementById("blDue").value = todayISO();
+        loadArApData();
+      } catch (err) {
+        showBanner(err.message, true);
+      } finally {
+        setBtnLoading(btn, false);
+      }
     });
 
-    (function init() {
-      if (!loadSession({ requireAuth: true, requireMyAkaun: true })) return;
+    (async function init() {
+      currentUser = enforcePageAccess("ARAP");
+      if (!currentUser) return;
+
+      const scope = (currentUser.branchScope || ["ALL"]).join(",");
+      document.getElementById("userBadge").textContent = `${currentUser.fullName || currentUser.userId} • ${currentUser.isSuperAdmin ? "Super Admin" : (currentUser.roleLabel || "Staff")} (${scope})`;
       document.getElementById("invDate").value = todayISO();
       document.getElementById("invDue").value = todayISO();
       document.getElementById("blDate").value = todayISO();
       document.getElementById("blDue").value = todayISO();
       addInvLine();
+
+      await populateBranchFilter("arapBranch", true);
+      loadArApData();
     })();
   </script>
 </body>
