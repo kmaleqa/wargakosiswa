@@ -14,7 +14,6 @@
   <!-- GLOBAL SEARCH-AS-YOU-TYPE COA LIST -->
   <datalist id="coaDatalist"></datalist>
 
-  <!-- TOP BAR -->
   <!-- TOP BAR (UNIFIED KOSISWA PURPLE THEME) -->
   <header class="bg-purple-950 text-white shadow-md sticky top-0 z-30 no-print">
     <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-2">
@@ -57,18 +56,18 @@
 
       <div class="flex items-center gap-2">
         <a href="dashboard.html" class="bg-slate-700 hover:bg-slate-600 text-white text-xs font-semibold px-3 py-2 rounded-lg transition">Portal Staf</a>
-        <button onclick="logout()" class="bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold px-3 py-2 rounded-lg transition">Log Keluar</button>
+        <button onclick="logoutUser()" class="bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold px-3 py-2 rounded-lg transition">Log Keluar</button>
       </div>
     </div>
 
-    <!-- MULTI-PAGE MODULE NAV -->
+    <!-- MULTI-PAGE MODULE NAV (PBAC ENFORCED, CLAIMS REMOVED) -->
     <nav class="bg-purple-900 border-t border-purple-800">
       <div class="max-w-7xl mx-auto px-4 flex overflow-x-auto gap-1 py-1.5 text-xs font-semibold">
-        <a href="myakaun.html" class="whitespace-nowrap px-3 py-1.5 rounded-md text-purple-100 hover:bg-purple-800 hover:text-white">Ringkasan &amp; Penyata</a>
-        <a href="journal.html" class="whitespace-nowrap px-3 py-1.5 rounded-md text-purple-100 hover:bg-purple-800 hover:text-white">Jurnal &amp; Lejar</a>
-        <a href="arap.html" class="whitespace-nowrap px-3 py-1.5 rounded-md text-purple-100 hover:bg-purple-800 hover:text-white">Invois AR &amp; Bil AP</a>
-        <a href="claims-budget.html" class="whitespace-nowrap px-3 py-1.5 rounded-md text-purple-100 hover:bg-purple-800 hover:text-white">Tuntutan &amp; Bajet</a>
-        <a href="akaun-admin.html" class="whitespace-nowrap px-3 py-1.5 rounded-md text-purple-100 hover:bg-purple-800 hover:text-white">COA, Audit &amp; Tetapan</a>
+        <a href="myakaun.html" data-nav-module="REPORTS" class="whitespace-nowrap px-3 py-1.5 rounded-md text-purple-100 hover:bg-purple-800 hover:text-white">Ringkasan &amp; Penyata</a>
+        <a href="journal.html" data-nav-module="JOURNAL" class="whitespace-nowrap px-3 py-1.5 rounded-md bg-sky-600 text-white">Jurnal &amp; Lejar</a>
+        <a href="arap.html" data-nav-module="ARAP" class="whitespace-nowrap px-3 py-1.5 rounded-md text-purple-100 hover:bg-purple-800 hover:text-white">Invois AR &amp; Bil AP</a>
+        <a href="budget.html" data-nav-module="BUDGETS" class="whitespace-nowrap px-3 py-1.5 rounded-md text-purple-100 hover:bg-purple-800 hover:text-white">Bajet &amp; Varians</a>
+        <a href="akaun-admin.html" data-nav-module="ADMIN" class="whitespace-nowrap px-3 py-1.5 rounded-md text-purple-100 hover:bg-purple-800 hover:text-white">COA, Audit &amp; Tetapan</a>
       </div>
     </nav>
   </header>
@@ -79,7 +78,7 @@
     <div id="toast" class="hidden p-3 rounded-lg text-sm font-medium border"></div>
 
     <!-- 1. CREATE JOURNAL ENTRY WITH TEMPLATES -->
-    <section class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm space-y-4">
+    <section data-perm-module="JOURNAL" data-perm-level="EDIT" class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm space-y-4">
       <div class="flex flex-wrap justify-between items-center gap-3 border-b border-slate-100 pb-3">
         <div>
           <h2 class="text-lg font-bold text-slate-900">Rekod Jurnal Bergu Baharu</h2>
@@ -161,7 +160,7 @@
           </select>
           <input id="fltSearch" oninput="renderLedger()" placeholder="Cari kod akaun, jurnal ID, butiran..." class="border border-slate-300 rounded-lg p-2 w-60" />
           <button onclick="loadLedgerAndCoa()" class="bg-slate-100 hover:bg-slate-200 px-3 py-2 rounded-lg font-semibold">Muat Semula</button>
-          <button onclick="exportTableToCsv('tblLedger', 'KOSISWA-Lejar.csv')" class="bg-emerald-50 text-emerald-800 border border-emerald-200 hover:bg-emerald-100 px-3 py-2 rounded-lg font-semibold">
+          <button onclick="exportTableToCSV('tblLedger', 'KOSISWA-Lejar.csv')" class="bg-emerald-50 text-emerald-800 border border-emerald-200 hover:bg-emerald-100 px-3 py-2 rounded-lg font-semibold">
             Muat Turun CSV
           </button>
         </div>
@@ -171,10 +170,10 @@
         <table id="tblLedger" class="w-full text-xs">
           <thead class="bg-slate-100 text-slate-700">
             <tr>
-              <th class="p-2 text-left">Jurnal ID</th>
+              <th class="p-2 text-left">Jurnal No</th>
               <th class="p-2 text-left">Tarikh</th>
               <th class="p-2 text-left">Cawangan</th>
-              <th class="p-2 text-left">Akaun</th>
+              <th class="p-2 text-left">Rujukan</th>
               <th class="p-2 text-left">Butiran</th>
               <th class="p-2 text-right">Debit (RM)</th>
               <th class="p-2 text-right">Kredit (RM)</th>
@@ -191,9 +190,10 @@
 
   <script src="kosiswa-core.js"></script>
   <script>
+    let currentUser = null;
     let coaCache = [];
     let coaMap = {};
-    let ledgerCache = [];
+    let journalCache = [];
 
     const JOURNAL_TEMPLATES = {
       CASH_SALES: {
@@ -225,6 +225,38 @@
         ]
       }
     };
+
+    function esc(str) {
+      return String(str ?? "").replace(/[&<>"']/g, m => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[m]));
+    }
+
+    function fmtMoney(n) {
+      return (Number(n) || 0).toLocaleString("en-MY", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function showBanner(msg, isError = false) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.className = "p-3 rounded-lg text-sm font-medium border " + (
+        isError ? "bg-rose-50 text-rose-800 border-rose-200" : "bg-emerald-50 text-emerald-800 border-emerald-200"
+      );
+      el.classList.remove("hidden");
+      setTimeout(() => el.classList.add("hidden"), 4500);
+    }
+
+    function setBtnLoading(btn, isLoading, text = "Menyimpan...") {
+      if (!btn) return;
+      if (isLoading) {
+        btn.dataset.origText = btn.textContent;
+        btn.textContent = text;
+        btn.disabled = true;
+      } else {
+        btn.textContent = btn.dataset.origText || btn.textContent;
+        btn.disabled = false;
+      }
+    }
 
     function addJournalLine(prefill = {}) {
       const div = document.createElement("div");
@@ -278,7 +310,7 @@
       }
       const acc = coaMap[code];
       if (acc) {
-        statusEl.textContent = `✓ ${acc.Account_Name} (${acc.Account_Type})`;
+        statusEl.textContent = `✓ ${acc.name} (${acc.type})`;
         statusEl.className = "j-acc-status text-[10px] mt-0.5 text-emerald-700 font-semibold";
         input.classList.remove("border-rose-500");
         input.classList.add("border-emerald-500");
@@ -299,7 +331,7 @@
       document.getElementById("jLines").innerHTML = "";
       tpl.lines.forEach(line => addJournalLine(line));
       calcTotals();
-      showToast(`Templat "${tpl.desc}" dimuatkan. Sila masukkan amaun.`);
+      showBanner(`Templat "${tpl.desc}" dimuatkan. Sila masukkan amaun.`);
     }
 
     function calcTotals() {
@@ -324,94 +356,63 @@
       return { dr, cr, diff };
     }
 
-    async function loadBranchesDropdown() {
-      const sel = document.getElementById("jBranch");
-      const userBranch = session.user?.Branch_ID || "ALL";
-      try {
-        const branches = await apiCall("GET_BRANCHES");
-        sel.innerHTML = (branches || []).map(b =>
-          `<option value="${esc(b.Branch_ID)}">${esc(b.Branch_ID)} — ${esc(b.Branch_Name)}</option>`
-        ).join("");
-        if (userBranch !== "ALL") sel.value = userBranch;
-      } catch (e) {
-        sel.innerHTML = `<option value="${esc(userBranch)}">${esc(userBranch)}</option>`;
-      }
-    }
-
     async function loadLedgerAndCoa() {
       try {
-        const [coa, ledger] = await Promise.all([
-          apiCall("GET_COA"),
-          apiCall("SEARCH_LEDGER", { query: "" })
+        const [coaRes, jRes] = await Promise.all([
+          apiCall("getCOA", { includeInactive: false }),
+          apiCall("getJournals", {})
         ]);
 
-        coaCache = coa || [];
+        coaCache = coaRes.ok ? (coaRes.accounts || []) : [];
         coaMap = {};
-        coaCache.forEach(a => { coaMap[String(a.Account_Code).trim()] = a; });
+        coaCache.forEach(a => { coaMap[String(a.code).trim()] = a; });
 
         document.getElementById("coaDatalist").innerHTML = coaCache.map(a =>
-          `<option value="${esc(a.Account_Code)}">${esc(a.Account_Code)} — ${esc(a.Account_Name)} (${esc(a.Account_Type)})</option>`
+          `<option value="${esc(a.code)}">${esc(a.code)} — ${esc(a.name)} (${esc(a.type)})</option>`
         ).join("");
 
         document.querySelectorAll(".j-acc").forEach(validateAccountInput);
 
-        ledgerCache = ledger || [];
-        updateDraftBadge();
+        journalCache = jRes.ok ? (jRes.journals || []) : [];
         renderLedger();
       } catch (err) {
-        showToast("Gagal memuatkan COA & Lejar: " + err.message, true);
-      }
-    }
-
-    function updateDraftBadge() {
-      const draftIds = new Set(
-        ledgerCache
-          .filter(r => String(r.Status).toUpperCase() === "DRAFT")
-          .map(r => r.Journal_ID)
-      );
-      const badge = document.getElementById("navDraftBadge");
-      if (draftIds.size > 0) {
-        badge.textContent = draftIds.size;
-        badge.classList.remove("hidden");
-      } else {
-        badge.classList.add("hidden");
+        showBanner("Gagal memuatkan COA & Lejar: " + err.message, true);
       }
     }
 
     function renderLedger() {
       const statusFlt = document.getElementById("fltStatus").value;
       const q = document.getElementById("fltSearch").value.trim().toLowerCase();
-      const canPost = ["ACCOUNTANT", "ADMIN"].includes(String(session.permissions?.myAkaunRole || session.user?.MyAkaun_Role || "").toUpperCase()) ||
-                      ["PENGERUSI", "PENGURUS", "PENGURUS_KEWANGAN"].includes(session.user?.Role);
+      const canPost = hasPerm("JOURNAL", "MANAGE");
 
-      const filtered = ledgerCache.filter(r => {
-        if (statusFlt !== "ALL" && String(r.Status).toUpperCase() !== statusFlt) return false;
+      const filtered = journalCache.filter(r => {
+        if (statusFlt !== "ALL" && String(r.status).toUpperCase() !== statusFlt) return false;
         if (q) {
-          const hay = `${r.Journal_ID} ${r.Account_Code} ${r.Description} ${r.Branch_ID} ${r.Date}`.toLowerCase();
+          const hay = `${r.journalNo} ${r.reference} ${r.description} ${r.branchId} ${r.date}`.toLowerCase();
           if (!hay.includes(q)) return false;
         }
         return true;
       });
 
       document.getElementById("ledgerBody").innerHTML = filtered.slice(0, 150).map(r => {
-        const isDraft = String(r.Status).toUpperCase() === "DRAFT";
+        const isDraft = String(r.status).toUpperCase() === "DRAFT";
         return `
           <tr>
-            <td class="p-2 font-mono font-semibold">${esc(r.Journal_ID)}</td>
-            <td class="p-2 whitespace-nowrap">${esc(r.Date)}</td>
-            <td class="p-2">${esc(r.Branch_ID)}</td>
-            <td class="p-2 font-mono">${esc(r.Account_Code)}</td>
-            <td class="p-2">${esc(r.Description)}</td>
-            <td class="p-2 text-right">${Number(r.Debit || 0) ? fmtMoney(r.Debit) : "-"}</td>
-            <td class="p-2 text-right">${Number(r.Credit || 0) ? fmtMoney(r.Credit) : "-"}</td>
+            <td class="p-2 font-mono font-semibold">${esc(r.journalNo)}</td>
+            <td class="p-2 whitespace-nowrap">${esc(r.date)}</td>
+            <td class="p-2">${esc(r.branchId)}</td>
+            <td class="p-2 font-mono">${esc(r.reference || "-")}</td>
+            <td class="p-2">${esc(r.description)}</td>
+            <td class="p-2 text-right">${fmtMoney(r.totalDebit)}</td>
+            <td class="p-2 text-right">${fmtMoney(r.totalCredit)}</td>
             <td class="p-2 text-center">
               <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${isDraft ? "bg-amber-100 text-amber-800" : "bg-emerald-100 text-emerald-800"}">
-                ${esc(r.Status)}
+                ${esc(r.status)}
               </span>
             </td>
             <td class="p-2 text-right whitespace-nowrap space-x-1" data-no-export="true">
               ${isDraft && canPost
-                ? `<button onclick="postJournal('${esc(r.Journal_ID)}', this)" class="bg-emerald-600 hover:bg-emerald-700 text-white px-2 py-1 rounded text-[10px] font-semibold">Post</button>`
+                ? `<button onclick="postJournalEntry('${esc(r.journalNo)}', this)" class="bg-emerald-600 hover:bg-emerald-700 text-white px-2 py-1 rounded text-[10px] font-semibold">Post</button>`
                 : ""}
             </td>
           </tr>
@@ -419,15 +420,16 @@
       }).join("") || `<tr><td colspan="9" class="p-4 text-center text-slate-400">Tiada rekod jurnal ditemui.</td></tr>`;
     }
 
-    async function postJournal(journalId, btn) {
-      if (!confirm(`Poskan jurnal ${journalId} ke lejar muktamad?`)) return;
+    async function postJournalEntry(journalNo, btn) {
+      if (!confirm(`Poskan jurnal ${journalNo} ke lejar muktamad?`)) return;
       setBtnLoading(btn, true, "...");
       try {
-        const res = await apiCall("POST_JOURNAL", { journal_id: journalId });
-        showToast(res.message || `Jurnal ${journalId} berjaya diposkan.`);
+        const res = await apiCall("postJournal", { journalNo });
+        if (!res.ok) throw new Error(res.error);
+        showBanner(`Jurnal ${journalNo} berjaya diposkan.`);
         loadLedgerAndCoa();
       } catch (err) {
-        showToast(err.message, true);
+        showBanner(err.message, true);
         setBtnLoading(btn, false);
       }
     }
@@ -436,7 +438,7 @@
       e.preventDefault();
       const { dr, cr, diff } = calcTotals();
       if (dr <= 0 || diff >= 0.005) {
-        return showToast("Jurnal tidak seimbang! Jumlah Debit dan Kredit mesti sama dan melebihi 0.", true);
+        return showBanner("Jurnal tidak seimbang! Jumlah Debit dan Kredit mesti sama dan melebihi 0.", true);
       }
 
       const lines = [];
@@ -449,7 +451,7 @@
         if (!code && debit === 0 && credit === 0) return;
         if (!validateAccountInput(accInput)) allValid = false;
         lines.push({
-          account_code: code,
+          accountCode: code,
           description: row.querySelector(".j-desc").value.trim() || document.getElementById("jDesc").value.trim(),
           debit,
           credit
@@ -457,40 +459,45 @@
       });
 
       if (!allValid) {
-        return showToast("Sila betulkan kod akaun yang ditandakan merah sebelum menyimpan.", true);
+        return showBanner("Sila betulkan kod akaun yang ditandakan merah sebelum menyimpan.", true);
       }
       if (lines.length < 2) {
-        return showToast("Jurnal bergu memerlukan sekurang-kurangnya 2 baris akaun.", true);
+        return showBanner("Jurnal bergu memerlukan sekurang-kurangnya 2 baris akaun.", true);
       }
 
       const btn = document.getElementById("btnSaveJournal");
       setBtnLoading(btn, true, "Menyimpan...");
       try {
-        const res = await apiCall("CREATE_JOURNAL", {
-          branch_id: document.getElementById("jBranch").value,
+        const res = await apiCall("saveJournal", {
+          branchId: document.getElementById("jBranch").value,
           date: document.getElementById("jDate").value,
           reference: document.getElementById("jRef").value.trim(),
           description: document.getElementById("jDesc").value.trim(),
           lines
         });
-        showToast(res.message || "Draf jurnal berjaya disimpan.");
+        if (!res.ok) throw new Error(res.error);
+        showBanner(`Draf jurnal ${res.journalNo} berjaya disimpan.`);
         e.target.reset();
-        document.getElementById("jDate").value = todayISO();
+        document.getElementById("jDate").value = new Date().toISOString().split("T")[0];
         document.getElementById("jLines").innerHTML = "";
         addJournalLine();
         addJournalLine();
         calcTotals();
         loadLedgerAndCoa();
       } catch (err) {
-        showToast(err.message, true);
+        showBanner(err.message, true);
       } finally {
         setBtnLoading(btn, false);
       }
     });
 
-    (function init() {
-      if (!loadSession({ requireAuth: true, requireMyAkaun: true })) return;
-      document.getElementById("jDate").value = todayISO();
+    (async function init() {
+      currentUser = enforcePageAccess("JOURNAL");
+      if (!currentUser) return;
+
+      const scope = (currentUser.branchScope || ["ALL"]).join(",");
+      document.getElementById("userBadge").textContent = `${currentUser.fullName || currentUser.userId} • ${currentUser.isSuperAdmin ? "Super Admin" : (currentUser.roleLabel || "Staff")} (${scope})`;
+      document.getElementById("jDate").value = new Date().toISOString().split("T")[0];
 
       const params = new URLSearchParams(window.location.search);
       const acctFilter = params.get("account");
@@ -501,7 +508,7 @@
 
       addJournalLine();
       addJournalLine();
-      loadBranchesDropdown();
+      await populateBranchFilter("jBranch", false);
       loadLedgerAndCoa();
     })();
   </script>
