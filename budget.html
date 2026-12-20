@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MyAkaun Pro — Bajet &amp; Varians</title>
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#0f172a" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;700&display=swap" rel="stylesheet">
+</head>
+<body class="bg-slate-100 text-slate-800 min-h-screen font-sans">
+
+  <!-- TOP BAR (UNIFIED KOSISWA PURPLE THEME) -->
+  <header class="bg-purple-950 text-white shadow-md sticky top-0 z-30 no-print">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-3">
+        <div class="bg-white rounded-lg p-1 shadow shrink-0">
+          <svg viewBox="0 0 320 360" xmlns="http://www.w3.org/2000/svg" class="w-10 h-11 block">
+            <defs>
+              <g id="kosiswa-box-nav">
+                <polygon points="0,0 -60,60 0,120 0,0" fill="#007c9e" />
+                <polygon points="0,0 60,60 0,120 0,0" fill="#00a0d2" />
+                <polygon points="-60,60 0,120 0,192 -60,132" fill="#82cceb" />
+                <polygon points="60,60 0,120 0,192 60,132" fill="#e6f2fa" />
+                <polygon points="0,78 20,98 0,118 -20,98" fill="#ffffff" />
+              </g>
+            </defs>
+            <use href="#kosiswa-box-nav" transform="translate(160, 12) scale(1.04)" />
+            <use href="#kosiswa-box-nav" transform="translate(94, 125) scale(0.68)" />
+            <use href="#kosiswa-box-nav" transform="translate(226, 125) scale(0.68)" />
+            <text x="160" y="305"
+                  text-anchor="middle"
+                  font-family="'Montserrat', 'Arial Narrow', 'Segoe UI', Arial, sans-serif"
+                  font-size="56"
+                  font-weight="700"
+                  letter-spacing="1.5"
+                  fill="#682d7d">KOSISWA</text>
+            <text x="160" y="328"
+                  text-anchor="middle"
+                  font-family="'Montserrat', 'Segoe UI', 'Helvetica Neue', Arial, sans-serif"
+                  font-size="18.2"
+                  font-weight="300"
+                  letter-spacing="0.2"
+                  fill="#4a4a4a">Universiti Malaysia Terengganu</text>
+          </svg>
+        </div>
+        <div>
+          <h1 class="font-bold text-base leading-tight">MyAkaun Pro</h1>
+          <p id="userBadge" class="text-xs text-purple-200">Memuatkan sesi...</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <a href="dashboard.html" class="bg-slate-700 hover:bg-slate-600 text-white text-xs font-semibold px-3 py-2 rounded-lg transition">Portal Staf</a>
+        <button onclick="logoutUser()" class="bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold px-3 py-2 rounded-lg transition">Log Keluar</button>
+      </div>
+    </div>
+
+    <!-- MULTI-PAGE MODULE NAV (PBAC ENFORCED, CLAIMS REMOVED) -->
+    <nav class="bg-purple-900 border-t border-purple-800">
+      <div class="max-w-7xl mx-auto px-4 flex overflow-x-auto gap-1 py-1.5 text-xs font-semibold">
+        <a href="myakaun.html" data-nav-module="REPORTS" class="whitespace-nowrap px-3 py-1.5 rounded-md text-purple-100 hover:bg-purple-800 hover:text-white">Ringkasan &amp; Penyata</a>
+        <a href="journal.html" data-nav-module="JOURNAL" class="whitespace-nowrap px-3 py-1.5 rounded-md text-purple-100 hover:bg-purple-800 hover:text-white">Jurnal &amp; Lejar</a>
+        <a href="arap.html" data-nav-module="ARAP" class="whitespace-nowrap px-3 py-1.5 rounded-md text-purple-100 hover:bg-purple-800 hover:text-white">Invois AR &amp; Bil AP</a>
+        <a href="budget.html" data-nav-module="BUDGETS" class="whitespace-nowrap px-3 py-1.5 rounded-md bg-sky-600 text-white">Bajet &amp; Varians</a>
+        <a href="akaun-admin.html" data-nav-module="ADMIN" class="whitespace-nowrap px-3 py-1.5 rounded-md text-purple-100 hover:bg-purple-800 hover:text-white">COA, Audit &amp; Tetapan</a>
+      </div>
+    </nav>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 py-6 space-y-5">
+    <div id="toast" class="hidden p-3 rounded-lg text-sm font-medium border"></div>
+
+    <!-- 1. BUDGET VS ACTUAL -->
+    <section class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm space-y-4">
+      <div class="flex flex-wrap justify-between items-center gap-2 border-b border-slate-100 pb-3">
+        <div>
+          <h2 class="text-lg font-bold text-slate-900">Pemantauan Bajet vs. Sebenar (Budget vs. Actual)</h2>
+          <p class="text-xs text-slate-500">Bar bertukar kuning pada 80% penggunaan dan merah apabila melebihi 100% bajet.</p>
+        </div>
+        <div class="flex items-center gap-2 text-xs">
+          <select id="budgetBranch" onchange="loadBudgets()" class="border border-slate-300 rounded-lg px-2.5 py-1.5 bg-white font-semibold"></select>
+          <button onclick="loadBudgets()" class="bg-purple-900 hover:bg-purple-800 text-white font-semibold px-3 py-1.5 rounded-lg">Muat Semula</button>
+        </div>
+      </div>
+      <div id="budgetGrid" class="grid md:grid-cols-2 gap-4">
+        <p class="text-xs text-slate-400">Memuatkan data bajet...</p>
+      </div>
+    </section>
+  </main>
+
+  <script src="kosiswa-core.js"></script>
+  <script>
+    let currentUser = null;
+
+    function esc(str) {
+      return String(str ?? "").replace(/[&<>"']/g, m => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[m]));
+    }
+
+    function fmtMoney(n) {
+      return (Number(n) || 0).toLocaleString("en-MY", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function showBanner(msg, isError = false) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.className = "p-3 rounded-lg text-sm font-medium border " + (
+        isError ? "bg-rose-50 text-rose-800 border-rose-200" : "bg-emerald-50 text-emerald-800 border-emerald-200"
+      );
+      el.classList.remove("hidden");
+      setTimeout(() => el.classList.add("hidden"), 4500);
+    }
+
+    async function loadBudgets() {
+      const grid = document.getElementById("budgetGrid");
+      try {
+        const branchId = document.getElementById("budgetBranch").value || "ALL";
+        const res = await apiCall("getBudgets", { branchId });
+        const list = (res && res.ok && Array.isArray(res.budgets)) ? res.budgets : [];
+
+        if (list.length === 0) {
+          grid.innerHTML = `<p class="text-xs text-slate-400 md:col-span-2 py-4 text-center">Tiada rekod bajet ditemui untuk cawangan ini.</p>`;
+          return;
+        }
+
+        grid.innerHTML = list.map(b => {
+          const budget = Number(b.budget || 0);
+          const actual = Number(b.actual || 0);
+          const rawPct = budget > 0 ? (actual / budget) * 100 : 0;
+          const pct = Math.min(100, Math.max(0, rawPct));
+          const barColor = rawPct >= 100 ? "bg-rose-600" : rawPct >= 80 ? "bg-amber-500" : "bg-emerald-600";
+          const diff = budget - actual;
+          return `
+            <div class="border border-slate-200 rounded-xl p-4 bg-slate-50/60 space-y-2">
+              <div class="flex justify-between items-center text-xs font-bold">
+                <span class="text-slate-800">${esc(b.label || b.accountName || b.category || "-")}</span>
+                <span class="${rawPct >= 100 ? "text-rose-700" : rawPct >= 80 ? "text-amber-700" : "text-emerald-700"}">${rawPct.toFixed(0)}%</span>
+              </div>
+              <div class="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden">
+                <div class="h-full ${barColor} rounded-full transition-all" style="width:${pct}%"></div>
+              </div>
+              <div class="flex justify-between text-[11px] text-slate-600">
+                <span>Sebenar: <b>RM ${fmtMoney(actual)}</b></span>
+                <span>Bajet: <b>RM ${fmtMoney(budget)}</b></span>
+                <span class="${diff < 0 ? "text-rose-600 font-bold" : ""}">Baki: RM ${fmtMoney(diff)}</span>
+              </div>
+            </div>
+          `;
+        }).join("");
+      } catch (err) {
+        showBanner(err.message || "Gagal memuatkan data bajet.", true);
+      }
+    }
+
+    (async function init() {
+      currentUser = enforcePageAccess("BUDGETS");
+      if (!currentUser) return;
+
+      const scope = (currentUser.branchScope || ["ALL"]).join(",");
+      document.getElementById("userBadge").textContent = `${currentUser.fullName || currentUser.userId} • ${currentUser.isSuperAdmin ? "Super Admin" : (currentUser.roleLabel || "Staff")} (${scope})`;
+
+      await populateBranchFilter("budgetBranch", true);
+      loadBudgets();
+    })();
+  </script>
+</body>
+</html>
