@@ -156,9 +156,9 @@
       <div class="title-bar"></div>
     </div>
 
-    <div id="errorBox" class="error-box"></div>
+    <div id="errorBox" class="error-box" role="alert"></div>
 
-    <form id="loginForm">
+    <form id="loginForm" novalidate>
       <div class="form-group">
         <label for="loginId">ID Pengguna</label>
         <input id="loginId" type="text" required autocomplete="username" placeholder="" />
@@ -179,18 +179,24 @@
 
   <script>
     const API_URL = "https://script.google.com/macros/s/AKfycbyiUdjBSSMFqpMSw9m-SlnfuADyumphKSi6YWZRGcV4xcPvwGKjUyZhqHMbBgOQ2it_/exec";
+    const REQUEST_TIMEOUT_MS = 15000;
 
     (function checkExistingSession() {
       const raw = localStorage.getItem("kosiswa_session");
-      if (raw) {
-        try {
-          const parsed = JSON.parse(raw);
-          if (parsed && parsed.token) {
-            window.location.href = "dashboard.html";
-          }
-        } catch (e) {
+      if (!raw) return;
+
+      try {
+        const parsed = JSON.parse(raw);
+        const expiresAt = parsed && parsed.expires_at ? Number(parsed.expires_at) : null;
+        const isExpired = expiresAt !== null && (!Number.isFinite(expiresAt) || Date.now() >= expiresAt);
+
+        if (parsed && typeof parsed === "object" && parsed.token && !isExpired) {
+          window.location.replace("dashboard.html");
+        } else {
           localStorage.removeItem("kosiswa_session");
         }
+      } catch (e) {
+        localStorage.removeItem("kosiswa_session");
       }
     })();
 
@@ -200,33 +206,72 @@
       el.classList.add("show");
     }
 
+    function clearError() {
+      const el = document.getElementById("errorBox");
+      el.textContent = "";
+      el.classList.remove("show");
+    }
+
     document.getElementById("loginForm").addEventListener("submit", async (e) => {
       e.preventDefault();
-      document.getElementById("errorBox").classList.remove("show");
+      clearError();
+
+      const loginId = document.getElementById("loginId").value.trim();
+      const password = document.getElementById("password").value;
+
+      if (!loginId) {
+        showError("Sila masukkan ID pengguna.");
+        document.getElementById("loginId").focus();
+        return;
+      }
+
+      if (!password) {
+        showError("Sila masukkan kata laluan.");
+        document.getElementById("password").focus();
+        return;
+      }
 
       const btn = document.getElementById("btnLogin");
       btn.disabled = true;
       btn.textContent = "Mengesahkan...";
 
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
+
       try {
         const res = await fetch(API_URL, {
           method: "POST",
           headers: { "Content-Type": "text/plain;charset=utf-8" },
+          signal: controller.signal,
           body: JSON.stringify({
             action: "LOGIN",
-            login_id: document.getElementById("loginId").value.trim(),
-            password: document.getElementById("password").value
+            login_id: loginId,
+            password
           })
         });
-        const json = await res.json();
-        if (!json.ok) {
-          throw new Error(json.error || "ID pengguna atau kata laluan tidak sah.");
+
+        let json;
+        try {
+          json = await res.json();
+        } catch {
+          throw new Error(`Respons pelayan tidak sah (HTTP ${res.status}).`);
         }
+
+        if (!res.ok || !json || !json.ok || !json.data) {
+          throw new Error((json && json.error) || "ID pengguna atau kata laluan tidak sah.");
+        }
+
+        localStorage.removeItem("kosiswa_session");
         localStorage.setItem("kosiswa_session", JSON.stringify(json.data));
-        window.location.href = "dashboard.html";
+        window.location.replace("dashboard.html");
       } catch (err) {
-        showError(err.message || "Gagal menyambung ke pelayan.");
+        if (err && err.name === "AbortError") {
+          showError("Permintaan tamat masa. Sila cuba lagi.");
+        } else {
+          showError((err && err.message) || "Gagal menyambung ke pelayan.");
+        }
       } finally {
+        clearTimeout(timeoutId);
         btn.disabled = false;
         btn.textContent = "Log Masuk";
       }
