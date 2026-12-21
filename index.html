@@ -11,6 +11,7 @@
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
+      /* Gradient background following the KOSISWA logo theme */
       background: linear-gradient(180deg, #3b0764 0%, #682d7d 28%, rgba(0, 124, 158, 0.35) 62%, #ffffff 100%);
       background-attachment: fixed;
       min-height: 100vh;
@@ -49,6 +50,7 @@
       font-weight: 700;
       color: #3b0764;
     }
+    /* Accent bar inspired by Warga Marmoris, using KOSISWA colors */
     .title-bar {
       height: 4px;
       width: 64px;
@@ -106,50 +108,11 @@
     }
     button:hover { opacity: 0.92; }
     button:disabled { opacity: 0.7; cursor: not-allowed; }
-    .btn-secondary {
-      background: #e2e8f0;
-      color: #334155;
-      box-shadow: none;
-      margin-top: 8px;
-    }
     .footer-text {
       text-align: center;
       font-size: 11px;
       color: #94a3b8;
       margin-top: 24px;
-    }
-
-    /* FIRST-LOGIN MODAL */
-    .modal-backdrop {
-      display: none;
-      position: fixed;
-      inset: 0;
-      background: rgba(15, 23, 42, 0.65);
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-      z-index: 50;
-    }
-    .modal-backdrop.show { display: flex; }
-    .modal-card {
-      width: 100%;
-      max-width: 420px;
-      background: #ffffff;
-      border-radius: 16px;
-      padding: 28px;
-      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.35);
-    }
-    .modal-card h2 {
-      font-size: 18px;
-      font-weight: 700;
-      color: #3b0764;
-      margin-bottom: 6px;
-    }
-    .modal-card p {
-      font-size: 12px;
-      color: #64748b;
-      margin-bottom: 18px;
-      line-height: 1.5;
     }
   </style>
 </head>
@@ -198,12 +161,12 @@
     <form id="loginForm">
       <div class="form-group">
         <label for="loginId">ID Pengguna</label>
-        <input id="loginId" type="text" required autocomplete="username" />
+        <input id="loginId" type="text" required autocomplete="username" placeholder="" />
       </div>
 
       <div class="form-group">
         <label for="password">Kata Laluan</label>
-        <input id="password" type="password" required autocomplete="current-password" />
+        <input id="password" type="password" required autocomplete="current-password" placeholder="" />
       </div>
 
       <button id="btnLogin" type="submit">Log Masuk</button>
@@ -214,55 +177,20 @@
     </p>
   </div>
 
-  <!-- FORCED FIRST-LOGIN CREDENTIAL CHANGE MODAL -->
-  <div id="firstLoginModal" class="modal-backdrop">
-    <div class="modal-card">
-      <h2>Tukar ID &amp; Kata Laluan Pertama</h2>
-      <p>Sila tukar ID pengguna sementara dan tetapkan kata laluan baharu (minimum 8 aksara) sebelum meneruskan ke portal.</p>
-
-      <div id="firstLoginError" class="error-box"></div>
-
-      <form id="firstLoginForm">
-        <div class="form-group">
-          <label for="newUserId">ID Pengguna Baharu</label>
-          <input id="newUserId" type="text" required minlength="4" autocomplete="username" placeholder="cth: ahmad.ali" />
-        </div>
-
-        <div class="form-group">
-          <label for="newPassword">Kata Laluan Baharu</label>
-          <input id="newPassword" type="password" required minlength="8" autocomplete="new-password" placeholder="Min. 8 aksara" />
-        </div>
-
-        <div class="form-group">
-          <label for="confirmNewPassword">Sahkan Kata Laluan Baharu</label>
-          <input id="confirmNewPassword" type="password" required minlength="8" autocomplete="new-password" placeholder="Ulang kata laluan baharu" />
-        </div>
-
-        <button id="btnFirstLoginSave" type="submit">Simpan &amp; Teruskan</button>
-        <button type="button" class="btn-secondary" onclick="cancelFirstLogin()">Batal &amp; Log Keluar</button>
-      </form>
-    </div>
-  </div>
-
   <script>
     const API_URL = "https://script.google.com/macros/s/AKfycbyiUdjBSSMFqpMSw9m-SlnfuADyumphKSi6YWZRGcV4xcPvwGKjUyZhqHMbBgOQ2it_/exec";
-    let pendingSession = null;
 
     (function checkExistingSession() {
       const raw = localStorage.getItem("kosiswa_session");
-      if (!raw) return;
-      try {
-        const parsed = JSON.parse(raw);
-        if (parsed && parsed.token) {
-          if (parsed.mustChangePwd) {
-            pendingSession = parsed;
-            openFirstLoginModal();
-          } else {
+      if (raw) {
+        try {
+          const parsed = JSON.parse(raw);
+          if (parsed && parsed.token) {
             window.location.href = "dashboard.html";
           }
+        } catch (e) {
+          localStorage.removeItem("kosiswa_session");
         }
-      } catch (e) {
-        localStorage.removeItem("kosiswa_session");
       }
     })();
 
@@ -270,31 +198,6 @@
       const el = document.getElementById("errorBox");
       el.textContent = msg;
       el.classList.add("show");
-    }
-
-    function showFirstLoginError(msg) {
-      const el = document.getElementById("firstLoginError");
-      el.textContent = msg;
-      el.classList.add("show");
-    }
-
-    function openFirstLoginModal() {
-      document.getElementById("firstLoginError").classList.remove("show");
-      document.getElementById("firstLoginModal").classList.add("show");
-    }
-
-    function cancelFirstLogin() {
-      const token = pendingSession && pendingSession.token;
-      pendingSession = null;
-      localStorage.removeItem("kosiswa_session");
-      document.getElementById("firstLoginModal").classList.remove("show");
-      if (token) {
-        fetch(API_URL, {
-          method: "POST",
-          headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify({ action: "logout", token })
-        }).catch(() => {});
-      }
     }
 
     document.getElementById("loginForm").addEventListener("submit", async (e) => {
@@ -310,87 +213,22 @@
           method: "POST",
           headers: { "Content-Type": "text/plain;charset=utf-8" },
           body: JSON.stringify({
-            action: "login",
-            payload: {
-              username: document.getElementById("loginId").value.trim(),
-              password: document.getElementById("password").value
-            }
+            action: "LOGIN",
+            login_id: document.getElementById("loginId").value.trim(),
+            password: document.getElementById("password").value
           })
         });
         const json = await res.json();
         if (!json.ok) {
           throw new Error(json.error || "ID pengguna atau kata laluan tidak sah.");
         }
-
-        const sessionObj = {
-          token: json.token,
-          user: json.user,
-          mustChangePwd: Boolean(json.mustChangePwd),
-          expiresInSec: json.expiresInSec
-        };
-        localStorage.setItem("kosiswa_session", JSON.stringify(sessionObj));
-
-        if (sessionObj.mustChangePwd) {
-          pendingSession = sessionObj;
-          openFirstLoginModal();
-        } else {
-          window.location.href = "dashboard.html";
-        }
+        localStorage.setItem("kosiswa_session", JSON.stringify(json.data));
+        window.location.href = "dashboard.html";
       } catch (err) {
         showError(err.message || "Gagal menyambung ke pelayan.");
       } finally {
         btn.disabled = false;
         btn.textContent = "Log Masuk";
-      }
-    });
-
-    document.getElementById("firstLoginForm").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      document.getElementById("firstLoginError").classList.remove("show");
-
-      const newUserId = document.getElementById("newUserId").value.trim();
-      const newPassword = document.getElementById("newPassword").value;
-      const confirmNewPassword = document.getElementById("confirmNewPassword").value;
-
-      if (newPassword !== confirmNewPassword) {
-        return showFirstLoginError("Kata laluan baharu dan pengesahan tidak sepadan.");
-      }
-      if (!pendingSession || !pendingSession.token) {
-        return showFirstLoginError("Sesi tidak sah. Sila log masuk semula.");
-      }
-
-      const btn = document.getElementById("btnFirstLoginSave");
-      btn.disabled = true;
-      btn.textContent = "Menyimpan...";
-
-      try {
-        const res = await fetch(API_URL, {
-          method: "POST",
-          headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify({
-            action: "changeInitialCredentials",
-            token: pendingSession.token,
-            payload: { newUserId, newPassword }
-          })
-        });
-        const json = await res.json();
-        if (!json.ok) {
-          throw new Error(json.error || "Gagal mengemaskini ID & kata laluan.");
-        }
-
-        const updated = {
-          token: pendingSession.token,
-          user: json.user,
-          mustChangePwd: false,
-          expiresInSec: pendingSession.expiresInSec
-        };
-        localStorage.setItem("kosiswa_session", JSON.stringify(updated));
-        window.location.href = "dashboard.html";
-      } catch (err) {
-        showFirstLoginError(err.message || "Gagal menyambung ke pelayan.");
-      } finally {
-        btn.disabled = false;
-        btn.textContent = "Simpan & Teruskan";
       }
     });
 
